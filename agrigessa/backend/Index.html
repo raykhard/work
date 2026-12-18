@@ -293,6 +293,14 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     <button class="btn pri block" id="ppl-add" type="button">+ Add a person</button>
   </div></details>
 
+  <details class="set" id="mail-sec"><summary>Email</summary><div class="in-s">
+    <p class="muted" style="margin-top:0" id="mail-note"></p>
+    <table class="r" id="mail-sum"></table>
+    <button class="btn block" id="mail-edit" type="button" style="margin-top:12px">Edit email settings</button>
+    <div class="grid2" id="mail-acts" style="margin-top:10px"><button class="btn small" id="mail-test" type="button">Send test email</button><button class="btn small" id="mail-week" type="button">Send weekly summary now</button></div>
+    <div id="mail-box" style="margin-top:12px"></div>
+  </div></details>
+
   <details class="set"><summary>WhatsApp order codes</summary><div class="in-s">
     <p class="lbl" style="margin-top:0">Order code format</p>
     <div class="code">#SALE | 18/12/2026 | Agrimulimi | Plantain (matooke) 365 @4000 | credit</div>
@@ -357,7 +365,9 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
       <div id="f-share" hidden>
         <span class="lbl">WhatsApp order code</span>
         <div class="code" id="f-code"></div>
-        <div class="grid2"><button type="button" class="btn small" id="f-copy">Copy code</button><a class="btn small" id="f-wa" target="_blank" rel="noopener">Send on WhatsApp</a></div>
+        <div class="grid2"><button type="button" class="btn small" id="f-copy">Copy code</button><a class="btn small" id="f-wa" target="_blank" rel="noopener">Send code on WhatsApp</a></div>
+        <div id="f-inv" hidden style="margin-top:12px"><span class="lbl" id="f-inv-l">Invoice</span>
+          <div class="grid2"><a class="btn small" id="f-inv-wa" target="_blank" rel="noopener">WhatsApp to customer</a><button type="button" class="btn small" id="f-inv-mail">Email to customer</button></div></div>
       </div>
     </div>
     <div class="sh-foot">
@@ -391,6 +401,8 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
       <label class="f"><span>Phone / WhatsApp</span><input class="i" id="sp-phone" type="tel" inputmode="tel" autocomplete="off"></label>
       <label class="f"><span>Mobile money number</span><input class="i" id="sp-momo" type="tel" inputmode="tel" autocomplete="off"></label>
       <label class="f"><span>Mobile money registered name</span><input class="i" id="sp-momoname" autocomplete="off"></label>
+      <label class="f"><span>Email (optional)</span><input class="i" id="sp-email" type="email" inputmode="email" autocomplete="off"></label>
+      <button class="btn gold block" type="button" id="sp-order" style="margin-bottom:12px">Send an order to this supplier</button>
       <label class="f"><span>What they supply / notes</span><input class="i" id="sp-notes" autocomplete="off"></label>
       <div id="sp-hist"></div>
     </div>
@@ -426,6 +438,53 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
       </div>
     </div>
     <div class="sh-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save</button></div>
+  </form>
+</dialog>
+
+<!-- EMAIL SETTINGS POP-UP -->
+<dialog class="sheet" id="mailDlg" aria-labelledby="mail-title">
+  <form id="mailForm" novalidate>
+    <div class="sh-head"><h2 id="mail-title">Email settings</h2><button type="button" class="sh-close" data-close aria-label="Close">×</button></div>
+    <div class="sh-body">
+      <label class="chk"><input type="checkbox" id="m-alerts"> Email the directors when someone adds, changes or deletes an entry</label>
+      <label class="f"><span>Alert emails go to</span><input class="i" id="m-alertto" type="email" multiple autocomplete="off" placeholder="Everyone with access"></label>
+      <p class="hint">Leave empty to alert everyone the books are shared with (except the person who made the change). Separate several with commas.</p>
+      <label class="chk"><input type="checkbox" id="m-weekly"> Send a weekly summary every Monday morning</label>
+      <label class="f"><span>Weekly summary goes to</span><input class="i" id="m-weekto" type="email" multiple autocomplete="off" placeholder="Everyone with access"></label>
+      <label class="f"><span>Note at the bottom of invoices</span><input class="i" id="m-note" autocomplete="off" placeholder="e.g. Pay by MoMo 07xx xxx xxx or DFCU a/c …"></label>
+    </div>
+    <div class="sh-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save</button></div>
+  </form>
+</dialog>
+
+<!-- INVOICE EMAIL POP-UP -->
+<dialog class="sheet" id="invDlg" aria-labelledby="inv-title">
+  <form id="invForm" novalidate>
+    <div class="sh-head"><h2 id="inv-title">Email invoice</h2><button type="button" class="sh-close" data-close aria-label="Close">×</button></div>
+    <div class="sh-body">
+      <label class="f"><span id="inv-to-l">Customer's email</span><input class="i" id="inv-to" type="email" inputmode="email" autocomplete="off" required></label>
+      <label class="chk"><input type="checkbox" id="inv-remember" checked> Remember this address for this customer</label>
+      <span class="lbl">What they will receive</span><div class="code" id="inv-prev"></div>
+      <p class="hint" id="inv-hint"></p>
+    </div>
+    <div class="sh-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit" id="inv-send">Send email</button></div>
+  </form>
+</dialog>
+
+<!-- SUPPLIER ORDER POP-UP -->
+<dialog class="sheet" id="ordDlg" aria-labelledby="ord-title">
+  <form id="ordForm" novalidate>
+    <div class="sh-head"><h2 id="ord-title">Order</h2><button type="button" class="sh-close" data-close aria-label="Close">×</button></div>
+    <div class="sh-body">
+      <div class="f" style="margin-bottom:4px"><span class="lbl" id="ord-pl">Items – tap to add (scroll for more)</span>
+        <div class="ptiles" id="ord-tiles" role="group" aria-labelledby="ord-pl"></div></div>
+      <div id="ord-items" class="items"></div>
+      <label class="f"><span>Needed by</span><input class="i" id="ord-date" type="date"></label>
+      <label class="f"><span>Note (delivery place, quality…)</span><input class="i" id="ord-note" autocomplete="off"></label>
+      <label class="f"><span>Supplier's email (for email orders)</span><input class="i" id="ord-to" type="email" inputmode="email" autocomplete="off"></label>
+      <span class="lbl">Message</span><div class="code" id="ord-prev"></div>
+    </div>
+    <div class="sh-foot"><button class="btn" type="button" data-close>Close</button><a class="btn" id="ord-wa" target="_blank" rel="noopener">WhatsApp</a><button class="btn pri" type="submit">Email</button></div>
   </form>
 </dialog>
 
@@ -589,6 +648,8 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     }
     delete s.categories;
     if (!s.products) s.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+    if (!s.mail || typeof s.mail !== 'object') s.mail = { alerts: true, alertTo: '', weekly: true, weeklyTo: '', invoiceNote: '' };
+    if (!s.contacts || typeof s.contacts !== 'object') s.contacts = {};
     if (s.bankName == null) s.bankName = '';
     if (s.email == null) s.email = '';
     if (!Array.isArray(s.suppliers)) s.suppliers = [];
@@ -1240,6 +1301,8 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
         const g = c => String(cellVal(sw.getRow(i).getCell(c)) ?? '').trim();
         if (g(1)) list.push({ name: g(1), phone: g(2), momo: g(3), momoName: g(4), notes: g(5) });
       }
+      const oldSup = {}; (data.settings.suppliers || []).forEach(x => { oldSup[x.name] = x; });
+      list.forEach(x => { if (oldSup[x.name] && oldSup[x.name].email) x.email = oldSup[x.name].email; });
       if (list.length) data.settings.suppliers = list;
     }
     // Chart of accounts & products, if the sheets are there.
@@ -1447,7 +1510,81 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     return d.length === 9 ? '256' + d : d;
   }
 
-  const api = { parseOrders, orderCode, waNumber, TYPES, METHODS, IN_TYPES, OUT_TYPES, CLASSES, DEFAULT_ACCOUNTS, SYSTEM_ACCOUNTS, DEFAULT_PRODUCTS, catsOf, accountCode, migrate, defaultData, categoriesFor, cashBankEffect, balances, profitLoss, sortTx, buildWorkbook, readWorkbook };
+
+  // ---------------------------------------------------------- documents to send
+  const fmtN = n => {
+    const v = Math.round((Number(n) || 0) * 100) / 100, neg = v < 0, a = Math.abs(v);
+    const [i, d] = a.toFixed(2).split('.'), g = i.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + g + (d === '00' ? '' : '.' + d.replace(/0$/, ''));
+  };
+  const dmy = iso => { const [y, m, d] = String(iso).split('-'); return `${d}/${m}/${y}`; };
+  /** What a customer still owes: credit sales less their receipts (to asAt). */
+  function customerBalance(data, party, asAt) {
+    const key = String(party || '').trim().toLowerCase(); let v = 0;
+    (data.transactions || []).forEach(t => {
+      if (String(t.party || '').trim().toLowerCase() !== key || (asAt && t.date > asAt)) return;
+      if (t.type === 'Sale' && t.method === 'Credit') v += Number(t.amount) || 0;
+      if (t.type === 'Debtor Receipt') v -= Number(t.amount) || 0;
+    });
+    return Math.round(v * 100) / 100;
+  }
+  /** Invoice (sold on credit) or receipt (paid) for one order's sale lines. */
+  function invoiceInfo(data, ids) {
+    const lines = (data.transactions || []).filter(t => ids.indexOf(t.id) >= 0 && t.type === 'Sale');
+    if (!lines.length) throw new Error('No sale found to invoice');
+    const f = sortTx(lines)[0], s = data.settings || {};
+    const unit = name => ((s.products || []).find(p => p.name === name) || {}).unit || '';
+    const total = Math.round(lines.reduce((a, t) => a + (Number(t.amount) || 0), 0) * 100) / 100;
+    const paid = f.method !== 'Credit';
+    return {
+      kind: paid ? 'Receipt' : 'Invoice',
+      number: f.ref || (paid ? 'RCT-' : 'INV-') + f.date.replace(/-/g, '').slice(2) + '-' + String(f.group || f.id).slice(-4).toUpperCase(),
+      business: s.business || 'Agrigessa', email: s.email || '', currency: s.currency || '', bank: s.bankName || '',
+      date: f.date, party: f.party || '', method: f.method, paid, total,
+      owed: f.party ? customerBalance(data, f.party) : 0,
+      lines: sortTx(lines).map(t => ({ item: t.product || t.category || t.description, qty: t.qty, unit: unit(t.product), price: t.price, amount: Number(t.amount) || 0 })),
+      note: (s.mail && s.mail.invoiceNote) || '',
+    };
+  }
+  function invoiceText(data, ids) {
+    const v = invoiceInfo(data, ids), c = v.currency ? v.currency + ' ' : '';
+    return [`*${v.business} – ${v.kind} ${v.number}*`, `Date: ${dmy(v.date)}`, v.party ? `To: ${v.party}` : '', '',
+      ...v.lines.map(l => `• ${l.item}${l.qty !== '' && l.qty != null ? ` – ${fmtN(l.qty)}${l.unit ? ' ' + l.unit : ''}${l.price !== '' && l.price != null ? ' × ' + fmtN(l.price) : ''}` : ''} = ${fmtN(l.amount)}`),
+      '', `*Total: ${c}${fmtN(v.total)}*`,
+      v.paid ? `Paid (${v.method === 'Bank' ? 'bank' : 'cash'}) – thank you.` : `Amount due: ${c}${fmtN(v.total)}`,
+      !v.paid || v.owed > 0 ? `Total balance owed to ${v.business}: ${c}${fmtN(v.owed)}` : '',
+      v.note, v.email].filter((x, i, a) => x !== '' || (i > 0 && a[i - 1] !== '')).join('\n').trim();
+  }
+  function orderText(settings, supplier, items, note, needBy) {
+    const b = (settings && settings.business) || 'Agrigessa';
+    return [`*${b} – order for ${supplier}*`, needBy ? `Needed by: ${dmy(needBy)}` : '', '',
+      ...items.filter(i => i.product).map(i => `• ${i.product}: ${fmtN(i.qty)}${i.unit ? ' ' + i.unit : ''}`), '',
+      note || '', 'Please confirm the price and delivery. Thank you.', (settings && settings.email) || ''].filter((x, i, a) => x !== '' || (i > 0 && a[i - 1] !== '')).join('\n').trim();
+  }
+  /** Figures for the weekly summary: the 7 days ending `endIso`. */
+  function weeklyFigures(data, endIso) {
+    const end = new Date(endIso + 'T00:00:00Z'), start = new Date(end.getTime() - 6 * 864e5);
+    const from = start.toISOString().slice(0, 10), to = endIso;
+    const p = profitLoss(data, from, to), b = balances(data, to);
+    const debt = {}, cred = {}, prod = {};
+    (data.transactions || []).forEach(t => {
+      if (t.date > to) return;
+      const a = Number(t.amount) || 0, k = t.party || '(no name)';
+      if (t.type === 'Sale' && t.method === 'Credit') debt[k] = (debt[k] || 0) + a;
+      if (t.type === 'Debtor Receipt') debt[k] = (debt[k] || 0) - a;
+      if (['Expense', 'Asset Purchase'].indexOf(t.type) >= 0 && t.method === 'Credit') cred[k] = (cred[k] || 0) + a;
+      if (t.type === 'Creditor Payment') cred[k] = (cred[k] || 0) - a;
+      if (t.type === 'Sale' && t.product && t.date >= from) { const o = prod[t.product] = prod[t.product] || { qty: 0, amount: 0 }; o.qty += Number(t.qty) || 0; o.amount += a; }
+    });
+    const list = o => Object.keys(o).map(k => ({ name: k, amount: Math.round(o[k] * 100) / 100 })).filter(x => Math.abs(x.amount) > 0.004).sort((x, y) => y.amount - x.amount);
+    const count = (data.transactions || []).filter(t => t.date >= from && t.date <= to).length;
+    return { from, to, entries: count, sales: p.totalIncome, costs: Math.round((p.totalIncome - p.netProfit) * 100) / 100, profit: p.netProfit,
+      cash: b.cash, bank: b.bank, bankName: (data.settings || {}).bankName || '', debtors: list(debt), creditors: list(cred),
+      products: Object.keys(prod).map(k => ({ name: k, qty: prod[k].qty, amount: prod[k].amount })).sort((x, y) => y.amount - x.amount),
+      missingDocs: (data.transactions || []).filter(t => t.date >= from && t.date <= to && !(t.doc && t.doc.name)).length };
+  }
+
+  const api = { parseOrders, orderCode, waNumber, customerBalance, invoiceInfo, invoiceText, orderText, weeklyFigures, fmtN, dmy, TYPES, METHODS, IN_TYPES, OUT_TYPES, CLASSES, DEFAULT_ACCOUNTS, SYSTEM_ACCOUNTS, DEFAULT_PRODUCTS, catsOf, accountCode, migrate, defaultData, categoriesFor, cashBankEffect, balances, profitLoss, sortTx, buildWorkbook, readWorkbook };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.AgriCore = api;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -1869,7 +2006,7 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
       ['Supporting documents', s.requireDoc ? 'Asked for on every entry' : 'Optional'], ['Opening date', o.date], ['Opening cash', fmt(o.cash)], [bankLabel() + ' opening', fmt(o.bank)]]
       .map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('');
     fillYear($('x-year')); if (!$('x-asat').value) $('x-asat').value = today();
-    renderAccounts(); renderProducts(); renderSuppliers(); renderPeople();
+    renderAccounts(); renderProducts(); renderSuppliers(); renderPeople(); renderMail();
     $('c-sys').innerHTML = C.SYSTEM_ACCOUNTS.map(a => `<li>${esc(a.code)} ${esc(a.name)}</li>`).join('');
     $('share-note').textContent = GAS
       ? `These books are the company Google Sheet${gasUser ? ' (signed in as ' + gasUser + ')' : ''}. To add a director, open the Google Sheet and use the Agrigessa menu › Give a director access, then send them this app's link.`
@@ -1908,7 +2045,7 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     supEditing = i;
     const s = i >= 0 ? data.settings.suppliers[i] : { name: presetName || '' };
     $('sup-title').textContent = i >= 0 ? s.name : 'New supplier';
-    $('sp-name').value = s.name || ''; $('sp-phone').value = s.phone || ''; $('sp-momo').value = s.momo || ''; $('sp-momoname').value = s.momoName || ''; $('sp-notes').value = s.notes || '';
+    $('sp-name').value = s.name || ''; $('sp-phone').value = s.phone || ''; $('sp-momo').value = s.momo || ''; $('sp-momoname').value = s.momoName || ''; $('sp-notes').value = s.notes || ''; $('sp-email').value = s.email || '';
     $('sp-del').hidden = i < 0;
     const items = {};
     if (i >= 0) data.transactions.filter(t => SUPPLIER_TYPES.includes(t.type) && t.type !== 'Creditor Payment' && t.party === s.name).forEach(t => {
@@ -1926,7 +2063,7 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     const name = $('sp-name').value.trim(); if (!name) { toast('Enter a name'); return; }
     const list = data.settings.suppliers;
     if (list.some((s, i) => i !== supEditing && s.name.toLowerCase() === name.toLowerCase())) { toast('That supplier already exists'); return; }
-    const rec = { name, phone: $('sp-phone').value.trim(), momo: $('sp-momo').value.trim(), momoName: $('sp-momoname').value.trim(), notes: $('sp-notes').value.trim() };
+    const rec = { name, phone: $('sp-phone').value.trim(), momo: $('sp-momo').value.trim(), momoName: $('sp-momoname').value.trim(), notes: $('sp-notes').value.trim(), email: $('sp-email').value.trim() };
     if (supEditing >= 0) {
       const old = list[supEditing].name;
       if (old !== name) data.transactions.forEach(t => { if (t.party === old && SUPPLIER_TYPES.includes(t.type)) t.party = name; });
@@ -1939,6 +2076,128 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     const s = data.settings.suppliers[supEditing];
     if (!(await ask(`Remove ${s.name} from the supplier list? Past purchases keep the name.`, { ok: 'Remove', danger: true }))) return;
     data.settings.suppliers.splice(supEditing, 1); save(); closeDlg('supDlg'); render();
+  });
+
+  // ---- email (sent by the Google version from the business account)
+  async function sendMail(payload) {
+    if (!GAS) {
+      await ask('Email is sent from ' + (data.settings.email || 'the business account') + ' once the Google version is set up (see the set-up guide). Until then use WhatsApp.', { ok: 'OK', cancel: 'Close' });
+      return false;
+    }
+    try {
+      const r = await gas('queueMail', payload);
+      toast(r.sentNow ? 'Email sent' : 'Email queued – sent from ' + (r.from || 'the business account') + ' within 5 minutes');
+      if (current === 'settings') renderMail();
+      return true;
+    } catch (e) { toast('Not sent: ' + e.message); return false; }
+  }
+  async function renderMail() {
+    const m = data.settings.mail || {};
+    $('mail-note').textContent = GAS ? 'Emails are sent from the business Gmail account (the owner of the Google Sheet) within 5 minutes.'
+      : 'Email starts working when the Google version is set up; it sends from ' + (data.settings.email || 'the business Gmail') + '. Settings you choose now carry over.';
+    $('mail-sum').innerHTML = [['Entry alerts', m.alerts ? 'On → ' + (m.alertTo || 'everyone with access') : 'Off'], ['Weekly summary', m.weekly ? 'Mondays → ' + (m.weeklyTo || 'everyone with access') : 'Off'], ['Invoice note', m.invoiceNote || '—']]
+      .map(([k, v]) => `<tr><td>${esc(k)}</td><td style="white-space:normal">${esc(v)}</td></tr>`).join('');
+    $('mail-acts').hidden = !GAS;
+    if (!GAS) { $('mail-box').innerHTML = ''; return; }
+    try {
+      const r = await gas('outbox');
+      $('mail-box').innerHTML = r.rows.length ? '<p class="lbl">Recent emails</p><table class="r">' + r.rows.slice(0, 8).map(x => `<tr><td>${esc(x.kind)} → ${esc(x.to || 'directors')}<small>${esc(new Date(x.created).toLocaleString())}${x.error ? ' · ' + esc(x.error) : ''}</small></td><td class="${x.status === 'failed' ? 'neg' : ''}">${esc(x.status)}</td></tr>`).join('') + '</table>' : '<p class="muted">No emails sent yet.</p>';
+    } catch (e) { $('mail-box').innerHTML = ''; }
+  }
+  $('mail-edit').addEventListener('click', () => {
+    const m = data.settings.mail || {};
+    $('m-alerts').checked = !!m.alerts; $('m-alertto').value = m.alertTo || ''; $('m-weekly').checked = !!m.weekly; $('m-weekto').value = m.weeklyTo || ''; $('m-note').value = m.invoiceNote || '';
+    openDlg('mailDlg');
+  });
+  $('mailForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const list = v => v.split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
+    const bad = list($('m-alertto').value).concat(list($('m-weekto').value)).find(x => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+    if (bad) { toast('Not an email address: ' + bad); return; }
+    data.settings.mail = { alerts: $('m-alerts').checked, alertTo: list($('m-alertto').value).join(', '), weekly: $('m-weekly').checked, weeklyTo: list($('m-weekto').value).join(', '), invoiceNote: $('m-note').value.trim() };
+    save(); closeDlg('mailDlg'); renderMail(); toast('Saved');
+  });
+  $('mail-test').addEventListener('click', async () => {
+    const to = await ask('Send a test email to:', { ok: 'Send', input: 'Email address' });
+    if (to) sendMail({ kind: 'test', to });
+  });
+  $('mail-week').addEventListener('click', () => sendMail({ kind: 'weekly' }));
+
+  // invoices
+  let invIds = [];
+  const invParty = () => (data.transactions.find(t => t.id === invIds[0]) || {}).party || '';
+  function setupInvoice() {
+    const sales = editGroup.filter(t => t.type === 'Sale');
+    $('f-inv').hidden = !sales.length;
+    if (!sales.length) return;
+    invIds = sales.map(t => t.id);
+    const info = C.invoiceInfo(data, invIds);
+    $('f-inv-l').textContent = info.kind + ' ' + info.number;
+    const cust = (data.transactions.find(t => t.id === invIds[0]) || {}).party;
+    const ph = cust && data.settings.contacts[cust] && data.settings.contacts[cust].phone;
+    $('f-inv-wa').href = 'https://wa.me/' + (ph ? C.waNumber(ph) : '') + '?text=' + encodeURIComponent(C.invoiceText(data, invIds));
+  }
+  $('f-inv-mail').addEventListener('click', () => {
+    const info = C.invoiceInfo(data, invIds), party = invParty(), c = data.settings.contacts[party] || {};
+    $('inv-title').textContent = 'Email ' + info.kind.toLowerCase();
+    $('inv-to-l').textContent = (party ? party + "'s" : "Customer's") + ' email';
+    $('inv-to').value = c.email || ''; $('inv-remember').checked = true;
+    $('inv-prev').textContent = C.invoiceText(data, invIds).replace(/\*/g, '');
+    $('inv-hint').textContent = GAS ? 'Sent from the business Gmail account. Replies come back to ' + (data.settings.email || 'it') + '.' : 'Email works once the Google version is set up. Use WhatsApp for now.';
+    openDlg('invDlg'); setTimeout(() => $('inv-to').focus(), 50);
+  });
+  $('invForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const to = $('inv-to').value.trim(), party = invParty();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) { toast('Enter a valid email address'); return; }
+    if ($('inv-remember').checked && party) { data.settings.contacts[party] = Object.assign({}, data.settings.contacts[party], { email: to }); save(); }
+    if (await sendMail({ kind: 'invoice', ids: invIds, to })) closeDlg('invDlg');
+  });
+
+  // supplier orders
+  let ordSup = null, ordItems = [];
+  function renderOrd() {
+    $('ord-tiles').querySelectorAll('.ptile').forEach(b => b.setAttribute('aria-pressed', String(ordItems.some(i => i.product === b.dataset.p))));
+    $('ord-items').innerHTML = ordItems.length ? `<div class="items-head" style="grid-template-columns:32px minmax(0,1fr) 90px 40px"><span></span><span>Item</span><span>Qty</span><span></span></div>` +
+      ordItems.map((it, i) => `<div class="item" style="grid-template-columns:32px minmax(0,1fr) 90px 40px" data-i="${i}">${pIcon(it.product, 32)}<div class="nm"><b>${esc(it.product)}</b><small>${esc(it.unit || '')}</small></div>
+        <input class="i" data-k="qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(it.qty)}" aria-label="Quantity of ${esc(it.product)}"><button type="button" class="x" data-rm="${i}" aria-label="Remove ${esc(it.product)}">×</button></div>`).join('')
+      : '<p class="hint" style="margin:0">Tap the products you want to order.</p>';
+    ordPreview();
+  }
+  function ordPreview() {
+    const txt = C.orderText(data.settings, ordSup.name, ordItems, $('ord-note').value.trim(), $('ord-date').value);
+    $('ord-prev').textContent = txt.replace(/\*/g, '');
+    $('ord-wa').href = 'https://wa.me/' + C.waNumber(ordSup.phone || ordSup.momo) + '?text=' + encodeURIComponent(txt);
+  }
+  $('sp-order').addEventListener('click', () => {
+    const name = $('sp-name').value.trim(); if (!name) { toast('Enter the supplier name first'); return; }
+    ordSup = Object.assign({ name }, supplierOf(name) || {}, { phone: $('sp-phone').value.trim(), momo: $('sp-momo').value.trim(), email: $('sp-email').value.trim() });
+    ordItems = [];
+    const ps = data.settings.products.slice(), used = {};
+    data.transactions.forEach(t => { if (t.product && t.party === name && t.type === 'Expense') used[t.product] = (used[t.product] || 0) + 1; });
+    ps.sort((a, b) => (used[b.name] || 0) - (used[a.name] || 0));
+    $('ord-tiles').innerHTML = ps.map(p => `<button type="button" class="ptile" data-p="${esc(p.name)}" aria-pressed="false">${I.svg(I.keyFor(p), 40)}<span class="nm">${esc(p.name)}</span></button>`).join('');
+    $('ord-title').textContent = 'Order from ' + name; $('ord-date').value = ''; $('ord-note').value = ''; $('ord-to').value = ordSup.email || '';
+    closeDlg('supDlg'); renderOrd(); openDlg('ordDlg');
+  });
+  $('ord-tiles').addEventListener('click', e => {
+    const b = e.target.closest('.ptile'); if (!b) return;
+    let i = ordItems.findIndex(x => x.product === b.dataset.p);
+    if (i < 0) { const p = prodOf(b.dataset.p) || {}; ordItems.push({ product: b.dataset.p, qty: 1, unit: p.unit || '' }); i = ordItems.length - 1; renderOrd(); }
+    const q = $('ord-items').querySelector(`.item[data-i="${i}"] [data-k="qty"]`); if (q) { q.focus(); q.select(); }
+  });
+  $('ord-items').addEventListener('input', e => { const inp = e.target.closest('[data-k]'); if (!inp) return; ordItems[+inp.closest('.item').dataset.i].qty = inp.value; ordPreview(); });
+  $('ord-items').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { ordItems.splice(+b.dataset.rm, 1); renderOrd(); } });
+  $('ord-note').addEventListener('input', ordPreview); $('ord-date').addEventListener('change', ordPreview);
+  $('ord-wa').addEventListener('click', e => { if (!ordItems.some(i => parseFloat(i.qty) > 0)) { e.preventDefault(); toast('Add at least one item'); } });
+  $('ordForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const items = ordItems.filter(i => parseFloat(i.qty) > 0).map(i => ({ product: i.product, qty: Number(i.qty), unit: i.unit }));
+    if (!items.length) { toast('Add at least one item'); return; }
+    const to = $('ord-to').value.trim();
+    if (GAS && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) { toast("Enter the supplier's email, or use WhatsApp"); return; }
+    if (to) { const sp = supplierOf(ordSup.name); if (sp && sp.email !== to) { sp.email = to; save(); } }
+    if (await sendMail({ kind: 'order', supplier: ordSup.name, to, items, note: $('ord-note').value.trim(), needBy: $('ord-date').value })) closeDlg('ordDlg');
   });
 
   // people & access
@@ -2213,7 +2472,8 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
       const code = C.sortTx(editGroup).map(C.orderCode).join('\n'); $('f-code').textContent = code;
       const s = SUPPLIER_TYPES.includes(tx.type) ? supplierOf(tx.party) : null, num2 = s ? C.waNumber(s.phone || s.momo) : '';
       $('f-wa').href = 'https://wa.me/' + num2 + '?text=' + encodeURIComponent(code);
-    }
+      setupInvoice();
+    } else $('f-inv').hidden = true;
     openDlg('txDlg');
     $('txDlg').querySelector('.sh-body').scrollTop = 0;
     return new Promise(res => { draftCb = res; });

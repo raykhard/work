@@ -85,6 +85,8 @@
     }
     delete s.categories;
     if (!s.products) s.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+    if (!s.mail || typeof s.mail !== 'object') s.mail = { alerts: true, alertTo: '', weekly: true, weeklyTo: '', invoiceNote: '' };
+    if (!s.contacts || typeof s.contacts !== 'object') s.contacts = {};
     if (s.bankName == null) s.bankName = '';
     if (s.email == null) s.email = '';
     if (!Array.isArray(s.suppliers)) s.suppliers = [];
@@ -736,6 +738,8 @@
         const g = c => String(cellVal(sw.getRow(i).getCell(c)) ?? '').trim();
         if (g(1)) list.push({ name: g(1), phone: g(2), momo: g(3), momoName: g(4), notes: g(5) });
       }
+      const oldSup = {}; (data.settings.suppliers || []).forEach(x => { oldSup[x.name] = x; });
+      list.forEach(x => { if (oldSup[x.name] && oldSup[x.name].email) x.email = oldSup[x.name].email; });
       if (list.length) data.settings.suppliers = list;
     }
     // Chart of accounts & products, if the sheets are there.
@@ -943,6 +947,80 @@
     return d.length === 9 ? '256' + d : d;
   }
 
-  const api = { parseOrders, orderCode, waNumber, TYPES, METHODS, IN_TYPES, OUT_TYPES, CLASSES, DEFAULT_ACCOUNTS, SYSTEM_ACCOUNTS, DEFAULT_PRODUCTS, catsOf, accountCode, migrate, defaultData, categoriesFor, cashBankEffect, balances, profitLoss, sortTx, buildWorkbook, readWorkbook };
+
+  // ---------------------------------------------------------- documents to send
+  const fmtN = n => {
+    const v = Math.round((Number(n) || 0) * 100) / 100, neg = v < 0, a = Math.abs(v);
+    const [i, d] = a.toFixed(2).split('.'), g = i.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + g + (d === '00' ? '' : '.' + d.replace(/0$/, ''));
+  };
+  const dmy = iso => { const [y, m, d] = String(iso).split('-'); return `${d}/${m}/${y}`; };
+  /** What a customer still owes: credit sales less their receipts (to asAt). */
+  function customerBalance(data, party, asAt) {
+    const key = String(party || '').trim().toLowerCase(); let v = 0;
+    (data.transactions || []).forEach(t => {
+      if (String(t.party || '').trim().toLowerCase() !== key || (asAt && t.date > asAt)) return;
+      if (t.type === 'Sale' && t.method === 'Credit') v += Number(t.amount) || 0;
+      if (t.type === 'Debtor Receipt') v -= Number(t.amount) || 0;
+    });
+    return Math.round(v * 100) / 100;
+  }
+  /** Invoice (sold on credit) or receipt (paid) for one order's sale lines. */
+  function invoiceInfo(data, ids) {
+    const lines = (data.transactions || []).filter(t => ids.indexOf(t.id) >= 0 && t.type === 'Sale');
+    if (!lines.length) throw new Error('No sale found to invoice');
+    const f = sortTx(lines)[0], s = data.settings || {};
+    const unit = name => ((s.products || []).find(p => p.name === name) || {}).unit || '';
+    const total = Math.round(lines.reduce((a, t) => a + (Number(t.amount) || 0), 0) * 100) / 100;
+    const paid = f.method !== 'Credit';
+    return {
+      kind: paid ? 'Receipt' : 'Invoice',
+      number: f.ref || (paid ? 'RCT-' : 'INV-') + f.date.replace(/-/g, '').slice(2) + '-' + String(f.group || f.id).slice(-4).toUpperCase(),
+      business: s.business || 'Agrigessa', email: s.email || '', currency: s.currency || '', bank: s.bankName || '',
+      date: f.date, party: f.party || '', method: f.method, paid, total,
+      owed: f.party ? customerBalance(data, f.party) : 0,
+      lines: sortTx(lines).map(t => ({ item: t.product || t.category || t.description, qty: t.qty, unit: unit(t.product), price: t.price, amount: Number(t.amount) || 0 })),
+      note: (s.mail && s.mail.invoiceNote) || '',
+    };
+  }
+  function invoiceText(data, ids) {
+    const v = invoiceInfo(data, ids), c = v.currency ? v.currency + ' ' : '';
+    return [`*${v.business} – ${v.kind} ${v.number}*`, `Date: ${dmy(v.date)}`, v.party ? `To: ${v.party}` : '', '',
+      ...v.lines.map(l => `• ${l.item}${l.qty !== '' && l.qty != null ? ` – ${fmtN(l.qty)}${l.unit ? ' ' + l.unit : ''}${l.price !== '' && l.price != null ? ' × ' + fmtN(l.price) : ''}` : ''} = ${fmtN(l.amount)}`),
+      '', `*Total: ${c}${fmtN(v.total)}*`,
+      v.paid ? `Paid (${v.method === 'Bank' ? 'bank' : 'cash'}) – thank you.` : `Amount due: ${c}${fmtN(v.total)}`,
+      !v.paid || v.owed > 0 ? `Total balance owed to ${v.business}: ${c}${fmtN(v.owed)}` : '',
+      v.note, v.email].filter((x, i, a) => x !== '' || (i > 0 && a[i - 1] !== '')).join('\n').trim();
+  }
+  function orderText(settings, supplier, items, note, needBy) {
+    const b = (settings && settings.business) || 'Agrigessa';
+    return [`*${b} – order for ${supplier}*`, needBy ? `Needed by: ${dmy(needBy)}` : '', '',
+      ...items.filter(i => i.product).map(i => `• ${i.product}: ${fmtN(i.qty)}${i.unit ? ' ' + i.unit : ''}`), '',
+      note || '', 'Please confirm the price and delivery. Thank you.', (settings && settings.email) || ''].filter((x, i, a) => x !== '' || (i > 0 && a[i - 1] !== '')).join('\n').trim();
+  }
+  /** Figures for the weekly summary: the 7 days ending `endIso`. */
+  function weeklyFigures(data, endIso) {
+    const end = new Date(endIso + 'T00:00:00Z'), start = new Date(end.getTime() - 6 * 864e5);
+    const from = start.toISOString().slice(0, 10), to = endIso;
+    const p = profitLoss(data, from, to), b = balances(data, to);
+    const debt = {}, cred = {}, prod = {};
+    (data.transactions || []).forEach(t => {
+      if (t.date > to) return;
+      const a = Number(t.amount) || 0, k = t.party || '(no name)';
+      if (t.type === 'Sale' && t.method === 'Credit') debt[k] = (debt[k] || 0) + a;
+      if (t.type === 'Debtor Receipt') debt[k] = (debt[k] || 0) - a;
+      if (['Expense', 'Asset Purchase'].indexOf(t.type) >= 0 && t.method === 'Credit') cred[k] = (cred[k] || 0) + a;
+      if (t.type === 'Creditor Payment') cred[k] = (cred[k] || 0) - a;
+      if (t.type === 'Sale' && t.product && t.date >= from) { const o = prod[t.product] = prod[t.product] || { qty: 0, amount: 0 }; o.qty += Number(t.qty) || 0; o.amount += a; }
+    });
+    const list = o => Object.keys(o).map(k => ({ name: k, amount: Math.round(o[k] * 100) / 100 })).filter(x => Math.abs(x.amount) > 0.004).sort((x, y) => y.amount - x.amount);
+    const count = (data.transactions || []).filter(t => t.date >= from && t.date <= to).length;
+    return { from, to, entries: count, sales: p.totalIncome, costs: Math.round((p.totalIncome - p.netProfit) * 100) / 100, profit: p.netProfit,
+      cash: b.cash, bank: b.bank, bankName: (data.settings || {}).bankName || '', debtors: list(debt), creditors: list(cred),
+      products: Object.keys(prod).map(k => ({ name: k, qty: prod[k].qty, amount: prod[k].amount })).sort((x, y) => y.amount - x.amount),
+      missingDocs: (data.transactions || []).filter(t => t.date >= from && t.date <= to && !(t.doc && t.doc.name)).length };
+  }
+
+  const api = { parseOrders, orderCode, waNumber, customerBalance, invoiceInfo, invoiceText, orderText, weeklyFigures, fmtN, dmy, TYPES, METHODS, IN_TYPES, OUT_TYPES, CLASSES, DEFAULT_ACCOUNTS, SYSTEM_ACCOUNTS, DEFAULT_PRODUCTS, catsOf, accountCode, migrate, defaultData, categoriesFor, cashBankEffect, balances, profitLoss, sortTx, buildWorkbook, readWorkbook };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.AgriCore = api;
 })(typeof self !== 'undefined' ? self : this);

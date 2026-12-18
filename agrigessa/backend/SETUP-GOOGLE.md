@@ -5,7 +5,7 @@ folder in the same Google Drive. You and Ahmed open the app from one link and si
 with Google. It's free. Set-up takes about 15 minutes and needs a **computer**: the
 Apps Script editor doesn't work well on a phone.
 
-You need three files from this folder: `Code.gs`, `Index.html` and (optional)
+You need four files from this folder: `Code.gs`, `Core.gs`, `Index.html` and (optional)
 `appsscript.json`.
 
 ## 1. Create the sheet (signed in as agrigessa@gmail.com)
@@ -17,9 +17,11 @@ You need three files from this folder: `Code.gs`, `Index.html` and (optional)
 
 1. In the editor you'll see `Code.gs` with a few lines in it. Select all of it, delete it,
    and paste the whole of **Code.gs** from this folder.
-2. Click **+** next to *Files* › **HTML**. Name it `Index` (the editor adds `.html`).
+2. Click **+** next to *Files* › **Script**. Name it `Core`. Delete what's in it and paste the
+   whole of **Core.gs** (the shared accounting maths, used for emails and the weekly summary).
+3. Click **+** next to *Files* › **HTML**. Name it `Index` (the editor adds `.html`).
    Delete what's in it and paste the whole of **Index.html**.
-3. Click the **Save** icon.
+4. Click the **Save** icon.
 
 ## 3. Run set-up once
 
@@ -27,8 +29,12 @@ You need three files from this folder: `Code.gs`, `Index.html` and (optional)
 2. Google asks for permission: **Review permissions** › choose agrigessa@gmail.com ›
    *Google hasn't verified this app* › **Advanced** › **Go to … (unsafe)** › **Allow**.
    That warning appears because this is your own private script, not a published app.
-3. The log says *Ready*. The sheet now has *Entries*, *App settings* and *Change log* tabs,
-   and Drive has a folder called *Agrigessa supporting documents*.
+3. The log says *Ready* and names the account emails are sent from (it must be
+   agrigessa@gmail.com). The sheet now has *Entries*, *App settings*, *Change log* and
+   *Outbox* tabs, and Drive has a folder called *Agrigessa supporting documents*.
+   Set-up also starts two timers that run under agrigessa@gmail.com: one sends queued
+   emails every 5 minutes, the other sends the weekly summary on Monday mornings.
+   (Check them under the ⏰ *Triggers* icon on the left.)
 
 ## 4. Publish the app
 
@@ -56,6 +62,28 @@ In the app: **Settings › People & access › + Add a person**, enter his Gmail
 then tap **Send on WhatsApp** to send him the link. (Or, in the sheet: menu
 **Agrigessa › Give a director access…**.) The first time he opens the link he signs in
 and taps **Allow**.
+
+## Email
+
+Every email comes **from agrigessa@gmail.com**, whoever pressed the button.
+- **Invoice / receipt**: open a sale › *Email to customer*. A sale on credit sends an
+  invoice with the amount due and the customer's total balance; a paid sale sends a receipt.
+  The app remembers each customer's address.
+- **Order to a supplier**: Settings › Suppliers › open the supplier › *Send an order*. Choose
+  WhatsApp or Email.
+- **Alerts**: when you or Ahmed save entries, the other director gets an email.
+- **Weekly summary**: every Monday morning: sales, costs, profit, cash, DFCU, who owes what.
+- Settings › Email: turn these on or off, choose who receives them, set the note printed
+  on invoices, send a test, and see recent emails and whether they were sent.
+
+Emails you send yourself (while signed in as agrigessa@gmail.com) go immediately.
+Emails Ahmed sends, and all alerts, go out within 5 minutes. A free Gmail account can
+send to about 100 recipients a day.
+
+When Ahmed first opens the app, Google lists everything the project can do, including
+*send email as you*. His emails don't actually go from his account; they wait in the
+Outbox and agrigessa@gmail.com sends them. But Google lists every permission the project
+has, so he will see that line.
 
 ## Day to day
 

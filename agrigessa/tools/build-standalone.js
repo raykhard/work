@@ -28,3 +28,9 @@ function build(opts) {
 }
 build({ out: 'Agrigessa-App.html', excel: '<script>window.AGRI_STANDALONE=true;</script>\n' + inline(read('vendor/exceljs.min.js')) });
 build({ out: 'backend/Index.html', excel: `<script src="${EXCELJS_CDN}" crossorigin="anonymous"></script>` });
+// The shared accounting logic for the Apps Script project (emails, weekly summary).
+const coreGs = '// Generated from core.js by tools/build-standalone.js – do not edit here.\n' +
+  read('core.js').replace("})(typeof self !== 'undefined' ? self : this);", "})(typeof globalThis !== 'undefined' ? globalThis : this);");
+if (!/globalThis : this\);\s*$/.test(coreGs)) throw new Error('Core.gs wrapper not replaced');
+fs.writeFileSync(path.join(root, 'backend/Core.gs'), coreGs);
+console.log('wrote backend/Core.gs');
