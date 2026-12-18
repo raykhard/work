@@ -1,0 +1,450 @@
+{
+ "version": 2,
+ "settings": {
+  "business": "Agrigessa",
+  "currency": "UGX",
+  "opening": {
+   "date": "2026-12-01",
+   "cash": 0,
+   "bank": 0,
+   "debtors": 0,
+   "fixedAssets": 0,
+   "creditors": 0,
+   "loans": 0
+  },
+  "accounts": [
+   {
+    "code": "4000",
+    "name": "Fruit sales",
+    "cls": "income"
+   },
+   {
+    "code": "4010",
+    "name": "Vegetable sales",
+    "cls": "income"
+   },
+   {
+    "code": "4020",
+    "name": "Delivery & transport income",
+    "cls": "income"
+   },
+   {
+    "code": "4030",
+    "name": "Grants & subsidies",
+    "cls": "income"
+   },
+   {
+    "code": "4090",
+    "name": "Other income",
+    "cls": "income"
+   },
+   {
+    "code": "5000",
+    "name": "Produce purchases - fruit",
+    "cls": "cos"
+   },
+   {
+    "code": "5010",
+    "name": "Produce purchases - vegetables",
+    "cls": "cos"
+   },
+   {
+    "code": "5020",
+    "name": "Seeds & seedlings",
+    "cls": "cos"
+   },
+   {
+    "code": "5030",
+    "name": "Fertiliser & agro-chemicals",
+    "cls": "cos"
+   },
+   {
+    "code": "5040",
+    "name": "Casual labour",
+    "cls": "cos"
+   },
+   {
+    "code": "5050",
+    "name": "Packaging & crates",
+    "cls": "cos"
+   },
+   {
+    "code": "5060",
+    "name": "Transport & delivery costs",
+    "cls": "cos"
+   },
+   {
+    "code": "5070",
+    "name": "Irrigation & water",
+    "cls": "cos"
+   },
+   {
+    "code": "5080",
+    "name": "Cold storage",
+    "cls": "cos"
+   },
+   {
+    "code": "6000",
+    "name": "Salaries & wages",
+    "cls": "opex"
+   },
+   {
+    "code": "6010",
+    "name": "Rent & land lease",
+    "cls": "opex"
+   },
+   {
+    "code": "6020",
+    "name": "Repairs & maintenance",
+    "cls": "opex"
+   },
+   {
+    "code": "6030",
+    "name": "Vehicle running costs",
+    "cls": "opex"
+   },
+   {
+    "code": "6040",
+    "name": "Electricity",
+    "cls": "opex"
+   },
+   {
+    "code": "6050",
+    "name": "Phone & internet",
+    "cls": "opex"
+   },
+   {
+    "code": "6060",
+    "name": "Insurance",
+    "cls": "opex"
+   },
+   {
+    "code": "6070",
+    "name": "Professional fees",
+    "cls": "opex"
+   },
+   {
+    "code": "6080",
+    "name": "Bank charges",
+    "cls": "opex"
+   },
+   {
+    "code": "6090",
+    "name": "Interest on loans",
+    "cls": "opex"
+   },
+   {
+    "code": "6100",
+    "name": "Licences & permits",
+    "cls": "opex"
+   },
+   {
+    "code": "6110",
+    "name": "Marketing",
+    "cls": "opex"
+   },
+   {
+    "code": "6120",
+    "name": "Office & admin",
+    "cls": "opex"
+   },
+   {
+    "code": "6190",
+    "name": "Other expenses",
+    "cls": "opex"
+   },
+   {
+    "code": "1510",
+    "name": "Land & buildings",
+    "cls": "asset"
+   },
+   {
+    "code": "1520",
+    "name": "Machinery & equipment",
+    "cls": "asset"
+   },
+   {
+    "code": "1530",
+    "name": "Vehicles",
+    "cls": "asset"
+   },
+   {
+    "code": "1540",
+    "name": "Cold room & storage",
+    "cls": "asset"
+   },
+   {
+    "code": "1550",
+    "name": "Irrigation infrastructure",
+    "cls": "asset"
+   },
+   {
+    "code": "1590",
+    "name": "Other assets",
+    "cls": "asset"
+   }
+  ],
+  "products": [
+   {
+    "name": "Plantain (matooke)",
+    "kind": "Fruit",
+    "unit": "cluster",
+    "price": 4000
+   },
+   {
+    "name": "Bananas",
+    "kind": "Fruit",
+    "unit": "bunch",
+    "price": 0
+   },
+   {
+    "name": "Mangoes",
+    "kind": "Fruit",
+    "unit": "crate",
+    "price": 0
+   },
+   {
+    "name": "Avocados",
+    "kind": "Fruit",
+    "unit": "each",
+    "price": 0
+   },
+   {
+    "name": "Oranges",
+    "kind": "Fruit",
+    "unit": "bag",
+    "price": 0
+   },
+   {
+    "name": "Pineapples",
+    "kind": "Fruit",
+    "unit": "each",
+    "price": 0
+   },
+   {
+    "name": "Watermelons",
+    "kind": "Fruit",
+    "unit": "each",
+    "price": 0
+   },
+   {
+    "name": "Pawpaw (papaya)",
+    "kind": "Fruit",
+    "unit": "each",
+    "price": 0
+   },
+   {
+    "name": "Passion fruit",
+    "kind": "Fruit",
+    "unit": "kg",
+    "price": 0
+   },
+   {
+    "name": "Lemons",
+    "kind": "Fruit",
+    "unit": "kg",
+    "price": 0
+   },
+   {
+    "name": "Apples",
+    "kind": "Fruit",
+    "unit": "crate",
+    "price": 0
+   },
+   {
+    "name": "Tomatoes",
+    "kind": "Vegetable",
+    "unit": "crate",
+    "price": 0
+   },
+   {
+    "name": "Onions",
+    "kind": "Vegetable",
+    "unit": "bag",
+    "price": 0
+   },
+   {
+    "name": "Potatoes",
+    "kind": "Vegetable",
+    "unit": "bag",
+    "price": 0
+   },
+   {
+    "name": "Cabbages",
+    "kind": "Vegetable",
+    "unit": "each",
+    "price": 0
+   },
+   {
+    "name": "Carrots",
+    "kind": "Vegetable",
+    "unit": "kg",
+    "price": 0
+   },
+   {
+    "name": "Spinach",
+    "kind": "Vegetable",
+    "unit": "bunch",
+    "price": 0
+   },
+   {
+    "name": "Kale",
+    "kind": "Vegetable",
+    "unit": "bunch",
+    "price": 0
+   },
+   {
+    "name": "Green peppers",
+    "kind": "Vegetable",
+    "unit": "kg",
+    "price": 0
+   },
+   {
+    "name": "Butternut",
+    "kind": "Vegetable",
+    "unit": "each",
+    "price": 0
+   },
+   {
+    "name": "Lettuce",
+    "kind": "Vegetable",
+    "unit": "each",
+    "price": 0
+   },
+   {
+    "name": "Cucumbers",
+    "kind": "Vegetable",
+    "unit": "kg",
+    "price": 0
+   },
+   {
+    "name": "Green beans",
+    "kind": "Vegetable",
+    "unit": "kg",
+    "price": 0
+   }
+  ]
+ },
+ "transactions": [
+  {
+   "id": "dec1",
+   "created": 1,
+   "date": "2026-12-10",
+   "type": "Expense",
+   "category": "Produce purchases - fruit",
+   "method": "Cash",
+   "amount": 549000,
+   "description": "365 clusters of plantain",
+   "party": "",
+   "ref": "",
+   "product": "",
+   "qty": "",
+   "price": ""
+  },
+  {
+   "id": "dec2",
+   "created": 2,
+   "date": "2026-12-10",
+   "type": "Expense",
+   "category": "Produce purchases - fruit",
+   "method": "Cash",
+   "amount": 100000,
+   "description": "486 avocados",
+   "party": "",
+   "ref": "",
+   "product": "",
+   "qty": "",
+   "price": ""
+  },
+  {
+   "id": "dec3",
+   "created": 3,
+   "date": "2026-12-10",
+   "type": "Expense",
+   "category": "Transport & delivery costs",
+   "method": "Cash",
+   "amount": 40000,
+   "description": "Transport / delivery",
+   "party": "",
+   "ref": "",
+   "product": "",
+   "qty": "",
+   "price": ""
+  },
+  {
+   "id": "dec4",
+   "created": 4,
+   "date": "2026-12-10",
+   "type": "Expense",
+   "category": "Packaging & crates",
+   "method": "Cash",
+   "amount": 5000,
+   "description": "Sacks and ropes",
+   "party": "",
+   "ref": "",
+   "product": "",
+   "qty": "",
+   "price": ""
+  },
+  {
+   "id": "dec5",
+   "created": 5,
+   "date": "2026-12-10",
+   "type": "Expense",
+   "category": "Licences & permits",
+   "method": "Cash",
+   "amount": 111000,
+   "description": "Business registration - name reservation",
+   "party": "",
+   "ref": "",
+   "product": "",
+   "qty": "",
+   "price": ""
+  },
+  {
+   "id": "dec6",
+   "created": 6,
+   "date": "2026-12-13",
+   "type": "Expense",
+   "category": "Produce purchases - fruit",
+   "method": "Cash",
+   "amount": 225000,
+   "description": "136 clusters of plantain",
+   "party": "",
+   "ref": "",
+   "product": "",
+   "qty": "",
+   "price": ""
+  },
+  {
+   "id": "dec7",
+   "created": 7,
+   "date": "2026-12-10",
+   "type": "Sale",
+   "category": "Fruit sales",
+   "method": "Credit",
+   "amount": 1460000,
+   "description": "Plantain 365 clusters @ 4,000",
+   "party": "Agrimulimi",
+   "ref": "",
+   "product": "Plantain (matooke)",
+   "qty": 365,
+   "price": 4000
+  },
+  {
+   "id": "dec8",
+   "created": 8,
+   "date": "2026-12-13",
+   "type": "Sale",
+   "category": "Fruit sales",
+   "method": "Credit",
+   "amount": 544000,
+   "description": "Plantain 136 clusters @ 4,000",
+   "party": "Agrimulimi",
+   "ref": "",
+   "product": "Plantain (matooke)",
+   "qty": 136,
+   "price": 4000
+  }
+ ]
+}
