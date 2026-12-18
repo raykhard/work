@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E3A24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agrigessa">
+<title>Agrigessa – Sales &amp; Expenses</title>
+<meta name="claude:search" content="A mobile bookkeeping app for a fruit and vegetable supplier: record sales and purchases in pop-up forms or by pasting WhatsApp order messages, attach scanned receipts to every entry, track suppliers and what they supplied, see cash and bank balances, a profit and loss and a balance sheet, and export a formula-driven Excel workbook. Green and gold farm-brand design with a sun-over-furrows logo. Similar to a simple cash book or small-business accounting app.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iIzFFM0EyNCIvPjxkZWZzPjxjbGlwUGF0aCBpZD0iYyI+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNDgiLz48L2NsaXBQYXRoPjwvZGVmcz48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI0OCIgZmlsbD0iI0Y2RjJFNyIvPjxnIGNsaXAtcGF0aD0idXJsKCNjKSI+PGNpcmNsZSBjeD0iNjAiIGN5PSI1NiIgcj0iMTUiIGZpbGw9IiNEOTlBMUUiLz48cGF0aCBkPSJNOCA3OCBRNjAgNTUgMTEyIDc4IEwxMTIgMTIwIEw4IDEyMCBaIiBmaWxsPSIjRjZGMkU3Ii8+PHBhdGggZD0iTTEyIDc4IFE2MCA1NyAxMDggNzgiIHN0cm9rZT0iIzJGNkIzQiIgc3Ryb2tlLXdpZHRoPSI1LjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNyA5MiBRNjAgNzMgMTAzIDkyIiBzdHJva2U9IiMyRjZCM0IiIHN0cm9rZS13aWR0aD0iNS41IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjggMTA1IFE2MCA5MCA5MiAxMDUiIHN0cm9rZT0iIzJGNkIzQiIgc3Ryb2tlLXdpZHRoPSI1LjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48L3N2Zz4K">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#2F6B3B; --dark:#1E3A24; --gold:#D99A1E; --gold-l:#F7E5BF; --cream:#F6F2E7; --bg:#FBF9F3;
+  --ink:#1C211D; --muted:#4E5A51; --line:#E4DDCB; --red:#A3361F; --card:#FFFFFF;
+  --head:Outfit,system-ui,sans-serif; --body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--head);margin:0;color:var(--dark)}
+a{color:var(--green)}
+.top{position:sticky;top:0;z-index:5;background:var(--dark);color:var(--cream);padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;gap:12px}
+.top svg{flex:none}
+.top .name{font-family:var(--head);font-weight:600;letter-spacing:.2em;font-size:17px}
+.top .sub{font-size:12px;opacity:.8}
+.sync{margin-left:auto;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(246,242,231,.14);color:var(--cream);white-space:nowrap}
+.sync.warn{background:var(--gold);color:var(--dark)}
+main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.kpi .v{font-family:var(--head);font-size:clamp(16px,4.8vw,22px);font-weight:600;margin-top:4px;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.dark{background:var(--dark);border-color:var(--dark)}.kpi.dark .l{color:#CFE0CF}.kpi.dark .v{color:var(--cream)}
+.neg{color:var(--red)!important}
+.quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:14px 0}
+.quick .wa{grid-column:1/-1}
+.btn{appearance:none;border-radius:12px;padding:12px 16px;min-height:48px;font-weight:600;cursor:pointer;background:var(--cream);color:var(--dark);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.pri{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.gold{background:var(--gold);color:#1C211D;border-color:var(--gold)}
+.btn.danger{background:#fff;color:var(--red);border-color:#E7C2B8}
+.btn.small{min-height:44px;padding:8px 12px;font-size:14px}
+.btn.block{width:100%}
+.btn:focus-visible,.seg button:focus-visible,nav.tabs button:focus-visible,.tx:focus-visible{outline:3px solid #9CC59F;outline-offset:2px}
+.sec-title{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;gap:10px}
+.sec-title h2{font-size:18px}
+.muted{color:var(--muted);font-size:14px}
+.list{list-style:none;margin:0;padding:0}
+.tx{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.list li:last-child .tx{border-bottom:0}
+.tx .dot{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:13px}
+.tx .mid{flex:1;min-width:0}
+.tx .t1{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .t2{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .amt{font-family:var(--head);font-weight:600;white-space:nowrap;text-align:right}
+.tx .nodoc{display:block;font-family:var(--body);font-size:11px;font-weight:700;color:var(--red)}
+.in{background:#E3EFE0;color:var(--green)}.out{background:#F6E3DC;color:var(--red)}.mv{background:var(--gold-l);color:#7A5410}
+label.f{display:block;margin-bottom:12px}
+label.f>span,.lbl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+input.i,select.i,textarea.i{width:100%;min-height:48px;border:1px solid #D5CDB8;border-radius:12px;padding:10px 12px;background:#fff;font-size:16px}
+textarea.i{min-height:120px;resize:vertical}
+input.i:focus,select.i:focus,textarea.i:focus{outline:3px solid #9CC59F;border-color:var(--green)}
+.amount-in{font-family:var(--head);font-size:26px!important;font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 auto;min-height:44px;border-radius:999px;border:1px solid #D5CDB8;background:#fff;padding:8px 14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.seg.types button[data-v="Expense"][aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+.hint{font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);min-width:60px;min-height:48px;cursor:pointer;padding:4px}
+nav.tabs button[aria-current="page"]{color:var(--green)}
+nav.tabs .plus{width:52px;height:52px;border-radius:50%;background:var(--gold);color:var(--dark);display:grid;place-items:center;margin-top:-22px;box-shadow:0 4px 14px rgba(30,58,36,.25)}
+table.r{width:100%;border-collapse:collapse;font-size:15px}
+table.r td{padding:7px 2px;border-bottom:1px solid #EFE9DA;vertical-align:top}
+table.r td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.r tr.h td{font-weight:700;color:var(--dark);background:var(--cream);padding-left:8px;padding-right:8px;text-align:left}
+table.r tr.t td{font-weight:700;border-top:2px solid var(--dark)}
+table.r tr.big td{font-family:var(--head);font-size:17px;font-weight:700;background:#E3EFE0}
+table.r td small{display:block;color:var(--muted);font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;margin:10px 0 4px}
+.bars .m{flex:1;display:flex;gap:1px;align-items:flex-end;height:100%}
+.bars .s{flex:1;background:var(--green);border-radius:3px 3px 0 0;min-height:1px}
+.bars .e{flex:1;background:var(--gold);border-radius:3px 3px 0 0;min-height:1px}
+.blabels{display:flex;gap:4px;font-size:10px;color:var(--muted)}.blabels span{flex:1;text-align:center}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+details.set{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+details.set>summary{list-style:none;padding:16px;font-family:var(--head);font-weight:600;font-size:17px;color:var(--dark);cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+details.set>summary::-webkit-details-marker{display:none}
+details.set>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
+details.set[open]>summary::after{transform:rotate(-135deg)}
+details.set .in-s{padding:0 16px 16px}
+.acc{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:6px;margin-bottom:6px;align-items:center}
+.prod{display:grid;grid-template-columns:44px minmax(0,1fr) 104px;gap:6px;margin-bottom:4px}
+.prod2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:6px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.acc input,.prod input,.prod select,.prod2 input,.prod2 select{min-height:44px;padding:8px 10px}
+.x{width:44px;height:44px;border-radius:10px;border:1px solid #E7C2B8;background:#fff;color:var(--red);font-size:20px;cursor:pointer}
+.clsh{font-weight:700;color:var(--dark);margin:16px 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.sys{font-size:13px;color:var(--muted);columns:2;margin:6px 0 0;padding-left:18px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--dark);color:var(--cream);padding:12px 18px;border-radius:12px;font-weight:600;z-index:1000;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.empty{text-align:center;padding:24px 8px;color:var(--muted)}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px;margin-bottom:8px}
+.daygrp{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 2px}
+.warn{background:#FBEFD9;border:1px solid #EBCB8B;border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
+.alert{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#FBEFD9;border:1px solid #EBCB8B;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14px;font-weight:600;color:#5A3D08;width:100%;cursor:pointer;text-align:left}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* pop-ups */
+dialog{color:var(--ink)}
+dialog.sheet{border:0;padding:0;margin:auto;width:calc(100% - 24px);max-width:560px;max-height:86vh;max-height:min(86dvh,880px);border-radius:24px;background:var(--bg);box-shadow:0 24px 60px rgba(20,30,22,.38),0 2px 8px rgba(20,30,22,.15);overflow:hidden}
+dialog.sheet[open]{animation:pop .2s ease-out}
+@keyframes pop{from{transform:translateY(18px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+dialog::backdrop{background:rgba(20,30,22,.26);-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
+.sheet form,.sheet .body{display:flex;flex-direction:column;max-height:86vh;max-height:min(86dvh,880px)}
+.sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 12px 18px;background:var(--dark);color:var(--cream);position:sticky;top:0;z-index:2;border-bottom:3px solid var(--gold)}
+.sh-head h2{color:var(--cream);font-size:19px}
+.sh-close{width:44px;height:44px;border-radius:50%;border:0;background:rgba(246,242,231,.15);color:var(--cream);font-size:22px;cursor:pointer;flex:none}
+.sh-body{padding:16px;overflow:auto;flex:1}
+.sh-foot{padding:12px 16px;border-top:1px solid var(--line);background:#fff;display:flex;gap:10px;flex-wrap:wrap}
+.sh-foot .btn{flex:1 1 140px}
+dialog.ask{border:0;border-radius:18px;padding:20px;max-width:min(92vw,420px);width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog.ask p{margin:0 0 16px;white-space:pre-line;line-height:1.45}
+dialog.ask .acts{display:flex;gap:10px}
+.docbox{border:2px dashed #CFC5AA;border-radius:14px;padding:12px;margin-bottom:12px;background:#fff}
+.docbox.missing{border-color:#E0A48E;background:#FDF3EF}
+.docbox .acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.docprev{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.docprev img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--cream)}
+.docprev .pdf{width:72px;height:72px;border-radius:10px;background:var(--cream);display:grid;place-items:center;font-weight:700;color:var(--red)}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;margin:4px 0 12px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--green)}
+.supchip{background:var(--cream);border-radius:12px;padding:10px 12px;font-size:14px;margin:-4px 0 12px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.draft{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
+.draft.done{opacity:.55}
+.draft .w{font-size:13px;color:#7A5410;margin:6px 0}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--cream);border-radius:10px;padding:10px;overflow-wrap:anywhere;margin:6px 0 10px}
+.supcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.supcard b{display:block}
+.busy{opacity:.6;pointer-events:none}
+.ptiles{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:82px;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.ptile{border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;font-size:11.5px;font-weight:600;line-height:1.15;min-height:84px;cursor:pointer;text-align:center;scroll-snap-align:start;color:var(--ink)}
+.ptile .nm{overflow:hidden;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ptile[aria-pressed="true"]{border-color:var(--green);background:#E3EFE0;box-shadow:inset 0 0 0 1.5px var(--green)}
+.ptile:focus-visible{outline:3px solid #9CC59F;outline-offset:2px}
+.ptile .none{width:40px;height:40px;display:grid;place-items:center;font-size:22px;color:var(--muted)}
+.tx .dot.pic{background:var(--cream)}
+.ri{display:inline-block;vertical-align:-6px;margin-right:6px}
+.iconpick{position:relative;width:44px;height:44px;border-radius:12px;background:var(--cream);display:grid;place-items:center}
+.iconpick select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.draft .hd{display:flex;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg width="40" height="40" viewBox="0 0 120 120" role="img" aria-label="Agrigessa logo">
+    <defs><clipPath id="lg"><circle cx="60" cy="60" r="54"/></clipPath></defs>
+    <circle cx="60" cy="60" r="54" fill="#F6F2E7"/>
+    <g clip-path="url(#lg)">
+      <circle cx="60" cy="56" r="17" fill="#D99A1E"/>
+      <path d="M2 80 Q60 54 118 80 L118 120 L2 120 Z" fill="#F6F2E7"/>
+      <path d="M6 80 Q60 56 114 80" stroke="#2F6B3B" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M12 95 Q60 74 108 95" stroke="#2F6B3B" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M24 109 Q60 92 96 109" stroke="#2F6B3B" stroke-width="6" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <div><div class="name" id="bizName">AGRIGESSA</div><div class="sub" id="bizSub">Sales &amp; expense tracker</div></div>
+  <span class="sync" id="sync" role="status">This device</span>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view on" id="v-home" aria-label="Home">
+  <button class="alert" id="docAlert" hidden data-go-missing>
+    <span id="docAlertTxt"></span><span aria-hidden="true">›</span></button>
+  <div class="grid2">
+    <div class="kpi dark"><div class="l">Cash on hand</div><div class="v" id="k-cash">0</div></div>
+    <div class="kpi dark"><div class="l" id="k-bank-l">Bank</div><div class="v" id="k-bank">0</div></div>
+  </div>
+  <div class="quick">
+    <button class="btn pri" data-new="Sale">+ Record sale</button>
+    <button class="btn gold" data-new="Expense">+ Record purchase / expense</button>
+    <button class="btn wa" data-wa>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.2-5.5A8.5 8.5 0 1 1 21 11.5z"/></svg>
+      Add order from WhatsApp</button>
+  </div>
+  <div class="sec-title"><h2 id="h-month">This month</h2></div>
+  <div class="grid2">
+    <div class="kpi"><div class="l">Sales</div><div class="v" id="k-sales">0</div></div>
+    <div class="kpi"><div class="l">Expenses</div><div class="v" id="k-exp">0</div></div>
+    <div class="kpi"><div class="l">Profit</div><div class="v" id="k-profit">0</div></div>
+    <div class="kpi"><div class="l">Customers owe</div><div class="v" id="k-deb">0</div></div>
+  </div>
+  <div class="sec-title"><h2>Recent</h2><button class="btn small" data-go="history">See all</button></div>
+  <div class="card" style="padding:4px 12px"><ul class="list" id="recent"></ul></div>
+</section>
+
+<!-- HISTORY -->
+<section class="view" id="v-history" aria-label="History">
+  <h2 style="margin-bottom:12px">All entries</h2>
+  <div class="filters">
+    <label><span class="sr">Search</span><input class="i" id="h-q" type="search" placeholder="Search…"></label>
+    <label><span class="sr">Month</span><input class="i" id="h-m" type="month"></label>
+  </div>
+  <label class="f"><span class="sr">Show</span><select class="i" id="h-f">
+    <option value="">All entries</option><option value="Sale">Sales</option><option value="Expense">Purchases &amp; expenses</option>
+    <option value="money">Money in/out (receipts, payments, capital, loans, transfers)</option><option value="missing">Missing supporting document</option></select></label>
+  <p class="muted" id="h-sum"></p>
+  <div class="card" style="padding:4px 12px"><div id="h-list"></div></div>
+</section>
+
+<!-- REPORTS -->
+<section class="view" id="v-reports" aria-label="Reports">
+  <h2 style="margin-bottom:12px">Reports</h2>
+  <div class="card">
+    <div class="grid2">
+      <label class="f" style="margin:0"><span>Year</span><select class="i" id="r-year"></select></label>
+      <label class="f" style="margin:0"><span>Period</span><select class="i" id="r-period"></select></label>
+    </div>
+  </div>
+  <div class="card"><h3>Sales vs expenses</h3>
+    <div class="bars" id="r-bars" aria-hidden="true"></div><div class="blabels" id="r-blabels" aria-hidden="true"></div>
+    <div class="legend" style="margin-top:8px"><span><i style="background:var(--green)"></i>Sales</span><span><i style="background:var(--gold)"></i>Expenses</span></div>
+  </div>
+  <div class="card"><h3 id="r-pl-h">Profit &amp; Loss</h3><table class="r" id="r-pl"></table></div>
+  <div class="card"><h3>Sales by product</h3><table class="r" id="r-prod"></table></div>
+  <div class="card"><h3>What each supplier supplied</h3><table class="r" id="r-sup"></table></div>
+  <div class="card"><h3 id="r-bs-h">Balance sheet</h3><table class="r" id="r-bs"></table></div>
+  <div class="card" id="r-own-card" hidden><h3>Capital by owner</h3><table class="r" id="r-own"></table></div>
+  <button class="btn pri block" data-export>Download Excel workbook</button>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="v-settings" aria-label="Settings">
+  <h2 style="margin-bottom:12px">Settings &amp; Excel</h2>
+
+  <details class="set" open><summary>Excel &amp; app download</summary><div class="in-s">
+    <p class="muted" style="margin-top:0">Creates an Excel workbook with Transactions, P&amp;L, Balance Sheet, Cash Book, Bank &amp; Cash, Sales by Product, Purchases by Supplier, Suppliers, Products and Chart of Accounts. Every report is a live formula.</p>
+    <div class="grid2">
+      <label class="f"><span>Report year</span><select class="i" id="x-year"></select></label>
+      <label class="f"><span>Balance sheet date</span><input class="i" id="x-asat" type="date"></label>
+    </div>
+    <button class="btn pri block" data-export>Download Excel</button>
+    <label class="btn block" style="margin-top:10px">Import from Excel…<input type="file" id="x-import" accept=".xlsx" class="sr"></label>
+    <p class="hint" style="margin-top:8px">Import replaces the entries, suppliers, products, chart of accounts and opening balances with the ones in the workbook. Supporting documents stay linked through the Entry ID column.</p>
+    <button class="btn block" id="x-app" hidden>Download the app for offline use (.html)</button>
+    <p class="hint" id="x-app-note" hidden style="margin-top:8px">The offline app keeps its own records on the device it is opened on. Move records between it and this shared version with Excel or a backup file.</p>
+  </div></details>
+
+  <details class="set"><summary>Business &amp; opening balances</summary><div class="in-s">
+    <table class="r" id="s-biz-sum"></table>
+    <button class="btn block" id="s-biz-edit" style="margin-top:12px">Edit business details</button>
+  </div></details>
+
+  <details class="set"><summary>Suppliers</summary><div class="in-s">
+    <p class="hint" style="margin-top:0">Pick a supplier on a purchase to track what they supplied and how much you owe them.</p>
+    <div id="sup-list"></div>
+    <button class="btn block" id="sup-add">+ Add supplier</button>
+  </div></details>
+
+  <details class="set"><summary>Products (fruit &amp; veg)</summary><div class="in-s">
+    <p class="hint" style="margin-top:0">Pick a product on a sale or purchase and the price fills in by itself. Each product posts to a sales account.</p>
+    <div id="p-list"></div>
+    <button class="btn block" id="p-add">+ Add product</button>
+  </div></details>
+
+  <details class="set"><summary>Chart of accounts</summary><div class="in-s">
+    <p class="hint" style="margin-top:0">Rename, re-code, add or remove accounts. Renaming an account updates past entries too.</p>
+    <div id="c-list"></div>
+    <div class="clsh">System accounts (fixed)</div>
+    <ul class="sys" id="c-sys"></ul>
+  </div></details>
+
+  <details class="set" id="ppl-sec"><summary>People &amp; access</summary><div class="in-s">
+    <p class="muted" style="margin-top:0" id="share-note"></p>
+    <ul class="list" id="ppl-list"></ul>
+    <button class="btn pri block" id="ppl-add" type="button">+ Add a person</button>
+  </div></details>
+
+  <details class="set"><summary>WhatsApp order codes</summary><div class="in-s">
+    <p class="lbl" style="margin-top:0">Order code format</p>
+    <div class="code">#SALE | 18/12/2026 | Agrimulimi | Plantain (matooke) 365 @4000 | credit</div>
+    <div class="code">#BUY | 18/12/2026 | Nanono Rehema | Avocados 486 = 100000 | cash</div>
+    <div class="code">#EXP | 18/12/2026 | Transport = 40000 | cash</div>
+    <p class="hint">Other codes: #RECEIPT (customer pays), #PAY (pay a supplier), #CAPITAL, #DEPOSIT, #WITHDRAW. Ordinary messages work too; the app shows what it understood before anything is saved.</p>
+  </div></details>
+
+  <details class="set"><summary>Backup &amp; data</summary><div class="in-s">
+    <div class="warn" id="store-note">Your records are stored <b>only on this device</b>, in this browser. Export to Excel or download a backup every week. Clearing browser data deletes them.</div>
+    <button class="btn block" id="b-upload" hidden style="margin-bottom:10px">Copy this device's records to the shared books</button>
+    <label class="chk"><input type="checkbox" id="b-docs" checked> Include supporting documents in the backup</label>
+    <button class="btn block" id="b-backup">Download backup (.json)</button>
+    <label class="btn block" style="margin-top:10px">Restore backup…<input type="file" id="b-restore" accept=".json,application/json" class="sr"></label>
+    <button class="btn danger block" id="b-clear" style="margin-top:10px">Delete all data</button>
+  </div></details>
+  <p class="muted" style="text-align:center" id="foot-email"></p>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Main">
+  <button data-go="home" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-go="history"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>History</button>
+  <button data-new="Sale" aria-label="Add entry"><span class="plus"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
+  <button data-go="reports"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</button>
+  <button data-go="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
+</nav>
+
+<!-- ENTRY POP-UP -->
+<dialog class="sheet" id="txDlg" aria-labelledby="f-title">
+  <form id="txForm" novalidate>
+    <div class="sh-head"><h2 id="f-title">New entry</h2><button type="button" class="sh-close" data-close aria-label="Close">×</button></div>
+    <div class="sh-body">
+      <div class="seg types" id="f-types" role="group" aria-label="Type"></div>
+      <label class="f" style="margin-top:12px"><span>Other types</span>
+        <select class="i" id="f-other"><option value="">More: payments, transfers, loans, owners…</option></select></label>
+      <p class="hint" id="f-hint"></p>
+      <div id="f-product-wrap">
+        <div class="f" style="margin-bottom:6px"><span class="lbl" id="f-product-label">Product</span><input type="hidden" id="f-product">
+          <div class="ptiles" id="f-ptiles" role="group" aria-labelledby="f-product-label"></div></div>
+        <div class="row3" id="f-qty-wrap">
+          <label class="f"><span>Qty</span><input class="i" id="f-qty" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label class="f"><span>Unit</span><input class="i" id="f-unit" readonly tabindex="-1" style="background:var(--cream)"></label>
+          <label class="f"><span id="f-price-label">Unit price</span><input class="i" id="f-price" type="number" inputmode="decimal" min="0" step="any"></label>
+        </div>
+      </div>
+      <label class="f"><span>Amount <span id="f-ccy"></span></span><input class="i amount-in" id="f-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required></label>
+      <label class="f"><span>Date</span><input class="i" id="f-date" type="date" required></label>
+      <label class="f" id="f-cat-wrap"><span id="f-cat-label">Account</span><select class="i" id="f-cat"></select></label>
+      <div class="f" style="margin-bottom:12px"><span class="lbl" id="f-method-label">Paid by</span>
+        <div class="seg" id="f-method" role="group" aria-labelledby="f-method-label"></div></div>
+      <label class="f"><span id="f-party-label">Customer</span><input class="i" id="f-party" list="parties" autocomplete="off"></label>
+      <datalist id="parties"></datalist>
+      <div class="supchip" id="f-supchip" hidden></div>
+      <label class="f"><span>Description</span><input class="i" id="f-desc" autocomplete="off"></label>
+      <label class="f"><span>Receipt / invoice no.</span><input class="i" id="f-ref" autocomplete="off"></label>
+      <div class="docbox" id="f-docbox">
+        <span class="lbl" id="f-doc-label">Supporting document</span>
+        <div class="docprev" id="f-docprev" hidden></div>
+        <div class="acts">
+          <label class="btn small">Scan with camera<input type="file" id="f-scan" accept="image/*" capture="environment" class="sr"></label>
+          <label class="btn small">Choose file / photo<input type="file" id="f-file" accept="image/*,application/pdf" class="sr"></label>
+        </div>
+        <label class="chk" style="margin-bottom:0"><input type="checkbox" id="f-docmode" checked> Document mode (black &amp; white, sharper, smaller)</label>
+      </div>
+      <div id="f-share" hidden>
+        <span class="lbl">WhatsApp order code</span>
+        <div class="code" id="f-code"></div>
+        <div class="grid2"><button type="button" class="btn small" id="f-copy">Copy code</button><a class="btn small" id="f-wa" target="_blank" rel="noopener">Send on WhatsApp</a></div>
+      </div>
+    </div>
+    <div class="sh-foot">
+      <button class="btn danger" type="button" id="f-del" hidden>Delete</button>
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn pri" type="submit" id="f-save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- WHATSAPP POP-UP -->
+<dialog class="sheet" id="waDlg" aria-labelledby="wa-title">
+  <div class="body">
+    <div class="sh-head"><h2 id="wa-title">Order from WhatsApp</h2><button type="button" class="sh-close" data-close aria-label="Close">×</button></div>
+    <div class="sh-body">
+      <label class="f"><span>Paste the WhatsApp message or order code</span>
+        <textarea class="i" id="wa-text" placeholder="e.g. Credit sale to Agrimulimi of 365 clusters of plantain at 4000 each on 10th December"></textarea></label>
+      <button class="btn pri block" id="wa-read" type="button">Read message</button>
+      <p class="hint" style="margin-top:8px">Several codes? Put each on its own line starting with #. Nothing is saved until you check each entry.</p>
+      <div id="wa-out"></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- SUPPLIER POP-UP -->
+<dialog class="sheet" id="supDlg" aria-labelledby="sup-title">
+  <form id="supForm" novalidate>
+    <div class="sh-head"><h2 id="sup-title">Supplier</h2><button type="button" class="sh-close" data-close aria-label="Close">×</button></div>
+    <div class="sh-body">
+      <label class="f"><span>Name</span><input class="i" id="sp-name" required autocomplete="off"></label>
+      <label class="f"><span>Phone / WhatsApp</span><input class="i" id="sp-phone" type="tel" inputmode="tel" autocomplete="off"></label>
+      <label class="f"><span>Mobile money number</span><input class="i" id="sp-momo" type="tel" inputmode="tel" autocomplete="off"></label>
+      <label class="f"><span>Mobile money registered name</span><input class="i" id="sp-momoname" autocomplete="off"></label>
+      <label class="f"><span>What they supply / notes</span><input class="i" id="sp-notes" autocomplete="off"></label>
+      <div id="sp-hist"></div>
+    </div>
+    <div class="sh-foot">
+      <button class="btn danger" type="button" id="sp-del" hidden>Remove</button>
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn pri" type="submit">Save supplier</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- BUSINESS POP-UP -->
+<dialog class="sheet" id="bizDlg" aria-labelledby="biz-title">
+  <form id="bizForm" novalidate>
+    <div class="sh-head"><h2 id="biz-title">Business details</h2><button type="button" class="sh-close" data-close aria-label="Close">×</button></div>
+    <div class="sh-body">
+      <label class="f"><span>Business name</span><input class="i" id="s-biz"></label>
+      <label class="f"><span>Business email</span><input class="i" id="s-email" type="email" inputmode="email" autocomplete="off"></label>
+      <div class="grid2">
+        <label class="f"><span>Currency</span><input class="i" id="s-ccy" maxlength="6"></label>
+        <label class="f"><span>Bank name</span><input class="i" id="s-bankname" maxlength="30"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="s-reqdoc"> Ask for a supporting document on every entry</label>
+      <p class="lbl" style="margin-top:8px">Opening balances</p>
+      <label class="f"><span>Opening balance date</span><input class="i" id="s-odate" type="date"></label>
+      <div class="grid2">
+        <label class="f"><span>Cash on hand</span><input class="i" id="s-ocash" type="number" inputmode="decimal" step="any"></label>
+        <label class="f"><span>Bank</span><input class="i" id="s-obank" type="number" inputmode="decimal" step="any"></label>
+        <label class="f"><span>Customers owe</span><input class="i" id="s-odeb" type="number" inputmode="decimal" step="any"></label>
+        <label class="f"><span>Fixed assets</span><input class="i" id="s-ofa" type="number" inputmode="decimal" step="any"></label>
+        <label class="f"><span>Owed to suppliers</span><input class="i" id="s-ocred" type="number" inputmode="decimal" step="any"></label>
+        <label class="f"><span>Loans</span><input class="i" id="s-oloan" type="number" inputmode="decimal" step="any"></label>
+      </div>
+    </div>
+    <div class="sh-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save</button></div>
+  </form>
+</dialog>
+
+<!-- PEOPLE POP-UP -->
+<dialog class="sheet" id="pplDlg" aria-labelledby="ppl-title">
+  <form id="pplForm" novalidate>
+    <div class="sh-head"><h2 id="ppl-title">Add a person</h2><button type="button" class="sh-close" data-close aria-label="Close">×</button></div>
+    <div class="sh-body" id="ppl-body"></div>
+    <div class="sh-foot" id="ppl-foot"><button class="btn" type="button" data-close>Close</button></div>
+  </form>
+</dialog>
+
+<dialog class="ask" id="ask"><form method="dialog"><p id="ask-msg"></p>
+  <label class="f" id="ask-in-wrap" hidden><span id="ask-in-label"></span><input class="i" id="ask-in" autocomplete="off"></label>
+  <div class="acts"><button class="btn block" value="no" id="ask-no">Cancel</button><button class="btn pri block" value="yes" id="ask-yes">OK</button></div></form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" crossorigin="anonymous"></script>
+<script>
+// Product icons: flat SVGs drawn on a 48×48 grid. window.AgriIcons in the
+// browser, module.exports in Node.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.AgriIcons = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const G = '#3F8A3A', G2 = '#6BA539', BR = '#6B4A2B';
+  const leaf = (x, y, r, c) => `<path d="M${x} ${y}c3-6 9-8 14-6-3 6-9 8-14 6z" fill="${c || G}" transform="rotate(${r || 0} ${x} ${y})"/>`;
+  const ICONS = {
+    plantain: { label: 'Plantain / matooke', svg: `<path d="M9 13l6-4" stroke="${BR}" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M14 12c0 12 7 21 21 25" stroke="#5E8F2E"/><path d="M15 11c4 10 12 16 24 17" stroke="#7FAE3B"/><path d="M15 10c6 7 14 10 24 9" stroke="#9BC24F"/></g>` },
+    banana: { label: 'Banana', svg: `<path d="M11 15c2 14 13 22 28 20" fill="none" stroke="#F2C230" stroke-width="9" stroke-linecap="round"/><path d="M14 22c4 7 11 11 21 11" fill="none" stroke="#D9A61A" stroke-width="2" stroke-linecap="round"/><path d="M8 12l5 4" stroke="${BR}" stroke-width="4" stroke-linecap="round"/>` },
+    mango: { label: 'Mango', svg: `<ellipse cx="23" cy="28" rx="15" ry="12" transform="rotate(-30 23 28)" fill="#F5A623"/><ellipse cx="18" cy="32" rx="8" ry="6" transform="rotate(-30 18 32)" fill="#E86A33" opacity=".55"/>${leaf(29, 14, -10)}<path d="M28 15l-2 3" stroke="${BR}" stroke-width="2.5" stroke-linecap="round"/>` },
+    avocado: { label: 'Avocado', svg: `<path d="M24 5c-7 0-10 9-12 17-3 10 3 21 12 21s15-11 12-21C34 14 31 5 24 5z" fill="#2F5E22"/><path d="M24 10c-5 0-7 7-9 13-2 8 3 16 9 16s11-8 9-16c-2-6-4-13-9-13z" fill="#CFE08A"/><circle cx="24" cy="29" r="6.5" fill="#8A5A2B"/><circle cx="22" cy="27" r="2" fill="#A97546"/>` },
+    orange: { label: 'Orange', svg: `<circle cx="24" cy="27" r="16" fill="#F28C28"/><circle cx="19" cy="22" r="4" fill="#F7B05B" opacity=".7"/>${leaf(25, 11, -20)}<circle cx="24" cy="12" r="1.8" fill="${BR}"/>` },
+    pineapple: { label: 'Pineapple', svg: `<path d="M24 19l-9-15 7 5 2-8 2 8 7-5z" fill="${G}"/><ellipse cx="24" cy="31" rx="13" ry="14" fill="#E3A82B"/><path d="M13 24l20 16M12 32l14 12M19 18l17 14M35 24L15 40M36 32L22 44M29 18L12 31" stroke="#B9801A" stroke-width="1.7"/>` },
+    watermelon: { label: 'Watermelon', svg: `<path d="M5 18a19 19 0 0 0 38 0z" fill="${G}"/><path d="M8 18a16 16 0 0 0 32 0z" fill="#F2F0D8"/><path d="M10 18a14 14 0 0 0 28 0z" fill="#E5484D"/><g fill="#2A1F1A"><ellipse cx="18" cy="23" rx="1.3" ry="2"/><ellipse cx="24" cy="26" rx="1.3" ry="2"/><ellipse cx="30" cy="23" rx="1.3" ry="2"/><ellipse cx="21" cy="29" rx="1.3" ry="2"/><ellipse cx="27" cy="29" rx="1.3" ry="2"/></g>` },
+    papaya: { label: 'Pawpaw / papaya', svg: `<ellipse cx="24" cy="25" rx="13" ry="18" transform="rotate(25 24 25)" fill="#7FAE3B"/><ellipse cx="24" cy="25" rx="10" ry="15" transform="rotate(25 24 25)" fill="#F59B42"/><ellipse cx="25" cy="27" rx="4" ry="8" transform="rotate(25 25 27)" fill="#2A1F1A"/>` },
+    passion: { label: 'Passion fruit', svg: `<circle cx="24" cy="27" r="15" fill="#5B2A5E"/><g fill="#8E5A92"><circle cx="18" cy="22" r="1.5"/><circle cx="28" cy="20" r="1.2"/><circle cx="31" cy="30" r="1.5"/><circle cx="20" cy="33" r="1.2"/></g><path d="M24 12V7" stroke="${G}" stroke-width="3" stroke-linecap="round"/>${leaf(24, 9, -30)}` },
+    lemon: { label: 'Lemon / lime', svg: `<path d="M6 26c3-9 11-14 18-14s15 5 18 14c-3 9-11 13-18 13S9 35 6 26z" fill="#F4D03F"/><path d="M6 26l-2 0M42 26l2 0" stroke="#E0B81F" stroke-width="4" stroke-linecap="round"/><ellipse cx="18" cy="22" rx="5" ry="2.5" fill="#FBE68A"/>` },
+    apple: { label: 'Apple', svg: `<path d="M24 16c-4-3-15-3-15 10 0 9 6 17 11 17 2 0 3-1 4-1s2 1 4 1c5 0 11-8 11-17 0-13-11-13-15-10z" fill="#D93A2B"/><path d="M24 16c0-4 1-7 3-9" stroke="${BR}" stroke-width="2.5" fill="none" stroke-linecap="round"/>${leaf(26, 12, -15)}<ellipse cx="16" cy="24" rx="2.5" ry="4" fill="#F08070" opacity=".7"/>` },
+    tomato: { label: 'Tomato', svg: `<circle cx="24" cy="28" r="15" fill="#E0412B"/><ellipse cx="18" cy="24" rx="3" ry="4" fill="#F27A66" opacity=".8"/><path d="M24 15l-7 -2 4 4-6 3 7 0 2 4 2-4 7 0-6-3 4-4z" fill="${G}"/><path d="M24 15v-5" stroke="${G}" stroke-width="2.5" stroke-linecap="round"/>` },
+    onion: { label: 'Onion', svg: `<path d="M24 8c2 6 16 12 16 23 0 7-7 12-16 12S8 38 8 31c0-11 14-17 16-23z" fill="#A9466E"/><path d="M24 11c-3 8-8 13-8 21M24 11c3 8 8 13 8 21M24 11v31" stroke="#7E2F50" stroke-width="1.5" fill="none"/><path d="M20 43h8" stroke="#E8D7B0" stroke-width="3" stroke-linecap="round"/>` },
+    potato: { label: 'Potato', svg: `<path d="M9 26c0-9 8-14 17-13 9 1 14 6 13 14-1 9-9 13-17 13S9 34 9 26z" fill="#C2925B"/><g fill="#8E6438"><circle cx="18" cy="22" r="1.4"/><circle cx="29" cy="20" r="1.2"/><circle cx="31" cy="31" r="1.4"/><circle cx="20" cy="33" r="1.2"/><circle cx="25" cy="27" r="1"/></g>` },
+    cabbage: { label: 'Cabbage', svg: `<circle cx="24" cy="26" r="16" fill="#8BC34A"/><path d="M24 10c-6 6-6 26 0 32M24 10c6 6 6 26 0 32M9 22c8 4 22 4 30 0" stroke="#5E9A2E" stroke-width="1.8" fill="none"/><circle cx="24" cy="26" r="7" fill="#B5DB72"/>` },
+    carrot: { label: 'Carrot', svg: `<path d="M30 16l4 4L14 42c-3 2-6-1-4-4z" fill="#F07D1E"/><path d="M19 30l3 3M23 25l3 3M16 35l2 2" stroke="#C75F0E" stroke-width="1.6" stroke-linecap="round"/><path d="M32 18c0-6 2-10 6-12M32 18c3-3 8-4 11-2M32 18c-1-5-3-9-7-10" stroke="${G}" stroke-width="3" fill="none" stroke-linecap="round"/>` },
+    leafy: { label: 'Leafy greens', svg: `<path d="M24 43V20" stroke="${G}" stroke-width="3" stroke-linecap="round"/><path d="M24 30C11 32 6 20 10 8c10 2 16 10 14 22z" fill="#4F9A35"/><path d="M24 26c11 2 17-8 14-19-9 1-15 8-14 19z" fill="#6BB33E"/><path d="M24 30C17 25 13 18 11 11M24 26c5-5 9-11 11-16" stroke="#2E6B22" stroke-width="1.5" fill="none"/>` },
+    kale: { label: 'Kale / sukuma', svg: `<path d="M24 44V22" stroke="#2E6B22" stroke-width="3" stroke-linecap="round"/><path d="M24 34c-6 0-12-3-14-9 2-1 3-3 2-5 2-1 3-3 2-6 3 0 5-2 6-4 3 1 5 0 6-2 2 3 4 4 6 3 1 3 3 4 6 4-1 3 0 5 2 6-1 2 0 4 2 5-2 6-8 8-14 8z" fill="#2F6B3B"/><path d="M24 34V12M24 24l-7-5M24 28l8-6" stroke="#8FBF7A" stroke-width="1.5" fill="none"/>` },
+    lettuce: { label: 'Lettuce', svg: `<path d="M24 42c-10 0-17-6-17-14 0-3 2-5 4-6-1-4 2-8 6-8 1-3 4-5 7-5s6 2 7 5c4 0 7 4 6 8 2 1 4 3 4 6 0 8-7 14-17 14z" fill="#A5D55A"/><path d="M24 42c-6-6-7-16-4-25M24 42c6-6 7-16 4-25" stroke="#6FA63A" stroke-width="1.6" fill="none"/>` },
+    pepper: { label: 'Green pepper', svg: `<path d="M24 15c-3-2-13-2-14 9-1 9 3 18 8 18 2 0 4-2 6-2s4 2 6 2c5 0 9-9 8-18-1-11-11-11-14-9z" fill="#3F9A2A"/><path d="M24 15c-1 8-1 18 0 25" stroke="#2C7420" stroke-width="1.6" fill="none"/><path d="M24 15c0-4 2-7 5-8" stroke="${G}" stroke-width="3.5" fill="none" stroke-linecap="round"/>` },
+    butternut: { label: 'Butternut / pumpkin', svg: `<path d="M24 9c5 0 6 5 6 10 0 4 7 6 7 14 0 6-6 10-13 10s-13-4-13-10c0-8 7-10 7-14 0-5 1-10 6-10z" fill="#E9B872"/><circle cx="24" cy="34" r="5" fill="#D9984A"/><path d="M24 9V5" stroke="${BR}" stroke-width="3" stroke-linecap="round"/>` },
+    cucumber: { label: 'Cucumber', svg: `<rect x="5" y="18" width="38" height="13" rx="6.5" transform="rotate(-30 24 24)" fill="#3F8A3A"/><g fill="#A5D55A"><circle cx="16" cy="30" r="1.2"/><circle cx="22" cy="26" r="1.2"/><circle cx="28" cy="22" r="1.2"/><circle cx="33" cy="19" r="1.2"/><circle cx="19" cy="24" r="1"/><circle cx="29" cy="27" r="1"/></g>` },
+    beans: { label: 'Beans / peas', svg: `<path d="M10 38C8 26 18 12 34 8c3-1 5 2 3 4C24 18 18 28 16 38c-1 3-5 3-6 0z" fill="#5FA83A"/><path d="M20 40c0-10 8-20 20-24 2-1 4 2 2 4-10 5-15 12-17 21-1 3-5 2-5-1z" fill="#7CC04B"/><g fill="#A8D97A"><circle cx="16" cy="28" r="2"/><circle cx="21" cy="21" r="2"/><circle cx="27" cy="15" r="2"/></g>` },
+    fruit: { label: 'Other fruit', svg: `<circle cx="24" cy="27" r="15" fill="#D99A1E"/>${leaf(25, 12, -20)}<path d="M24 13v-4" stroke="${BR}" stroke-width="2.5" stroke-linecap="round"/>` },
+    veg: { label: 'Other vegetable', svg: `<path d="M24 43V18" stroke="${G}" stroke-width="3" stroke-linecap="round"/><path d="M24 30C12 30 8 20 11 9c9 2 14 10 13 21zM24 24c10 0 15-8 13-18-8 1-13 8-13 18z" fill="${G2}"/>` },
+  };
+  const MATCH = [
+    [/plantain|matooke|gonja|bogoya/, 'plantain'], [/banana/, 'banana'], [/mango/, 'mango'], [/avocado/, 'avocado'],
+    [/orange|tangerine|mandarin/, 'orange'], [/pineapple/, 'pineapple'], [/melon/, 'watermelon'], [/paw ?paw|papaya/, 'papaya'],
+    [/passion/, 'passion'], [/lemon|lime/, 'lemon'], [/apple/, 'apple'], [/tomato/, 'tomato'], [/onion|garlic/, 'onion'],
+    [/potato|cassava|yam/, 'potato'], [/cabbage/, 'cabbage'], [/carrot/, 'carrot'], [/kale|sukuma/, 'kale'],
+    [/lettuce/, 'lettuce'], [/spinach|dodo|amaranth|greens/, 'leafy'], [/pepper|capsicum|chilli/, 'pepper'],
+    [/butternut|pumpkin|squash/, 'butternut'], [/cucumber|courgette|zucchini/, 'cucumber'], [/bean|pea\b|peas/, 'beans'],
+  ];
+  function keyFor(p) {
+    if (!p) return '';
+    if (p.icon && ICONS[p.icon]) return p.icon;
+    const n = String(p.name || p).toLowerCase();
+    for (const [rx, k] of MATCH) if (rx.test(n)) return k;
+    return p.kind === 'Vegetable' ? 'veg' : 'fruit';
+  }
+  const svg = (key, size) => `<svg viewBox="0 0 48 48" width="${size || 32}" height="${size || 32}" aria-hidden="true" focusable="false">${(ICONS[key] || ICONS.fruit).svg}</svg>`;
+  return { ICONS, keyFor, svg, keys: Object.keys(ICONS) };
+});
+
+</script>
+<script>
+/*
+ * Agrigessa Tracker – core logic shared by the mobile app (browser) and the
+ * Node template builder. Contains:
+ *   - the transaction model (types, payment methods, default categories)
+ *   - in-app report calculations (mirror the Excel formulas exactly)
+ *   - buildWorkbook(): writes the formula-driven Excel workbook
+ *   - readWorkbook():  reads transactions + settings back from that workbook
+ */
+(function (root) {
+  'use strict';
+
+  // ---------------------------------------------------------------- model --
+  // flow: +1 money comes in, -1 money goes out (through the chosen method).
+  // methods: which payment methods are allowed for the type.
+  const TYPES = [
+    { type: 'Sale',             flow: +1, methods: ['Cash', 'Bank', 'Credit'], group: 'income', hint: 'Money earned from selling produce or services' },
+    { type: 'Expense',          flow: -1, methods: ['Cash', 'Bank', 'Credit'], group: 'expense', hint: 'Running cost of the farm' },
+    { type: 'Debtor Receipt',   flow: +1, methods: ['Cash', 'Bank'], group: null, hint: 'Customer pays for an earlier credit sale' },
+    { type: 'Creditor Payment', flow: -1, methods: ['Cash', 'Bank'], group: null, hint: 'You pay a supplier for an earlier credit purchase' },
+    { type: 'Asset Purchase',   flow: -1, methods: ['Cash', 'Bank', 'Credit'], group: 'asset', hint: 'Equipment, vehicles, land, breeding stock' },
+    { type: 'Capital In',       flow: +1, methods: ['Cash', 'Bank'], group: null, hint: 'Owner puts money into the business' },
+    { type: 'Drawings',         flow: -1, methods: ['Cash', 'Bank'], group: null, hint: 'Owner takes money out for personal use' },
+    { type: 'Loan Received',    flow: +1, methods: ['Cash', 'Bank'], group: null, hint: 'Loan money received' },
+    { type: 'Loan Repayment',   flow: -1, methods: ['Cash', 'Bank'], group: null, hint: 'Capital repaid (record interest as an Expense)' },
+    { type: 'Transfer to Bank', flow: 0,  methods: ['Cash'], group: null, hint: 'Cash banked (cash goes down, bank goes up)' },
+    { type: 'Transfer to Cash', flow: 0,  methods: ['Bank'], group: null, hint: 'Cash withdrawn from bank' },
+  ];
+  const IN_TYPES = TYPES.filter(t => t.flow > 0).map(t => t.type);
+  const OUT_TYPES = TYPES.filter(t => t.flow < 0).map(t => t.type);
+  const METHODS = ['Cash', 'Bank', 'Credit'];
+
+  // Chart of accounts. cls: income | cos (direct cost) | opex | asset.
+  // Users can add, rename, re-code and delete these. SYSTEM_ACCOUNTS are fixed
+  // because the balance sheet logic depends on them.
+  const CLASSES = { income: 'Income', cos: 'Direct cost', opex: 'Operating expense', asset: 'Fixed asset' };
+  const DEFAULT_ACCOUNTS = [
+    ['4000', 'Fruit sales', 'income'], ['4010', 'Vegetable sales', 'income'], ['4020', 'Delivery & transport income', 'income'],
+    ['4030', 'Grants & subsidies', 'income'], ['4090', 'Other income', 'income'],
+    ['5000', 'Produce purchases - fruit', 'cos'], ['5010', 'Produce purchases - vegetables', 'cos'], ['5020', 'Seeds & seedlings', 'cos'],
+    ['5030', 'Fertiliser & agro-chemicals', 'cos'], ['5040', 'Casual labour', 'cos'], ['5050', 'Packaging & crates', 'cos'],
+    ['5060', 'Transport & delivery costs', 'cos'], ['5070', 'Irrigation & water', 'cos'], ['5080', 'Cold storage', 'cos'],
+    ['6000', 'Salaries & wages', 'opex'], ['6010', 'Rent & land lease', 'opex'], ['6020', 'Repairs & maintenance', 'opex'],
+    ['6030', 'Vehicle running costs', 'opex'], ['6040', 'Electricity', 'opex'], ['6050', 'Phone & internet', 'opex'],
+    ['6060', 'Insurance', 'opex'], ['6070', 'Professional fees', 'opex'], ['6080', 'Bank charges', 'opex'],
+    ['6090', 'Interest on loans', 'opex'], ['6100', 'Licences & permits', 'opex'], ['6110', 'Marketing', 'opex'],
+    ['6120', 'Office & admin', 'opex'], ['6190', 'Other expenses', 'opex'],
+    ['1510', 'Land & buildings', 'asset'], ['1520', 'Machinery & equipment', 'asset'], ['1530', 'Vehicles', 'asset'],
+    ['1540', 'Cold room & storage', 'asset'], ['1550', 'Irrigation infrastructure', 'asset'], ['1590', 'Other assets', 'asset'],
+  ].map(([code, name, cls]) => ({ code, name, cls }));
+  const SYSTEM_ACCOUNTS = [
+    ['1000', 'Cash on hand', 'Asset'], ['1010', 'Bank', 'Asset'], ['1100', 'Debtors', 'Asset'], ['1500', 'Fixed assets (total)', 'Asset'],
+    ['2000', 'Creditors', 'Liability'], ['2500', 'Loans', 'Liability'], ['3000', 'Opening capital', 'Equity'],
+    ['3100', 'Capital introduced', 'Equity'], ['3200', 'Drawings', 'Equity'], ['3300', 'Retained profit', 'Equity'],
+  ].map(([code, name, cls]) => ({ code, name, cls }));
+  const DEFAULT_PRODUCTS = [
+    ['Bananas', 'Fruit', 'bunch'], ['Mangoes', 'Fruit', 'crate'], ['Avocados', 'Fruit', 'crate'], ['Oranges', 'Fruit', 'bag'],
+    ['Pineapples', 'Fruit', 'each'], ['Watermelons', 'Fruit', 'each'], ['Pawpaw (papaya)', 'Fruit', 'each'],
+    ['Passion fruit', 'Fruit', 'kg'], ['Lemons', 'Fruit', 'kg'], ['Apples', 'Fruit', 'crate'],
+    ['Tomatoes', 'Vegetable', 'crate'], ['Onions', 'Vegetable', 'bag'], ['Potatoes', 'Vegetable', 'bag'],
+    ['Cabbages', 'Vegetable', 'each'], ['Carrots', 'Vegetable', 'kg'], ['Spinach', 'Vegetable', 'bunch'],
+    ['Kale', 'Vegetable', 'bunch'], ['Green peppers', 'Vegetable', 'kg'], ['Butternut', 'Vegetable', 'each'],
+    ['Lettuce', 'Vegetable', 'each'], ['Cucumbers', 'Vegetable', 'kg'], ['Green beans', 'Vegetable', 'kg'],
+  ].map(([name, kind, unit]) => ({ name, kind, unit, price: 0 }));
+
+  // {income:[names], cos:[...], opex:[...], asset:[...]} in code order.
+  function catsOf(settings) {
+    const out = { income: [], cos: [], opex: [], asset: [] };
+    (settings.accounts || []).slice().sort((a, b) => String(a.code).localeCompare(String(b.code), undefined, { numeric: true }))
+      .forEach(a => { if (out[a.cls]) out[a.cls].push(a.name); });
+    return out;
+  }
+  function accountCode(settings, name) { const a = (settings.accounts || []).find(x => x.name === name); return a ? a.code : ''; }
+
+  // Bring older saved data up to date.
+  function migrate(data) {
+    const s = data.settings;
+    if (!s.accounts) {
+      s.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+      if (s.categories) {
+        let n = { income: 4500, cos: 5500, opex: 6500, asset: 1600 };
+        Object.keys(s.categories).forEach(cls => s.categories[cls].forEach(name => {
+          if (!s.accounts.some(a => a.name === name)) s.accounts.push({ code: String(n[cls]++), name, cls });
+        }));
+      }
+    }
+    delete s.categories;
+    if (!s.products) s.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+    if (s.bankName == null) s.bankName = '';
+    if (s.email == null) s.email = '';
+    if (!Array.isArray(s.suppliers)) s.suppliers = [];
+    if (s.requireDoc == null) s.requireDoc = true;
+    return data;
+  }
+
+  function defaultData() {
+    const y = new Date().getFullYear();
+    return {
+      version: 2,
+      settings: {
+        business: 'Agrigessa',
+        currency: '',
+        bankName: '',
+        email: '',
+        suppliers: [],
+        requireDoc: true,
+        opening: { date: y + '-01-01', cash: 0, bank: 0, debtors: 0, fixedAssets: 0, creditors: 0, loans: 0 },
+        accounts: JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
+        products: JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
+      },
+      transactions: [],
+    };
+  }
+
+  function categoriesFor(type, settings) {
+    const cats = catsOf(settings);
+    const t = TYPES.find(x => x.type === type);
+    if (!t || !t.group) return [];
+    if (t.group === 'income') return cats.income;
+    if (t.group === 'expense') return cats.cos.concat(cats.opex);
+    return cats.asset;
+  }
+
+  // ------------------------------------------------------- calculations --
+  // All dates are ISO strings 'YYYY-MM-DD' so string comparison == date order.
+  const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+
+  function cashBankEffect(tx) {
+    const a = Number(tx.amount) || 0;
+    const t = TYPES.find(x => x.type === tx.type);
+    let cash = 0, bank = 0;
+    if (!t) return { cash, bank };
+    if (tx.type === 'Transfer to Bank') { cash = -a; bank = a; }
+    else if (tx.type === 'Transfer to Cash') { cash = a; bank = -a; }
+    else if (tx.method === 'Cash') cash = t.flow * a;
+    else if (tx.method === 'Bank') bank = t.flow * a;
+    return { cash, bank };
+  }
+
+  function sum(txs, pred) { return txs.reduce((s, t) => s + (pred(t) ? (Number(t.amount) || 0) : 0), 0); }
+
+  function balances(data, asAt) {
+    const o = data.settings.opening;
+    const txs = data.transactions.filter(t => t.date <= asAt);
+    let cash = +o.cash || 0, bank = +o.bank || 0;
+    txs.forEach(t => { const e = cashBankEffect(t); cash += e.cash; bank += e.bank; });
+    const yStart = asAt.slice(0, 4) + '-01-01';
+    const profit = list => sum(list, t => t.type === 'Sale') - sum(list, t => t.type === 'Expense');
+    const b = {
+      fixedAssets: (+o.fixedAssets || 0) + sum(txs, t => t.type === 'Asset Purchase'),
+      debtors: (+o.debtors || 0) + sum(txs, t => t.type === 'Sale' && t.method === 'Credit') - sum(txs, t => t.type === 'Debtor Receipt'),
+      bank, cash,
+      creditors: (+o.creditors || 0) + sum(txs, t => (t.type === 'Expense' || t.type === 'Asset Purchase') && t.method === 'Credit') - sum(txs, t => t.type === 'Creditor Payment'),
+      loans: (+o.loans || 0) + sum(txs, t => t.type === 'Loan Received') - sum(txs, t => t.type === 'Loan Repayment'),
+      openingCapital: (+o.cash || 0) + (+o.bank || 0) + (+o.debtors || 0) + (+o.fixedAssets || 0) - (+o.creditors || 0) - (+o.loans || 0),
+      capitalIn: sum(txs, t => t.type === 'Capital In'),
+      drawings: sum(txs, t => t.type === 'Drawings'),
+      profitBF: profit(txs.filter(t => t.date < yStart)),
+      profitCY: profit(txs.filter(t => t.date >= yStart)),
+    };
+    b.totalAssets = b.fixedAssets + b.debtors + b.bank + b.cash;
+    b.totalLiabilities = b.creditors + b.loans;
+    b.netAssets = b.totalAssets - b.totalLiabilities;
+    b.equity = b.openingCapital + b.capitalIn - b.drawings + b.profitBF + b.profitCY;
+    b.check = r2(b.netAssets - b.equity);
+    Object.keys(b).forEach(k => { b[k] = r2(b[k]); });
+    return b;
+  }
+
+  // Profit & loss for an inclusive ISO date range.
+  function profitLoss(data, from, to) {
+    const txs = data.transactions.filter(t => t.date >= from && t.date <= to);
+    const cats = catsOf(data.settings);
+    const by = (type, list) => {
+      const rows = list.map(c => ({ category: c, amount: r2(sum(txs, t => t.type === type && t.category === c)) }));
+      return rows;
+    };
+    const income = by('Sale', cats.income);
+    const cos = by('Expense', cats.cos);
+    const opex = by('Expense', cats.opex);
+    const totalIncome = r2(sum(txs, t => t.type === 'Sale'));
+    const totalExpense = r2(sum(txs, t => t.type === 'Expense'));
+    const otherIncome = r2(totalIncome - income.reduce((s, r) => s + r.amount, 0));
+    const totalCos = r2(cos.reduce((s, r) => s + r.amount, 0));
+    const otherExp = r2(totalExpense - totalCos - opex.reduce((s, r) => s + r.amount, 0));
+    return {
+      income, otherIncome, totalIncome, cos, totalCos,
+      grossProfit: r2(totalIncome - totalCos),
+      opex, otherExp, totalOpex: r2(totalExpense - totalCos),
+      netProfit: r2(totalIncome - totalExpense),
+    };
+  }
+
+  function sortTx(list) {
+    return list.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.created || 0) - (b.created || 0)));
+  }
+
+  // ------------------------------------------------------ excel writer --
+  const MAXROW = 20000;           // transactions rows covered by the named ranges
+  const TX_FIRST = 4;             // first data row on the Transactions sheet
+  // Brand: Agrigessa 'Furrow Sun' palette
+  const GREEN = 'FF2F6B3B', DARK = 'FF1E3A24', GOLD = 'FFD99A1E', LIGHT = 'FFF6F2E7';
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const arr = list => '{' + list.map(q).join(',') + '}';
+  const colL = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+
+  function isoToDate(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); }
+
+  // Formula pieces for money in/out of an account, with extra SUMIFS criteria.
+  function flowIn(acct, crit) {
+    return `SUMPRODUCT(SUMIFS(T_Amount,T_Type,${arr(IN_TYPES)},T_Method,"${acct}"${crit}))+SUMIFS(T_Amount,T_Type,"Transfer to ${acct}"${crit})`;
+  }
+  function flowOut(acct, crit) {
+    const other = acct === 'Cash' ? 'Bank' : 'Cash';
+    return `SUMPRODUCT(SUMIFS(T_Amount,T_Type,${arr(OUT_TYPES)},T_Method,"${acct}"${crit}))+SUMIFS(T_Amount,T_Type,"Transfer to ${other}"${crit})`;
+  }
+
+  function buildWorkbook(ExcelJS, data, opts) {
+    opts = opts || {};
+    data = migrate(JSON.parse(JSON.stringify(data)));
+    const s = data.settings, cats = catsOf(s), o = s.opening;
+    const today = new Date().toISOString().slice(0, 10);
+    const reportYear = opts.year || Number(today.slice(0, 4));
+    const asAt = opts.asAt || today;
+    const ccy = s.currency ? s.currency + ' ' : '';
+    const money = '#,##0.00;[Red](#,##0.00);"-"';
+    const biz = s.business || 'Agrigessa';
+
+    const wb = new ExcelJS.Workbook();
+    wb.creator = biz + ' Tracker';
+    wb.created = new Date();
+    wb.calcProperties.fullCalcOnLoad = true;
+
+    const title = (ws, text, sub) => {
+      ws.getCell('A1').value = text;
+      ws.getCell('A1').font = { bold: true, size: 16, color: { argb: DARK } };
+      if (sub) { ws.getCell('A2').value = sub; ws.getCell('A2').font = { italic: true, color: { argb: 'FF666666' } }; }
+    };
+    const header = row => row.eachCell(c => {
+      c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: GREEN } };
+      c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+    });
+    const band = (row, n) => { for (let i = 1; i <= n; i++) { const c = row.getCell(i); c.font = { bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } }; } };
+    const totalStyle = (row, n) => { for (let i = 1; i <= n; i++) { const c = row.getCell(i); c.font = { bold: true }; c.border = { top: { style: 'thin' }, bottom: { style: 'double' } }; } };
+
+    // ---- Settings -------------------------------------------------------
+    const st = wb.addWorksheet('Settings', { properties: { tabColor: { argb: 'FF9E9E9E' } } });
+    title(st, biz + ' – Settings', 'Yellow cells are inputs. Everything else in this workbook is calculated.');
+    st.columns = [{ width: 38 }, { width: 22 }, { width: 70 }];
+    const input = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFBE7B5' } };
+    const setRows = [
+      [3, 'Business name', biz, 'BizName', null, ''],
+      [4, 'Currency', s.currency || '', 'Ccy', null, 'e.g. KES, ZAR, USD – shown on reports'],
+      [5, 'Report year (P&L, Bank & Cash)', reportYear, 'ReportYear', '0', 'Change to see a different year'],
+      [6, 'Balance sheet date', isoToDate(asAt), 'AsAt', 'dd-mmm-yyyy', 'Balance sheet, debtors and creditors are worked out at this date'],
+      [7, 'Bank name', s.bankName || '', 'BankName', null, 'e.g. DFCU – shown on reports'],
+      [9, 'Opening balance date', isoToDate(o.date), 'OpenDate', 'dd-mmm-yyyy', 'Record transactions from this date onwards'],
+      [10, 'Cash on hand', +o.cash || 0, 'OpenCash', money, ''],
+      [11, 'Bank balance', +o.bank || 0, 'OpenBank', money, ''],
+      [12, 'Debtors (customers owe you)', +o.debtors || 0, 'OpenDebtors', money, ''],
+      [13, 'Fixed assets (at cost)', +o.fixedAssets || 0, 'OpenFA', money, 'Land, buildings, machinery, vehicles …'],
+      [14, 'Creditors (you owe suppliers)', +o.creditors || 0, 'OpenCreditors', money, ''],
+      [15, 'Loans outstanding', +o.loans || 0, 'OpenLoans', money, ''],
+    ];
+    st.getCell('A8').value = 'OPENING BALANCES'; band(st.getRow(8), 3);
+    setRows.forEach(([r, label, val, name, fmt, note]) => {
+      st.getCell('A' + r).value = label;
+      const c = st.getCell('B' + r); c.value = val; c.fill = input; if (fmt) c.numFmt = fmt;
+      st.getCell('C' + r).value = note; st.getCell('C' + r).font = { color: { argb: 'FF777777' } };
+      wb.definedNames.add('Settings!$B$' + r, name);
+    });
+    st.getCell('A16').value = 'Opening capital (calculated)';
+    st.getCell('B16').value = { formula: 'OpenCash+OpenBank+OpenDebtors+OpenFA-OpenCreditors-OpenLoans' };
+    st.getCell('B16').numFmt = money; st.getCell('A16').font = st.getCell('B16').font = { bold: true };
+    st.getCell('C16').value = 'Assets minus liabilities on the opening date';
+    wb.definedNames.add('Settings!$B$16', 'OpenCapital');
+    st.getCell('A17').value = 'Business email'; st.getCell('B17').value = s.email || ''; st.getCell('B17').fill = input;
+    wb.definedNames.add('Settings!$B$17', 'BizEmail');
+    st.getCell('A19').value = 'HOW THIS WORKBOOK WORKS'; band(st.getRow(19), 3);
+    [
+      'Every sale, expense and money movement is one row on the Transactions sheet.',
+      'P&L, Balance Sheet, Cash Book and Bank & Cash are 100% formulas reading the Transactions sheet.',
+      'You can add rows directly in Excel (use the drop-downs) or export a fresh copy from the phone app.',
+      'Credit sales create Debtors; record "Debtor Receipt" when the customer pays. Credit purchases work the same with Creditors.',
+      'Loan interest is an Expense ("Interest on loans"); only the capital part is a "Loan Repayment".',
+      'Fixed assets are shown at cost – no depreciation is calculated. Ask your accountant for year-end adjustments.',
+      'The Balance Sheet "Check" line must be 0. If not, a row has a wrong Type/Method combination.',
+    ].forEach((t, i) => { st.getCell('A' + (20 + i)).value = '• ' + t; st.mergeCells(`A${20 + i}:C${20 + i}`); });
+
+    // ---- Lists (types & methods) --------------------------------------
+    const ls = wb.addWorksheet('Lists', { properties: { tabColor: { argb: 'FFBDBDBD' } } });
+    ls.columns = [{ header: 'Type', width: 18 }, { header: 'What it means', width: 52 }, { header: 'Allowed methods', width: 20 }, { header: 'Method', width: 10 }];
+    header(ls.getRow(1));
+    TYPES.forEach((t, i) => { ls.getCell('A' + (i + 2)).value = t.type; ls.getCell('B' + (i + 2)).value = t.hint; ls.getCell('C' + (i + 2)).value = t.methods.join(', '); });
+    METHODS.forEach((m, i) => { ls.getCell('D' + (i + 2)).value = m; });
+
+    // ---- Chart of Accounts ---------------------------------------------
+    const coa = wb.addWorksheet('Chart of Accounts', { properties: { tabColor: { argb: GOLD } }, views: [{ state: 'frozen', ySplit: 3 }] });
+    title(coa, biz + ' – Chart of Accounts', 'Edit names/codes in the app (Settings › Chart of accounts) and re-export. Grey rows are fixed system accounts.');
+    coa.columns = [{ width: 10 }, { width: 34 }, { width: 20 }, { width: 22 }, { width: 46 }];
+    coa.getRow(3).values = ['Code', 'Account name', 'Class', 'Report', 'Used for']; header(coa.getRow(3));
+    const usedFor = { income: 'Sale', cos: 'Expense', opex: 'Expense', asset: 'Asset Purchase' };
+    const sortedAcc = s.accounts.slice().sort((x, y) => String(x.code).localeCompare(String(y.code), undefined, { numeric: true }));
+    const coaRows = SYSTEM_ACCOUNTS.map(a => [a.code, a.name, a.cls, 'Balance Sheet', 'Calculated automatically', true])
+      .concat(sortedAcc.map(a => [a.code, a.name, CLASSES[a.cls], a.cls === 'asset' ? 'Balance Sheet' : 'P&L', 'Type = ' + usedFor[a.cls], false]))
+      .sort((x, y) => String(x[0]).localeCompare(String(y[0]), undefined, { numeric: true }));
+    coaRows.forEach((v, i) => {
+      const row = coa.getRow(4 + i); row.values = v.slice(0, 5);
+      if (v[5]) row.eachCell(c => { c.font = { color: { argb: 'FF888888' } }; });
+    });
+    const coaLast = 4 + coaRows.length + 200;
+    const allCats = sortedAcc.map(a => a.name).concat(['Debtors', 'Creditors', 'Owner', 'Loan', 'Transfer']);
+    coa.getCell('G3').value = 'Drop-down list'; coa.getColumn(7).width = 30; coa.getCell('G3').font = { bold: true, color: { argb: 'FF888888' } };
+    allCats.forEach((c, i) => { coa.getCell('G' + (4 + i)).value = c; coa.getCell('G' + (4 + i)).font = { color: { argb: 'FF888888' } }; });
+
+    // ---- Products ------------------------------------------------------
+    const pr = wb.addWorksheet('Products', { properties: { tabColor: { argb: GOLD } }, views: [{ state: 'frozen', ySplit: 3 }] });
+    title(pr, biz + ' – Products & price list');
+    pr.columns = [{ width: 24 }, { width: 13 }, { width: 10 }, { width: 14 }, { width: 28 }];
+    pr.getRow(3).values = ['Product', 'Fruit / Veg', 'Unit', 'Price', 'Sales account']; header(pr.getRow(3));
+    const products = s.products || [];
+    products.forEach((p, i) => {
+      pr.getRow(4 + i).values = [p.name, p.kind, p.unit, Number(p.price) || 0, p.account || (p.kind === 'Fruit' ? 'Fruit sales' : 'Vegetable sales')];
+      pr.getCell('D' + (4 + i)).numFmt = money;
+    });
+
+    // ---- Transactions --------------------------------------------------
+    const tx = wb.addWorksheet('Transactions', { properties: { tabColor: { argb: GREEN } }, views: [{ state: 'frozen', ySplit: TX_FIRST - 1 }] });
+    title(tx, biz + ' – Transactions', 'One row per transaction. Keep the date order. Drop-downs on Type, Category and Method.');
+    const txCols = [['Date', 13, 'T_Date'], ['Type', 18, 'T_Type'], ['Category', 26, 'T_Category'], ['Description', 34, 'T_Desc'],
+      ['Customer / Supplier', 22, 'T_Party'], ['Method', 10, 'T_Method'], ['Amount', 15, 'T_Amount'], ['Ref / Receipt no.', 16, 'T_Ref'],
+      ['Product', 18, 'T_Product'], ['Qty', 9, 'T_Qty'], ['Unit price', 12, 'T_Price'],
+      ['Supporting document', 26, 'T_Doc'], ['Entry ID (do not edit)', 16, 'T_Id']];
+    txCols.forEach(([h, w, name], i) => {
+      const L = colL(i + 1);
+      tx.getColumn(i + 1).width = w;
+      tx.getCell(L + (TX_FIRST - 1)).value = h;
+      wb.definedNames.add(`Transactions!$${L}$${TX_FIRST}:$${L}$${MAXROW}`, name);
+    });
+    header(tx.getRow(TX_FIRST - 1));
+    const rows = sortTx(data.transactions);
+    rows.forEach((t, i) => {
+      const r = tx.getRow(TX_FIRST + i);
+      r.values = [isoToDate(t.date), t.type, t.category || '', t.description || '', t.party || '', t.method || '', Number(t.amount) || 0, t.ref || '', t.product || '', t.qty === '' || t.qty == null ? null : Number(t.qty), t.price === '' || t.price == null ? null : Number(t.price),
+        t.doc && t.doc.name ? t.doc.name : 'MISSING', t.id];
+      if (!(t.doc && t.doc.name)) r.getCell(12).font = { color: { argb: 'FFA3361F' }, bold: true };
+      r.getCell(13).font = { color: { argb: 'FF999999' } };
+    });
+    tx.getColumn(1).numFmt = 'dd-mmm-yyyy';
+    tx.getColumn(7).numFmt = money; tx.getColumn(11).numFmt = money;
+    const lastValRow = Math.max(TX_FIRST + rows.length + 2000, 3000);
+    tx.dataValidations.add(`B${TX_FIRST}:B${lastValRow}`, { type: 'list', allowBlank: true, formulae: [`Lists!$A$2:$A$${TYPES.length + 1}`], showErrorMessage: true, errorTitle: 'Type', error: 'Pick a type from the list' });
+    tx.dataValidations.add(`F${TX_FIRST}:F${lastValRow}`, { type: 'list', allowBlank: true, formulae: ['"Cash,Bank,Credit"'], showErrorMessage: true, errorTitle: 'Method', error: 'Cash, Bank or Credit' });
+    tx.dataValidations.add(`C${TX_FIRST}:C${lastValRow}`, { type: 'list', allowBlank: true, formulae: [`'Chart of Accounts'!$G$4:$G$${3 + allCats.length}`], showErrorMessage: false });
+    tx.dataValidations.add(`I${TX_FIRST}:I${lastValRow}`, { type: 'list', allowBlank: true, formulae: [`Products!$A$4:$A$${Math.max(4, 3 + products.length + 100)}`], showErrorMessage: false });
+    tx.autoFilter = { from: { row: TX_FIRST - 1, column: 1 }, to: { row: TX_FIRST - 1, column: 13 } };
+
+    // ---- Profit & Loss -------------------------------------------------
+    const pl = wb.addWorksheet('P&L', { properties: { tabColor: { argb: GREEN } }, views: [{ state: 'frozen', xSplit: 1, ySplit: 4 }] });
+    title(pl, biz + ' – Profit & Loss');
+    pl.getCell('A2').value = { formula: `"Year "&ReportYear&IF(Ccy="",""," – amounts in "&Ccy)` };
+    pl.getCell('A2').font = { italic: true, color: { argb: 'FF666666' } };
+    pl.getColumn(1).width = 34;
+    for (let m = 1; m <= 12; m++) {
+      const c = pl.getCell(4, m + 1);
+      c.value = { formula: `DATE(ReportYear,${m},1)` }; c.numFmt = 'mmm';
+      pl.getColumn(m + 1).width = 12;
+    }
+    pl.getCell('A4').value = 'Category'; pl.getCell(4, 14).value = 'Total'; pl.getColumn(14).width = 14;
+    header(pl.getRow(4));
+    let r = 5;
+    const crit = L => `,T_Date,">="&${L}$4,T_Date,"<"&EDATE(${L}$4,1)`;
+    const plRow = (label, f, style) => {
+      pl.getCell('A' + r).value = label;
+      for (let m = 1; m <= 12; m++) {
+        const L = colL(m + 1);
+        const c = pl.getCell(r, m + 1); c.value = { formula: f(L, r) }; c.numFmt = money;
+      }
+      const t = pl.getCell(r, 14); t.value = { formula: `SUM(B${r}:M${r})` }; t.numFmt = money; t.font = { bold: true };
+      if (style === 'total') totalStyle(pl.getRow(r), 14);
+      if (style === 'big') { totalStyle(pl.getRow(r), 14); pl.getRow(r).eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } }; }); }
+      return r++;
+    };
+    const section = label => { pl.getCell('A' + r).value = label; band(pl.getRow(r), 14); r++; };
+
+    section('INCOME');
+    const incStart = r;
+    cats.income.forEach(c => plRow(c, L => `SUMIFS(T_Amount,T_Type,"Sale",T_Category,$A${r}${crit(L)})`));
+    const incEnd = r - 1;
+    plRow('Other / uncategorised income', (L, rr) => `SUMIFS(T_Amount,T_Type,"Sale"${crit(L)})-SUM(${L}${incStart}:${L}${rr - 1})`);
+    const rInc = plRow('TOTAL INCOME', L => `SUM(${L}${incStart}:${L}${r - 1})`, 'total');
+    r++;
+    section('DIRECT COSTS (cost of production)');
+    const cosStart = r;
+    cats.cos.forEach(c => plRow(c, L => `SUMIFS(T_Amount,T_Type,"Expense",T_Category,$A${r}${crit(L)})`));
+    const rCos = plRow('TOTAL DIRECT COSTS', L => `SUM(${L}${cosStart}:${L}${r - 1})`, 'total');
+    r++;
+    const rGP = plRow('GROSS PROFIT', L => `${L}${rInc}-${L}${rCos}`, 'big');
+    r++;
+    section('OPERATING EXPENSES');
+    const opStart = r;
+    cats.opex.forEach(c => plRow(c, L => `SUMIFS(T_Amount,T_Type,"Expense",T_Category,$A${r}${crit(L)})`));
+    plRow('Other / uncategorised expenses', (L, rr) => `SUMIFS(T_Amount,T_Type,"Expense"${crit(L)})-${L}${rCos}-SUM(${L}${opStart}:${L}${rr - 1})`);
+    const rOp = plRow('TOTAL OPERATING EXPENSES', L => `SUM(${L}${opStart}:${L}${r - 1})`, 'total');
+    r++;
+    const rNP = plRow('NET PROFIT / (LOSS)', L => `${L}${rGP}-${L}${rOp}`, 'big');
+    pl.getCell('A' + r).value = 'Net margin %';
+    for (let m = 1; m <= 13; m++) {
+      const L = colL(m + 1); const c = pl.getCell(r, m + 1);
+      c.value = { formula: `IF(${L}${rInc}=0,"",${L}${rNP}/${L}${rInc})` }; c.numFmt = '0.0%';
+    }
+    void incEnd;
+
+    // ---- Balance Sheet -------------------------------------------------
+    const bs = wb.addWorksheet('Balance Sheet', { properties: { tabColor: { argb: DARK } } });
+    title(bs, biz + ' – Balance Sheet');
+    bs.getCell('A2').value = { formula: `"As at "&TEXT(AsAt,"dd mmm yyyy")&IF(Ccy="",""," – amounts in "&Ccy)` };
+    bs.getCell('A2').font = { italic: true, color: { argb: 'FF666666' } };
+    bs.columns = [{ width: 40 }, { width: 18 }, { width: 18 }, { width: 50 }];
+    const D = ',T_Date,"<="&AsAt';
+    let b = 4;
+    const bSec = label => { bs.getCell('A' + b).value = label; band(bs.getRow(b), 3); b++; };
+    const bLine = (label, f, col, note) => {
+      bs.getCell('A' + b).value = label;
+      const c = bs.getCell(b, col || 2); c.value = { formula: f }; c.numFmt = money;
+      if (note) { bs.getCell('D' + b).value = note; bs.getCell('D' + b).font = { color: { argb: 'FF888888' }, italic: true }; }
+      return b++;
+    };
+    const bTot = (label, f) => { const rr = bLine(label, f, 3); totalStyle(bs.getRow(rr), 3); return rr; };
+    bSec('NON-CURRENT ASSETS');
+    const bFA = bLine('Fixed assets at cost', `OpenFA+SUMIFS(T_Amount,T_Type,"Asset Purchase"${D})`, 2, 'No depreciation applied');
+    const bTFA = bTot('Total non-current assets', `B${bFA}`);
+    b++;
+    bSec('CURRENT ASSETS');
+    const bDeb = bLine('Debtors (customers owe us)', `OpenDebtors+SUMIFS(T_Amount,T_Type,"Sale",T_Method,"Credit"${D})-SUMIFS(T_Amount,T_Type,"Debtor Receipt"${D})`);
+    const bankLbl = 'Bank' + (s.bankName ? ' (' + s.bankName + ')' : '');
+    const bBank = bLine(bankLbl, `OpenBank+${flowIn('Bank', D)}-(${flowOut('Bank', D)})`);
+    const bCash = bLine('Cash on hand', `OpenCash+${flowIn('Cash', D)}-(${flowOut('Cash', D)})`);
+    const bTCA = bTot('Total current assets', `SUM(B${bDeb}:B${bCash})`);
+    b++;
+    const bTA = bTot('TOTAL ASSETS', `C${bTFA}+C${bTCA}`);
+    b++;
+    bSec('LIABILITIES');
+    const bCred = bLine('Creditors (we owe suppliers)', `OpenCreditors+SUMPRODUCT(SUMIFS(T_Amount,T_Type,{"Expense","Asset Purchase"},T_Method,"Credit"${D}))-SUMIFS(T_Amount,T_Type,"Creditor Payment"${D})`);
+    const bLoan = bLine('Loans', `OpenLoans+SUMIFS(T_Amount,T_Type,"Loan Received"${D})-SUMIFS(T_Amount,T_Type,"Loan Repayment"${D})`);
+    const bTL = bTot('TOTAL LIABILITIES', `SUM(B${bCred}:B${bLoan})`);
+    b++;
+    const bNA = bTot('NET ASSETS', `C${bTA}-C${bTL}`);
+    bs.getRow(bNA).eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } }; });
+    b++;
+    bSec("OWNER'S EQUITY");
+    const Y0 = 'DATE(YEAR(AsAt),1,1)';
+    const pf = c => `SUMIFS(T_Amount,T_Type,"Sale"${c})-SUMIFS(T_Amount,T_Type,"Expense"${c})`;
+    const bOC = bLine('Opening capital', 'OpenCapital');
+    bLine('Capital introduced', `SUMIFS(T_Amount,T_Type,"Capital In"${D})`);
+    bLine('Less: drawings', `-SUMIFS(T_Amount,T_Type,"Drawings"${D})`);
+    bLine('Retained profit brought forward', pf(`,T_Date,"<"&${Y0}`), 2, 'Profit before 1 Jan of the balance sheet year');
+    const bCY = bLine('Profit / (loss) this year to date', pf(`,T_Date,">="&${Y0}${D}`));
+    const bEq = bTot("TOTAL OWNER'S EQUITY", `SUM(B${bOC}:B${bCY})`);
+    bs.getRow(bEq).eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } }; });
+    b++;
+    const bChk = bLine('Check (must be 0)', `ROUND(C${bNA}-C${bEq},2)`, 3);
+    bs.getCell('D' + bChk).value = { formula: `IF(C${bChk}=0,"✔ Balanced","✖ Check Type/Method on Transactions")` };
+    bs.getCell('A' + bChk).font = { italic: true };
+    // Capital by owner / director (memo – already included in equity above)
+    const owners = [...new Set(data.transactions.filter(t => t.type === 'Capital In' || t.type === 'Drawings').map(t => (t.party || '').trim()))]
+      .sort((a, b) => a.localeCompare(b));
+    if (owners.length) {
+      b += 1; bs.getCell('A' + b).value = 'CAPITAL BY OWNER (memo)'; band(bs.getRow(b), 4); b++;
+      const hr = bs.getRow(b); hr.values = ['Owner / director', 'Put in', 'Taken out', 'Net']; hr.font = { bold: true }; b++;
+      const o0 = b;
+      owners.forEach(name => {
+        const r = bs.getRow(b);
+        r.getCell(1).value = name || '(no name)';
+        const pc = name ? `T_Party,$A${b}` : `T_Party,""`;
+        r.getCell(2).value = { formula: `SUMIFS(T_Amount,T_Type,"Capital In",${pc}${D})` };
+        r.getCell(3).value = { formula: `SUMIFS(T_Amount,T_Type,"Drawings",${pc}${D})` };
+        r.getCell(4).value = { formula: `B${b}-C${b}` };
+        [2, 3, 4].forEach(c => { r.getCell(c).numFmt = money; }); r.getCell(4).font = { bold: true };
+        b++;
+      });
+      const tr = bs.getRow(b); tr.getCell(1).value = 'Total';
+      [2, 3, 4].forEach(c => { const L = colL(c); tr.getCell(c).value = { formula: `SUM(${L}${o0}:${L}${b - 1})` }; tr.getCell(c).numFmt = money; });
+      totalStyle(tr, 4); b++;
+    }
+
+    // ---- Cash Book (two-column: cash & bank) ---------------------------
+    const cb = wb.addWorksheet('Cash Book', { properties: { tabColor: { argb: GOLD } }, views: [{ state: 'frozen', ySplit: 5 }] });
+    title(cb, biz + ' – Cash Book');
+    cb.getCell('A2').value = 'Every cash and bank movement in date order, with running balances. Credit sales/purchases do not appear until paid.';
+    cb.getCell('A2').font = { italic: true, color: { argb: 'FF666666' } };
+    cb.columns = [{ width: 13 }, { width: 44 }, { width: 22 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 15 }, { width: 14 }, { width: 14 }, { width: 15 }];
+    cb.getCell('D3').value = 'CASH'; cb.mergeCells('D3:F3'); cb.getCell('G3').value = 'BANK'; cb.mergeCells('G3:I3');
+    ['D3', 'G3'].forEach(a => { const c = cb.getCell(a); c.alignment = { horizontal: 'center' }; c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: GOLD } }; });
+    const cbH = cb.getRow(4); cbH.values = ['Date', 'Details', 'Customer / Supplier', 'In', 'Out', 'Balance', 'In', 'Out', 'Balance', 'Ref']; header(cbH);
+    cbH.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: GOLD } }; });
+    const r5 = cb.getRow(5);
+    r5.getCell(1).value = { formula: 'OpenDate' }; r5.getCell(1).numFmt = 'dd-mmm-yyyy';
+    r5.getCell(2).value = 'Balance brought forward';
+    r5.getCell(6).value = { formula: 'OpenCash' }; r5.getCell(9).value = { formula: 'OpenBank' };
+    band(r5, 10);
+    const cbRows = Math.max(rows.length + 1000, 1500);
+    const inList = arr(IN_TYPES), outList = arr(OUT_TYPES);
+    for (let i = 0; i < cbRows; i++) {
+      const cr = 6 + i, t = TX_FIRST + i, T = `Transactions!`;
+      const has = `${T}$A${t}=""`;
+      const isIn = `ISNUMBER(MATCH(${T}$B${t},${inList},0))`, isOut = `ISNUMBER(MATCH(${T}$B${t},${outList},0))`;
+      const row = cb.getRow(cr);
+      row.getCell(1).value = { formula: `IF(${has},"",${T}$A${t})` };
+      row.getCell(2).value = { formula: `IF(${has},"",${T}$B${t}&IF(${T}$C${t}="",""," – "&${T}$C${t})&IF(${T}$D${t}="",""," – "&${T}$D${t}))` };
+      row.getCell(3).value = { formula: `IF(${has},"",${T}$E${t}&"")` };
+      row.getCell(4).value = { formula: `IF(${has},"",IF(OR(AND(${T}$F${t}="Cash",${isIn}),${T}$B${t}="Transfer to Cash"),${T}$G${t},0))` };
+      row.getCell(5).value = { formula: `IF(${has},"",IF(OR(AND(${T}$F${t}="Cash",${isOut}),${T}$B${t}="Transfer to Bank"),${T}$G${t},0))` };
+      row.getCell(6).value = { formula: `IF(${has},"",F${cr - 1}+D${cr}-E${cr})` };
+      row.getCell(7).value = { formula: `IF(${has},"",IF(OR(AND(${T}$F${t}="Bank",${isIn}),${T}$B${t}="Transfer to Bank"),${T}$G${t},0))` };
+      row.getCell(8).value = { formula: `IF(${has},"",IF(OR(AND(${T}$F${t}="Bank",${isOut}),${T}$B${t}="Transfer to Cash"),${T}$G${t},0))` };
+      row.getCell(9).value = { formula: `IF(${has},"",I${cr - 1}+G${cr}-H${cr})` };
+      row.getCell(10).value = { formula: `IF(${has},"",${T}$H${t}&"")` };
+    }
+    cb.getColumn(1).numFmt = 'dd-mmm-yyyy';
+    [4, 5, 6, 7, 8, 9].forEach(c => { cb.getColumn(c).numFmt = money; });
+    [6, 9].forEach(c => { cb.getColumn(c).font = { bold: true }; });
+    const last = 5 + cbRows;
+    cb.getCell('B3').value = { formula: `"Closing:  cash "&TEXT(OpenCash+SUM(D6:D${last})-SUM(E6:E${last}),"#,##0.00")&"   |   bank "&TEXT(OpenBank+SUM(G6:G${last})-SUM(H6:H${last}),"#,##0.00")` };
+    cb.getCell('B3').font = { bold: true };
+
+    // ---- Bank & Cash (monthly + reconciliation) ------------------------
+    const bc = wb.addWorksheet('Bank & Cash', { properties: { tabColor: { argb: DARK } } });
+    title(bc, biz + ' – Bank & Cash Tracker');
+    bc.getCell('A2').value = { formula: `"Year "&ReportYear&IF(Ccy="",""," – amounts in "&Ccy)` };
+    bc.getCell('A2').font = { italic: true, color: { argb: 'FF666666' } };
+    bc.columns = [{ width: 12 }, { width: 15 }, { width: 14 }, { width: 14 }, { width: 15 }, { width: 3 }, { width: 15 }, { width: 14 }, { width: 14 }, { width: 15 }, { width: 3 }, { width: 16 }];
+    bc.getCell('B4').value = 'CASH ON HAND'; bc.mergeCells('B4:E4'); bc.getCell('G4').value = 'BANK'; bc.mergeCells('G4:J4'); bc.getCell('L4').value = 'TOTAL';
+    ['B4', 'G4', 'L4'].forEach(a => { const c = bc.getCell(a); c.alignment = { horizontal: 'center' }; c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: DARK } }; });
+    const bcH = bc.getRow(5); bcH.values = ['Month', 'Opening', 'Money in', 'Money out', 'Closing', '', 'Opening', 'Money in', 'Money out', 'Closing', '', 'Cash + Bank'];
+    header(bcH); bcH.getCell(6).fill = bcH.getCell(11).fill = undefined;
+    bcH.eachCell(c => { if (c.value) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: DARK } }; });
+    for (let m = 1; m <= 12; m++) {
+      const rr = 5 + m, row = bc.getRow(rr);
+      row.getCell(1).value = { formula: `DATE(ReportYear,${m},1)` }; row.getCell(1).numFmt = 'mmm yyyy';
+      const mc = `,T_Date,">="&$A${rr},T_Date,"<"&EDATE($A${rr},1)`;
+      const before = `,T_Date,"<"&$A${rr}`;
+      if (m === 1) {
+        row.getCell(2).value = { formula: `OpenCash+${flowIn('Cash', before)}-(${flowOut('Cash', before)})` };
+        row.getCell(7).value = { formula: `OpenBank+${flowIn('Bank', before)}-(${flowOut('Bank', before)})` };
+      } else {
+        row.getCell(2).value = { formula: `E${rr - 1}` };
+        row.getCell(7).value = { formula: `J${rr - 1}` };
+      }
+      row.getCell(3).value = { formula: flowIn('Cash', mc) };
+      row.getCell(4).value = { formula: flowOut('Cash', mc) };
+      row.getCell(5).value = { formula: `B${rr}+C${rr}-D${rr}` };
+      row.getCell(8).value = { formula: flowIn('Bank', mc) };
+      row.getCell(9).value = { formula: flowOut('Bank', mc) };
+      row.getCell(10).value = { formula: `G${rr}+H${rr}-I${rr}` };
+      row.getCell(12).value = { formula: `E${rr}+J${rr}` };
+      [2, 3, 4, 5, 7, 8, 9, 10, 12].forEach(c => { row.getCell(c).numFmt = money; });
+      [5, 10, 12].forEach(c => { row.getCell(c).font = { bold: true }; });
+    }
+    const tr = bc.getRow(18); tr.getCell(1).value = 'Year';
+    [3, 4, 8, 9].forEach(c => { const L = colL(c); tr.getCell(c).value = { formula: `SUM(${L}6:${L}17)` }; tr.getCell(c).numFmt = money; });
+    totalStyle(tr, 12);
+
+    bc.getCell('A21').value = 'RECONCILIATION'; band(bc.getRow(21), 12);
+    bc.getCell('A22').value = { formula: `"As at "&TEXT(AsAt,"dd mmm yyyy")&" (balance sheet date on Settings)"` };
+    const rec = [
+      [23, bankLbl + ' balance per books', `'Balance Sheet'!B${bBank}`, false],
+      [24, 'Bank balance per bank statement', null, true],
+      [25, 'Difference (investigate if not 0)', 'IF(B24="","",B24-B23)', false],
+      [27, 'Cash per books', `'Balance Sheet'!B${bCash}`, false],
+      [28, 'Cash physically counted', null, true],
+      [29, 'Cash over / (short)', 'IF(B28="","",B28-B27)', false],
+    ];
+    rec.forEach(([rr, label, f, isInput]) => {
+      bc.getCell('A' + rr).value = label; bc.mergeCells(`A${rr}:A${rr}`);
+      const c = bc.getCell('B' + rr); if (f) c.value = { formula: f }; c.numFmt = money;
+      if (isInput) { c.fill = input; bc.getCell('C' + rr).value = '← type it in'; bc.getCell('C' + rr).font = { color: { argb: 'FF888888' } }; }
+    });
+    bc.getColumn(1).width = 34;
+    [25, 29].forEach(rr => { bc.getCell('A' + rr).font = bc.getCell('B' + rr).font = { bold: true }; });
+
+    // ---- Sales by Product ----------------------------------------------
+    const sp = wb.addWorksheet('Sales by Product', { properties: { tabColor: { argb: GOLD } }, views: [{ state: 'frozen', xSplit: 1, ySplit: 4 }] });
+    title(sp, biz + ' – Sales by Product');
+    sp.getCell('A2').value = { formula: `"Year "&ReportYear&" – sales value per month (sales entered with a product)"` };
+    sp.getCell('A2').font = { italic: true, color: { argb: 'FF666666' } };
+    sp.getColumn(1).width = 24; sp.getColumn(2).width = 10;
+    sp.getCell('A4').value = 'Product'; sp.getCell('B4').value = 'Qty (yr)';
+    for (let m = 1; m <= 12; m++) { const c = sp.getCell(4, m + 2); c.value = { formula: `DATE(ReportYear,${m},1)` }; c.numFmt = 'mmm'; sp.getColumn(m + 2).width = 11; }
+    sp.getCell(4, 15).value = 'Total'; sp.getColumn(15).width = 14; sp.getCell(4, 16).value = 'Avg price'; sp.getColumn(16).width = 12;
+    [[17, 'Qty bought', 11], [18, 'Purchase cost', 14], [19, 'Avg cost', 12], [20, 'Gross margin', 14]].forEach(([c, h, w]) => { sp.getCell(4, c).value = h; sp.getColumn(c).width = w; });
+    header(sp.getRow(4));
+    const yr = `,T_Date,">="&DATE(ReportYear,1,1),T_Date,"<"&DATE(ReportYear+1,1,1)`;
+    let spr = 5;
+    products.forEach(p => {
+      sp.getCell('A' + spr).value = p.name;
+      sp.getCell('B' + spr).value = { formula: `SUMIFS(T_Qty,T_Type,"Sale",T_Product,$A${spr}${yr})` };
+      for (let m = 1; m <= 12; m++) {
+        const L = colL(m + 2), c = sp.getCell(spr, m + 2);
+        c.value = { formula: `SUMIFS(T_Amount,T_Type,"Sale",T_Product,$A${spr},T_Date,">="&${L}$4,T_Date,"<"&EDATE(${L}$4,1))` }; c.numFmt = money;
+      }
+      const t = sp.getCell(spr, 15); t.value = { formula: `SUM(C${spr}:N${spr})` }; t.numFmt = money; t.font = { bold: true };
+      const a = sp.getCell(spr, 16); a.value = { formula: `IF(B${spr}=0,"",O${spr}/B${spr})` }; a.numFmt = money;
+      sp.getCell(spr, 17).value = { formula: `SUMIFS(T_Qty,T_Type,"Expense",T_Product,$A${spr}${yr})` };
+      sp.getCell(spr, 18).value = { formula: `SUMIFS(T_Amount,T_Type,"Expense",T_Product,$A${spr}${yr})` }; sp.getCell(spr, 18).numFmt = money;
+      sp.getCell(spr, 19).value = { formula: `IF(Q${spr}=0,"",R${spr}/Q${spr})` }; sp.getCell(spr, 19).numFmt = money;
+      sp.getCell(spr, 20).value = { formula: `O${spr}-R${spr}` }; sp.getCell(spr, 20).numFmt = money; sp.getCell(spr, 20).font = { bold: true };
+      spr++;
+    });
+    const spT = sp.getRow(spr); spT.getCell(1).value = 'TOTAL';
+    for (let c = 3; c <= 15; c++) { const L = colL(c); spT.getCell(c).value = { formula: `SUM(${L}5:${L}${spr - 1})` }; spT.getCell(c).numFmt = money; }
+    [18, 20].forEach(c => { const L = colL(c); spT.getCell(c).value = { formula: `SUM(${L}5:${L}${spr - 1})` }; spT.getCell(c).numFmt = money; });
+    totalStyle(spT, 20);
+    sp.getCell('A' + (spr + 1)).value = 'Sales without a product';
+    for (let c = 3; c <= 15; c++) {
+      const L = colL(c);
+      sp.getCell(spr + 1, c).value = c === 15 ? { formula: `SUM(C${spr + 1}:N${spr + 1})` }
+        : { formula: `SUMIFS(T_Amount,T_Type,"Sale",T_Date,">="&${L}$4,T_Date,"<"&EDATE(${L}$4,1))-${L}${spr}` };
+      sp.getCell(spr + 1, c).numFmt = money;
+    }
+    sp.getRow(spr + 1).font = { italic: true, color: { argb: 'FF777777' } };
+
+    // ---- Suppliers -----------------------------------------------------
+    const su = wb.addWorksheet('Suppliers', { properties: { tabColor: { argb: GOLD } }, views: [{ state: 'frozen', ySplit: 3 }] });
+    title(su, biz + ' – Suppliers');
+    su.columns = [{ width: 24 }, { width: 15 }, { width: 17 }, { width: 22 }, { width: 28 }, { width: 15 }, { width: 15 }, { width: 15 }];
+    su.getRow(3).values = ['Supplier', 'Phone', 'Mobile money no.', 'Mobile money name', 'Notes', 'Purchases', 'Paid on account', 'We owe']; header(su.getRow(3));
+    const suppliers = (s.suppliers || []).slice();
+    data.transactions.forEach(t => { if (['Expense', 'Asset Purchase', 'Creditor Payment'].includes(t.type) && t.party && !suppliers.some(x => x.name === t.party) && t.product) suppliers.push({ name: t.party }); });
+    suppliers.forEach((x, i) => {
+      const r = 4 + i, row = su.getRow(r);
+      row.values = [x.name, x.phone || '', x.momo || '', x.momoName || '', x.notes || ''];
+      row.getCell(6).value = { formula: `SUMPRODUCT(SUMIFS(T_Amount,T_Type,{"Expense","Asset Purchase"},T_Party,$A${r}${D}))` };
+      row.getCell(7).value = { formula: `SUMIFS(T_Amount,T_Type,"Creditor Payment",T_Party,$A${r}${D})` };
+      row.getCell(8).value = { formula: `SUMPRODUCT(SUMIFS(T_Amount,T_Type,{"Expense","Asset Purchase"},T_Method,"Credit",T_Party,$A${r}${D}))-G${r}` };
+      [6, 7, 8].forEach(c => { row.getCell(c).numFmt = money; });
+    });
+    // purchases by supplier & item
+    const pb = wb.addWorksheet('Purchases by Supplier', { properties: { tabColor: { argb: GOLD } }, views: [{ state: 'frozen', ySplit: 4 }] });
+    title(pb, biz + ' – What each supplier supplied');
+    pb.getCell('A2').value = { formula: `"Up to "&TEXT(AsAt,"dd mmm yyyy")&IF(Ccy="",""," – amounts in "&Ccy)` };
+    pb.getCell('A2').font = { italic: true, color: { argb: 'FF666666' } };
+    pb.columns = [{ width: 24 }, { width: 26 }, { width: 12 }, { width: 10 }, { width: 16 }, { width: 14 }];
+    pb.getRow(4).values = ['Supplier', 'Item / account', 'Qty', 'Unit', 'Amount', 'Avg cost']; header(pb.getRow(4));
+    const combos = [];
+    data.transactions.filter(t => (t.type === 'Expense' || t.type === 'Asset Purchase') && t.party).forEach(t => {
+      const item = t.product || t.category || '';
+      if (!combos.some(c => c[0] === t.party && c[1] === item && c[2] === !!t.product)) combos.push([t.party, item, !!t.product]);
+    });
+    combos.sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+    let pr2 = 5;
+    combos.forEach(([party, item, isProd]) => {
+      const row = pb.getRow(pr2), f = isProd ? 'T_Product' : 'T_Category';
+      const extra = isProd ? '' : ',T_Product,""';
+      row.getCell(1).value = party; row.getCell(2).value = item;
+      row.getCell(3).value = isProd ? { formula: `SUMPRODUCT(SUMIFS(T_Qty,T_Type,{"Expense","Asset Purchase"},T_Party,$A${pr2},${f},$B${pr2}${D}))` } : null;
+      const p = (products || []).find(x => x.name === item); row.getCell(4).value = isProd && p ? p.unit : '';
+      row.getCell(5).value = { formula: `SUMPRODUCT(SUMIFS(T_Amount,T_Type,{"Expense","Asset Purchase"},T_Party,$A${pr2},${f},$B${pr2}${extra}${D}))` };
+      row.getCell(6).value = isProd ? { formula: `IF(C${pr2}=0,"",E${pr2}/C${pr2})` } : null;
+      [5, 6].forEach(c => { row.getCell(c).numFmt = money; });
+      pr2++;
+    });
+    if (combos.length) { const t = pb.getRow(pr2); t.getCell(1).value = 'TOTAL'; t.getCell(5).value = { formula: `SUM(E5:E${pr2 - 1})` }; t.getCell(5).numFmt = money; totalStyle(t, 6); }
+    else pb.getCell('A5').value = 'No purchases with a supplier yet.';
+
+    // sheet order: put the reports first
+    const order = ['Transactions', 'P&L', 'Balance Sheet', 'Cash Book', 'Bank & Cash', 'Sales by Product', 'Purchases by Supplier', 'Suppliers', 'Products', 'Chart of Accounts', 'Settings', 'Lists'];
+    wb.worksheets.forEach(w => { w.orderNo = order.indexOf(w.name); });
+    wb.views = [{ activeTab: 0 }];
+    return wb;
+  }
+
+  // ------------------------------------------------------ excel reader --
+  function cellVal(c) {
+    let v = c && c.value;
+    if (v && typeof v === 'object' && !(v instanceof Date)) {
+      if ('result' in v) v = v.result; else if (v.richText) v = v.richText.map(x => x.text).join(''); else if ('text' in v) v = v.text;
+    }
+    return v;
+  }
+  function toIso(v) {
+    if (v instanceof Date) return v.toISOString().slice(0, 10);
+    if (typeof v === 'number') { const d = new Date(Date.UTC(1899, 11, 30) + v * 86400000); return d.toISOString().slice(0, 10); }
+    if (typeof v === 'string') {
+      const m = v.trim().match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0];
+      const d = new Date(v); if (!isNaN(d)) return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10);
+    }
+    return null;
+  }
+
+  async function readWorkbook(ExcelJS, buffer, current) {
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(buffer);
+    const tx = wb.getWorksheet('Transactions');
+    if (!tx) throw new Error('No "Transactions" sheet found – is this an Agrigessa workbook?');
+    const data = migrate(JSON.parse(JSON.stringify(current || defaultData())));
+    const st = wb.getWorksheet('Settings');
+    if (st) {
+      const g = a => cellVal(st.getCell(a));
+      data.settings.business = g('B3') || data.settings.business;
+      data.settings.currency = g('B4') || '';
+      data.settings.bankName = String(g('B7') || '');
+      if (g('B17') != null) data.settings.email = String(g('B17') || '');
+      const o = data.settings.opening;
+      o.date = toIso(g('B9')) || o.date;
+      o.cash = +g('B10') || 0; o.bank = +g('B11') || 0; o.debtors = +g('B12') || 0;
+      o.fixedAssets = +g('B13') || 0; o.creditors = +g('B14') || 0; o.loans = +g('B15') || 0;
+    }
+    const out = [], problems = [];
+    const prev = {}; ((current && current.transactions) || []).forEach(t => { prev[t.id] = t; });
+    const known = TYPES.map(t => t.type);
+    for (let i = TX_FIRST; i <= tx.rowCount; i++) {
+      const row = tx.getRow(i);
+      const d = toIso(cellVal(row.getCell(1)));
+      const type = String(cellVal(row.getCell(2)) || '').trim();
+      const amount = Number(cellVal(row.getCell(7)));
+      if (!d && !type && !amount) continue;
+      if (!d || !known.includes(type) || !(amount >= 0)) { problems.push(`Row ${i} skipped (date/type/amount not valid)`); continue; }
+      const xid = String(cellVal(row.getCell(13)) || '').trim();
+      const old = xid && prev[xid];
+      out.push({
+        id: xid || 'x' + i + '-' + Math.random().toString(36).slice(2, 8), created: old ? old.created : i,
+        doc: old && old.doc ? old.doc : null,
+        date: d, type,
+        category: String(cellVal(row.getCell(3)) || ''), description: String(cellVal(row.getCell(4)) || ''),
+        party: String(cellVal(row.getCell(5)) || ''), method: String(cellVal(row.getCell(6)) || ''),
+        amount: r2(amount), ref: String(cellVal(row.getCell(8)) || ''),
+        product: String(cellVal(row.getCell(9)) || ''), qty: cellVal(row.getCell(10)) ?? '', price: cellVal(row.getCell(11)) ?? '',
+      });
+    }
+    const sw = wb.getWorksheet('Suppliers');
+    if (sw) {
+      const list = [];
+      for (let i = 4; i <= sw.rowCount; i++) {
+        const g = c => String(cellVal(sw.getRow(i).getCell(c)) ?? '').trim();
+        if (g(1)) list.push({ name: g(1), phone: g(2), momo: g(3), momoName: g(4), notes: g(5) });
+      }
+      if (list.length) data.settings.suppliers = list;
+    }
+    // Chart of accounts & products, if the sheets are there.
+    const coa = wb.getWorksheet('Chart of Accounts');
+    if (coa) {
+      const clsBy = Object.fromEntries(Object.entries(CLASSES).map(([k, v]) => [v.toLowerCase(), k]));
+      const acc = [];
+      for (let i = 4; i <= coa.rowCount; i++) {
+        const code = String(cellVal(coa.getRow(i).getCell(1)) ?? '').trim(), name = String(cellVal(coa.getRow(i).getCell(2)) ?? '').trim();
+        const cls = clsBy[String(cellVal(coa.getRow(i).getCell(3)) ?? '').trim().toLowerCase()];
+        if (name && cls) acc.push({ code, name, cls });
+      }
+      if (acc.length) data.settings.accounts = acc;
+    }
+    const pr = wb.getWorksheet('Products');
+    if (pr) {
+      const list = [];
+      for (let i = 4; i <= pr.rowCount; i++) {
+        const g = c => cellVal(pr.getRow(i).getCell(c));
+        const name = String(g(1) ?? '').trim();
+        if (name) list.push({ name, kind: String(g(2) || 'Vegetable'), unit: String(g(3) || ''), price: +g(4) || 0, account: String(g(5) || '') });
+      }
+      const oldIcons = {}; ((current && current.settings && current.settings.products) || []).forEach(p => { if (p.icon) oldIcons[p.name] = p.icon; });
+      list.forEach(p => { if (oldIcons[p.name]) p.icon = oldIcons[p.name]; });
+      if (list.length) data.settings.products = list;
+    }
+    // Any account used on a row but missing from the chart is added.
+    const accts = data.settings.accounts;
+    out.forEach(t => {
+      if (!t.category || accts.some(a => a.name === t.category)) return;
+      const cls = t.type === 'Sale' ? 'income' : t.type === 'Expense' ? 'opex' : t.type === 'Asset Purchase' ? 'asset' : null;
+      if (cls) accts.push({ code: '', name: t.category, cls });
+    });
+    data.transactions = out;
+    return { data, problems };
+  }
+
+  // ------------------------------------------------ WhatsApp orders --
+  // Turns a pasted WhatsApp message (free text or an order code) into draft
+  // entries for the user to check. Never saves anything by itself.
+  const MONTHS_RE = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  const ACCOUNT_HINTS = [
+    [/transport|delivery|boda|lorry|truck|fare/, 'Transport & delivery costs'], [/sack|rope|packag|crate|bag(s)?\b|polythene/, 'Packaging & crates'],
+    [/regist|licen[cs]e|permit|name reservation|ursb|trading/, 'Licences & permits'], [/fuel|petrol|diesel/, 'Vehicle running costs'],
+    [/labou?r|casual|porter|loader/, 'Casual labour'], [/salary|wage/, 'Salaries & wages'], [/rent|lease/, 'Rent & land lease'],
+    [/airtime|data bundle|phone|internet/, 'Phone & internet'], [/bank charge|withdraw(al)? fee|ledger fee/, 'Bank charges'],
+    [/repair|maint/, 'Repairs & maintenance'], [/electric|power|yaka|umeme/, 'Electricity'], [/advert|marketing|poster/, 'Marketing'],
+  ];
+  function parseNum(str) {
+    const m = String(str).toLowerCase().replace(/,/g, '').match(/^(\d+(?:\.\d+)?)(k|m)?$/);
+    if (!m) return NaN;
+    return Number(m[1]) * (m[2] === 'k' ? 1e3 : m[2] === 'm' ? 1e6 : 1);
+  }
+  function parseOrders(text, settings, transactions, todayIso) {
+    settings = migrate({ settings: JSON.parse(JSON.stringify(settings)), transactions: [] }).settings;
+    const lines = String(text || '').replace(/\r/g, '').split('\n').map(l => l.trim());
+    const chunks = [];
+    if (lines.some(l => /^#/.test(l))) lines.forEach(l => { if (/^#/.test(l)) chunks.push(l); else if (l && chunks.length) chunks[chunks.length - 1] += ' ' + l; });
+    else { const all = lines.filter(Boolean).join(' '); if (all) chunks.push(all); }
+    const parties = [...new Set((settings.suppliers || []).map(s => s.name).concat((transactions || []).map(t => t.party)).filter(Boolean))]
+      .sort((a, b) => b.length - a.length);
+    const prodNames = [];
+    (settings.products || []).forEach(p => {
+      const al = [p.name];
+      const inParen = p.name.match(/\(([^)]+)\)/); if (inParen) al.push(inParen[1]);
+      al.push(p.name.replace(/\s*\([^)]*\)/, ''));
+      al.forEach(a => { const base = a.toLowerCase().trim(); if (!base) return; prodNames.push([base, p]); if (base.endsWith('s')) prodNames.push([base.slice(0, -1), p]); if (base.endsWith('es')) prodNames.push([base.slice(0, -2), p]); });
+    });
+    prodNames.sort((a, b) => b[0].length - a[0].length);
+    const cats = catsOf(settings);
+    return chunks.map(raw => {
+      const warn = [];
+      let t = raw.replace(/\*|_|~/g, ' ').replace(/\s+/g, ' ').trim();
+      let low = t.toLowerCase();
+      // type
+      let type = null;
+      const tag = (low.match(/^#\s*([a-z]+)/) || [])[1];
+      const tagMap = { sale: 'Sale', sold: 'Sale', order: 'Sale', sell: 'Sale', buy: 'Expense', purchase: 'Expense', bought: 'Expense', exp: 'Expense', expense: 'Expense', pay: 'Creditor Payment', paid: 'Creditor Payment', receipt: 'Debtor Receipt', received: 'Debtor Receipt', capital: 'Capital In', drawings: 'Drawings', loan: 'Loan Received', deposit: 'Transfer to Bank', withdraw: 'Transfer to Cash' };
+      if (tag && tagMap[tag]) type = tagMap[tag];
+      if (!type) {
+        if (/capital|contribut/.test(low)) type = 'Capital In';
+        else if (/\b(received|receive|payment)\b.*\bfrom\b|\bpaid us\b/.test(low)) type = 'Debtor Receipt';
+        else if (/\b(paid|payment|pay) to\b/.test(low) && !/\b(buy|bought|purchase)/.test(low)) type = 'Creditor Payment';
+        else if (/\b(deposit(ed)?|banked)\b|transfer to bank/.test(low)) type = 'Transfer to Bank';
+        else if (/\bwithdr[ae]w/.test(low)) type = 'Transfer to Cash';
+        else if (/\b(buy|bought|purchas\w*|supplied|supply|stock from)\b/.test(low)) type = 'Expense';
+        else if (/\b(sale|sold|sell|order(ed)?|supply to)\b/.test(low)) type = 'Sale';
+        else if (ACCOUNT_HINTS.some(([rx]) => rx.test(low))) type = 'Expense';
+        else if (/\bdeliver\w*\b/.test(low)) type = 'Sale';
+        else if (/\b(expense|paid for|spent|cost)\b/.test(low)) type = 'Expense';
+        else { type = 'Sale'; warn.push('Type guessed as Sale'); }
+      }
+      // remove phone numbers so they are not read as amounts
+      t = t.replace(/\b(?:\+?256|0)7\d{8}\b/g, ' '); low = t.toLowerCase();
+      // date
+      let date = null;
+      let m = low.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+      if (m) date = `${m[1]}-${m[2]}-${m[3]}`;
+      if (!date && (m = low.match(/\b(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?\b/))) {
+        const y = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : todayIso.slice(0, 4);
+        date = `${y}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+      }
+      if (!date && (m = low.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+(\d{4}))?/))) {
+        date = `${m[3] || todayIso.slice(0, 4)}-${String(MONTHS_RE[m[2]]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+      }
+      if (m && date) { t = t.replace(new RegExp(m[0].replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'), 'i'), ' '); low = t.toLowerCase(); }
+      if (!date) {
+        if (/\byesterday\b/.test(low)) { const d = new Date(todayIso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); date = d.toISOString().slice(0, 10); }
+        else { date = todayIso; if (!/\btoday\b/.test(low)) warn.push('No date found – set to today'); }
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(new Date(date + 'T00:00:00Z'))) { date = todayIso; warn.push('Date not understood – set to today'); }
+      // reference
+      let ref = '';
+      if ((m = t.match(/\b(?:ref|inv(?:oice)?|receipt|rcpt|no\.?)\s*[:#]?\s*([A-Za-z0-9-]+)/i))) { ref = m[1]; t = t.replace(m[0], ' '); low = t.toLowerCase(); }
+      // method
+      let method = null;
+      if (/\b(on )?credit\b|\bon account\b|\bunpaid\b|\bpay later\b|\bowes?\b/.test(low)) method = 'Credit';
+      else if (/\bbank\b|\bdfcu\b|\bcheque\b|\beft\b/.test(low) && type !== 'Transfer to Bank' && type !== 'Transfer to Cash') method = 'Bank';
+      else if (/\bcash\b|\bmomo\b|mobile money|airtel money|mtn money/.test(low)) method = 'Cash';
+      const viaMomo = /\bmomo\b|mobile money|airtel money|mtn money/.test(low);
+      // party
+      let party = '';
+      for (const p of parties) if (low.includes(p.toLowerCase())) { party = p; break; }
+      if (!party && /\|/.test(t)) {
+        const f = t.split('|').map(x => x.trim()).filter(x => x && !/^#/.test(x) && !/\d/.test(x) && !/^(cash|bank|credit|momo|mobile money)$/i.test(x));
+        if (f.length) party = f[0];
+      }
+      if (!party && (m = t.match(/\b(?:to|from|by|for|customer|supplier|client)[:\s]+([A-Z][\w'.&-]*(?:\s+[A-Z][\w'.&-]*){0,3})/))) party = m[1].trim();
+      // product
+      let product = null, prodIdx = -1, prodLen = 0;
+      for (const [name, p] of prodNames) {
+        const re = new RegExp('\\b' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:e?s)?\\b', 'i');
+        const mm = low.match(re); if (mm) { product = p; prodIdx = mm.index; prodLen = mm[0].length; break; }
+      }
+      // numbers
+      let price = null, amount = null, qty = null;
+      const numRe = '(\\d[\\d,]*(?:\\.\\d+)?\\s*[km]?)\\b';
+      if ((m = low.match(new RegExp('(?:@|\\bat\\b|\\beach\\b|\\bper\\b|\\bx\\b)\\s*(?:ugx|shs?)?\\s*' + numRe)))) { price = parseNum(m[1].replace(/\s/g, '')); low = low.replace(m[0], ' '); }
+      if ((m = low.match(new RegExp('(?:=|\\btotal(?:ling)?\\b|\\bamount\\b|\\bworth\\b)\\s*(?:of\\s*)?(?:ugx|shs?)?\\s*' + numRe)))) { amount = parseNum(m[1].replace(/\s/g, '')); low = low.replace(m[0], ' '); }
+      if (price == null && (m = low.match(new RegExp(numRe + '\\s*(?:ugx|shs?|/=)?\\s*(?:each|per\\s+\\w+)')))) { price = parseNum(m[1].replace(/\s/g, '')); low = low.replace(m[0], ' '); }
+      const nums = []; const re = new RegExp(numRe, 'g'); let nm;
+      while ((nm = re.exec(low))) { const v = parseNum(nm[1].replace(/\s/g, '')); if (!isNaN(v)) nums.push({ v, i: nm.index }); }
+      if (product) {
+        // the number nearest to the product name is the quantity
+        if (nums.length && price != null && amount == null) { const n = nums.sort((a, b) => Math.abs(a.i - prodIdx) - Math.abs(b.i - prodIdx))[0]; qty = n.v; }
+        else if (nums.length && amount != null && price == null) { const n = nums.sort((a, b) => Math.abs(a.i - prodIdx) - Math.abs(b.i - prodIdx))[0]; qty = n.v; }
+        else if (nums.length >= 2 && price == null && amount == null) { const s2 = nums.slice().sort((a, b) => a.v - b.v); qty = s2[0].v; amount = s2[s2.length - 1].v; }
+        else if (nums.length === 1 && price == null && amount == null) {
+          qty = nums[0].v;
+          if (product.price && type === 'Sale') { price = product.price; warn.push('Price taken from the product list'); } else warn.push('Enter the price or total');
+        }
+        else if (nums.length) qty = nums[0].v;
+      } else if (nums.length && amount == null) {
+        amount = nums.sort((a, b) => b.v - a.v)[0].v;
+      }
+      if (product && price == null && qty && amount == null && product.price && type === 'Sale') { price = product.price; warn.push('Price taken from the product list'); }
+      if (amount == null && qty != null && price != null) amount = r2(qty * price);
+      if (price == null && qty && amount != null) price = r2(amount / qty);
+      if (amount == null || !(amount > 0)) warn.push('No amount found – enter it');
+      // account
+      let category = '';
+      if (type === 'Sale') {
+        category = product ? (product.account || (product.kind === 'Fruit' ? 'Fruit sales' : product.kind === 'Vegetable' ? 'Vegetable sales' : '')) : '';
+        if (!cats.income.includes(category)) category = cats.income.find(c => low.includes(c.toLowerCase())) || '';
+      } else if (type === 'Expense') {
+        if (product) category = product.kind === 'Vegetable' ? 'Produce purchases - vegetables' : 'Produce purchases - fruit';
+        if (!category || !cats.cos.concat(cats.opex).includes(category)) {
+          category = '';
+          for (const [rx, acc] of ACCOUNT_HINTS) if (rx.test(raw.toLowerCase()) && cats.cos.concat(cats.opex).includes(acc)) { category = acc; break; }
+          if (!category) category = cats.cos.concat(cats.opex).find(c => low.includes(c.toLowerCase())) || '';
+        }
+      }
+      if ((type === 'Sale' || type === 'Expense') && !category) warn.push('Choose the account');
+      const T = TYPES.find(x => x.type === type);
+      if (!method) { method = T.methods.includes('Cash') ? 'Cash' : T.methods[0]; warn.push('Payment method assumed: ' + method); }
+      if (!T.methods.includes(method)) method = T.methods[0];
+      if (!party && ['Sale', 'Expense', 'Debtor Receipt', 'Creditor Payment'].includes(type)) warn.push(type === 'Sale' || type === 'Debtor Receipt' ? 'No customer found' : 'No supplier found');
+      const coded = /^#\s*\w+/.test(raw);
+      const what = product ? `${product.name}${qty != null ? ' ' + qty + (product.unit ? ' ' + product.unit + (qty === 1 || /^(each|kg|g|l|ltr|s.*s)$|s$/i.test(product.unit) || product.unit.length < 3 ? '' : 's') : '') : ''}${price != null ? ' @ ' + r2(price) : ''}` : '';
+      const description = (coded ? [what || (type === 'Expense' ? category : ''), 'WhatsApp order'].filter(Boolean).join(' – ')
+        : raw.replace(/\s+/g, ' ').trim().slice(0, 140)) + (viaMomo ? ' (via mobile money)' : '');
+      const sysCat = { 'Debtor Receipt': 'Debtors', 'Creditor Payment': 'Creditors', 'Capital In': 'Owner', 'Drawings': 'Owner', 'Loan Received': 'Loan', 'Loan Repayment': 'Loan', 'Transfer to Bank': 'Transfer', 'Transfer to Cash': 'Transfer' };
+      return { raw, type, date, party, product: product ? product.name : '', qty: qty == null ? '' : qty, price: price == null ? '' : price,
+        amount: amount == null ? '' : r2(amount), method, category: category || sysCat[type] || '', ref, description, warnings: warn };
+    });
+  }
+  // The compact code staff can send on WhatsApp and the app can read back.
+  function orderCode(t) {
+    const tag = { 'Sale': 'SALE', 'Expense': t.product ? 'BUY' : 'EXP', 'Debtor Receipt': 'RECEIPT', 'Creditor Payment': 'PAY', 'Capital In': 'CAPITAL', 'Drawings': 'DRAWINGS', 'Loan Received': 'LOAN', 'Transfer to Bank': 'DEPOSIT', 'Transfer to Cash': 'WITHDRAW' }[t.type] || 'EXP';
+    const [y, mo, d] = t.date.split('-');
+    const parts = ['#' + tag, `${d}/${mo}/${y}`];
+    if (t.party) parts.push(t.party);
+    if (t.product) parts.push(`${t.product} ${t.qty || ''}${t.price !== '' && t.price != null ? ' @' + t.price : ''}`.trim());
+    else if (t.category && !['Owner', 'Loan', 'Transfer', 'Debtors', 'Creditors'].includes(t.category)) parts.push(t.category);
+    parts.push('= ' + t.amount);
+    parts.push(t.method === 'Credit' ? 'credit' : t.method === 'Bank' ? 'bank' : 'cash');
+    if (t.ref) parts.push('ref ' + t.ref);
+    return parts.join(' | ');
+  }
+  function waNumber(phone) {
+    const d = String(phone || '').replace(/\D/g, '');
+    if (!d) return '';
+    if (d.startsWith('256')) return d;
+    if (d.startsWith('0')) return '256' + d.slice(1);
+    return d.length === 9 ? '256' + d : d;
+  }
+
+  const api = { parseOrders, orderCode, waNumber, TYPES, METHODS, IN_TYPES, OUT_TYPES, CLASSES, DEFAULT_ACCOUNTS, SYSTEM_ACCOUNTS, DEFAULT_PRODUCTS, catsOf, accountCode, migrate, defaultData, categoriesFor, cashBankEffect, balances, profitLoss, sortTx, buildWorkbook, readWorkbook };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.AgriCore = api;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+{
+  'use strict';
+  const C = window.AgriCore, I = window.AgriIcons;
+  const KEY = 'agrigessa-tracker-v1';
+  const STANDALONE = !!window.AGRI_STANDALONE;
+  const $ = id => document.getElementById(id);
+  const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const sysCat = { 'Debtor Receipt': 'Debtors', 'Creditor Payment': 'Creditors', 'Capital In': 'Owner', 'Drawings': 'Owner', 'Loan Received': 'Loan', 'Loan Repayment': 'Loan', 'Transfer to Bank': 'Transfer', 'Transfer to Cash': 'Transfer' };
+  const SUPPLIER_TYPES = ['Expense', 'Asset Purchase', 'Creditor Payment'];
+
+  // ---------------------------------------------------------------- state
+  let data;
+  try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) { data = null; }
+  data = C.migrate(data && data.settings ? data : C.defaultData());
+  const localHad = data.transactions.length;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2800); }
+  const NODEC = ['UGX', 'RWF', 'BIF', 'JPY', 'KRW', 'XOF', 'XAF', 'GNF', 'VND'];
+  const fmt = n => { const v = Number(n) || 0, d = NODEC.includes(data.settings.currency) && Math.round(v) === v ? 0 : 2; const s = Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: 2 }); return (v < 0 ? '-' : '') + s; };
+  const money = n => (data.settings.currency ? data.settings.currency + ' ' : '') + fmt(n);
+
+  // ------------------------------------------------- shared books
+  // Two ways to share the books:
+  //  • claude.ai page: settings in ledger/settings, one document per entry in ledger/main/tx.
+  //  • Google Sheet backend (page served by Apps Script): google.script.run.api(...).
+  const GAS = !!(window.google && google.script && google.script.run);
+  let cloud = null, cloudKind = '', cloudReady = false, cloudRO = false, synced = { settings: null, tx: {} }, queue = Promise.resolve();
+  const setSync = (t, warn) => { const el = $('sync'); el.textContent = t; el.classList.toggle('warn', !!warn); };
+  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  function pushCloud() {
+    if (!cloud || !cloudReady || cloudRO) return;
+    const jobs = [], sJ = JSON.stringify(data.settings);
+    if (sJ !== synced.settings) { synced.settings = sJ; const body = JSON.parse(sJ); jobs.push(() => cloud.doc('ledger/settings').set(body)); }
+    const seen = {};
+    data.transactions.forEach(t => {
+      seen[t.id] = 1; const j = JSON.stringify(t);
+      if (synced.tx[t.id] !== j) { synced.tx[t.id] = j; const body = JSON.parse(j); jobs.push(() => cloud.collection('ledger/main/tx').doc(t.id).set(body)); }
+    });
+    Object.keys(synced.tx).forEach(id => { if (!seen[id]) { delete synced.tx[id]; jobs.push(() => cloud.collection('ledger/main/tx').doc(id).delete()); } });
+    if (!jobs.length) return;
+    setSync('Saving…');
+    jobs.forEach(job => { queue = queue.then(job).catch(err => {
+      if (err && err.code === 'invalid_argument') { cloudRO = true; setSync('View only', true); toast('You can view but not change these books'); }
+      else if (err && err.code === 'quota_exceeded') { setSync('Storage full', true); toast('Storage is full – export to Excel'); }
+      else setSync('Not saved – check connection', true);
+    }); });
+    queue = queue.then(() => { if (!cloudRO) setSync('Saved · shared'); });
+  }
+  function save() { saveLocal(); if (GAS) pushGas(); else pushCloud(); }
+  saveLocal();
+  const claudeUse = name => (window.claude && window.claude.use ? window.claude.use(name).catch(() => null) : Promise.resolve(null));
+  (async () => {
+    if (GAS) return;
+    const db = await claudeUse('db');
+    if (!db) return;
+    cloud = db; setSync('Loading…');
+    let sSnap = null, tSnap = null;
+    const timer = setTimeout(() => { if (!cloudReady) setSync('Offline – may be out of date', true); }, 10000);
+    const apply = () => {
+      if (!sSnap || !tSnap) return;
+      const first = !cloudReady;
+      if (first && (sSnap.metadata.fromCache || tSnap.metadata.fromCache)) return;
+      const remoteTx = tSnap.docs.map(d => JSON.parse(JSON.stringify(d.data())));
+      const remoteS = sSnap.exists ? JSON.parse(JSON.stringify(sSnap.data())) : null;
+      synced.settings = remoteS ? JSON.stringify(remoteS) : null;
+      synced.tx = {}; remoteTx.forEach(t => { synced.tx[t.id] = JSON.stringify(t); });
+      if (remoteS || remoteTx.length) data = C.migrate({ version: 2, settings: remoteS || data.settings, transactions: remoteTx });
+      else if (first && localHad) { $('b-upload').hidden = false; toast('Shared books are empty – Settings › Backup to copy this device\'s records'); }
+      saveLocal();
+      if (first) {
+        cloudKind = 'claude'; cloudReady = true; clearTimeout(timer); setSync('Saved · shared');
+        $('store-note').innerHTML = 'Records are saved in this app\'s <b>shared books on claude.ai</b>. Everyone the owner adds as an Editor sees and changes the same records. Still export to Excel regularly as your own copy.';
+      }
+      header(); render();
+    };
+    const fail = () => { clearTimeout(timer); cloud = null; setSync('This device only', true); };
+    db.doc('ledger/settings').onSnapshot(s => { sSnap = s; apply(); }, fail);
+    db.collection('ledger/main/tx').onSnapshot(s => { tSnap = s; apply(); }, fail);
+  })();
+
+  // ---- Google Sheet backend
+  const SKEY = KEY + '-gsync';
+  let gst; try { gst = JSON.parse(localStorage.getItem(SKEY)); } catch (e) { gst = null; }
+  if (!gst || !gst.synced) gst = { since: 0, synced: { settings: null, tx: {} } };
+  const saveG = () => { try { localStorage.setItem(SKEY, JSON.stringify(gst)); } catch (e) {} };
+  const gas = (action, p) => new Promise((res, rej) => google.script.run
+    .withSuccessHandler(r => { try { res(JSON.parse(r)); } catch (e) { rej(e); } })
+    .withFailureHandler(err => rej(err instanceof Error ? err : new Error(String(err && err.message || err))))
+    .api(action, JSON.stringify(p || {})));
+  let gasBusy = false, gasAgain = false, gasPulling = false, gasUser = '';
+  function gasDiff() {
+    const tx = [], del = [], seen = {};
+    data.transactions.forEach(t => { seen[t.id] = 1; const j = JSON.stringify(t); if (gst.synced.tx[t.id] !== j) tx.push(j); });
+    Object.keys(gst.synced.tx).forEach(id => { if (!seen[id]) del.push(id); });
+    const sJ = JSON.stringify(data.settings);
+    return { tx, del, sJ: sJ !== gst.synced.settings ? sJ : null };
+  }
+  function pushGas() {
+    if (!GAS || !cloudReady) return;
+    const d = gasDiff();
+    if (!d.tx.length && !d.del.length && !d.sJ) return;
+    if (gasBusy) { gasAgain = true; return; }
+    gasBusy = true; setSync('Saving…');
+    gas('save', { tx: d.tx.map(j => JSON.parse(j)), del: d.del, settings: d.sJ ? JSON.parse(d.sJ) : null }).then(() => {
+      d.tx.forEach(j => { gst.synced.tx[JSON.parse(j).id] = j; });
+      d.del.forEach(id => { delete gst.synced.tx[id]; });
+      if (d.sJ) gst.synced.settings = d.sJ;
+      saveG(); setSync('Saved · shared');
+      uploadLocalDocs();
+    }).catch(err => {
+      setSync(navigator.onLine === false ? 'Offline – will send later' : 'Not saved – will retry', true);
+      if (navigator.onLine !== false) console.warn(err);
+    }).finally(() => { gasBusy = false; if (gasAgain) { gasAgain = false; pushGas(); } });
+  }
+  // Remote changes win, except entries changed on this device and not yet sent.
+  function mergeRemote(r) {
+    const fresh = !gst.since, local = {};
+    data.transactions.forEach(t => { local[t.id] = t; });
+    const pend = new Set(), pendDel = new Set();
+    if (!fresh) {
+      data.transactions.forEach(t => { if (JSON.stringify(t) !== gst.synced.tx[t.id]) pend.add(t.id); });
+      Object.keys(gst.synced.tx).forEach(id => { if (!local[id]) pendDel.add(id); });
+    }
+    const sPend = !fresh && JSON.stringify(data.settings) !== gst.synced.settings;
+    let byId;
+    if (r.full) {
+      byId = {}; gst.synced.tx = {};
+      r.tx.forEach(t => { if (!pendDel.has(t.id)) byId[t.id] = t; gst.synced.tx[t.id] = JSON.stringify(t); });
+      pend.forEach(id => { byId[id] = local[id]; });
+    } else {
+      byId = local;
+      r.tx.forEach(t => { gst.synced.tx[t.id] = JSON.stringify(t); if (!pend.has(t.id) && !pendDel.has(t.id)) byId[t.id] = t; });
+      r.deleted.forEach(id => { delete gst.synced.tx[id]; if (!pend.has(id)) delete byId[id]; });
+    }
+    let settings = data.settings;
+    if (r.settings && !sPend) { settings = r.settings; gst.synced.settings = JSON.stringify(C.migrate({ settings: JSON.parse(JSON.stringify(r.settings)), transactions: [] }).settings); }
+    const empty = r.full && !r.tx.length && !r.settings;
+    if (empty && fresh) { if (localHad) $('b-upload').hidden = false; gst.since = r.rev || 1; saveG(); return false; }
+    data = C.migrate({ version: 2, settings, transactions: Object.values(byId) });
+    // migrate can normalise an entry; count what the server sent as synced.
+    data.transactions.forEach(t => { if (!pend.has(t.id) && gst.synced.tx[t.id] && JSON.stringify(t) !== gst.synced.tx[t.id] && r.tx.some(x => x.id === t.id)) gst.synced.tx[t.id] = JSON.stringify(t); });
+    gst.since = Math.max(gst.since, r.rev || 0); saveG(); saveLocal();
+    return true;
+  }
+  async function pullGas() {
+    if (gasPulling) return; gasPulling = true;
+    try {
+      const r = await gas('load', { since: gst.since });
+      const changed = mergeRemote(r);
+      if (!cloudReady) {
+        cloudReady = true; cloudKind = 'gas'; setSync('Saved · shared');
+        $('store-note').innerHTML = 'Records are saved in the company\'s <b>Google Sheet</b>. Everyone the sheet is shared with sees and changes the same records. Entries made without internet are sent when the connection returns.';
+      } else if (!gasBusy) setSync('Saved · shared');
+      if (changed || r.tx.length || r.deleted.length) { header(); render(); }
+      pushGas();
+    } catch (err) {
+      setSync(cloudReady ? 'Offline – showing saved copy' : 'Can\'t reach the books', true);
+      if (!cloudReady && /authoriz|permission|access/i.test(err.message)) toast('No access – ask the owner to share the Google Sheet with you');
+    } finally { gasPulling = false; }
+  }
+  if (GAS) {
+    cloud = true; setSync('Loading…');
+    gas('whoami').then(w => { gasUser = w.email; if (current === 'settings') render(); }).catch(() => {});
+    pullGas();
+    setInterval(() => { if (document.visibilityState === 'visible') pullGas(); }, 20000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullGas(); });
+    window.addEventListener('online', () => pullGas());
+  }
+  async function uploadLocalDocs() {
+    if (cloudKind !== 'gas' || uploadLocalDocs.busy) return; uploadLocalDocs.busy = true;
+    try {
+      let n = 0;
+      for (const t of data.transactions) {
+        if (!t.doc || t.doc.kind !== 'local') continue;
+        const v = await idb.get(t.doc.key).catch(() => null); if (!v) continue;
+        try { const meta = await Docs.save(v.blob, t.doc.name, t.doc.type, true); if (meta.kind === 'drive') { t.doc = meta; n++; } } catch (e) { break; }
+      }
+      if (n) { save(); toast(n + (n === 1 ? ' document' : ' documents') + ' uploaded'); }
+    } finally { uploadLocalDocs.busy = false; }
+  }
+
+  // ------------------------------------------------ supporting documents
+  // Shared books: claude.ai assets (files live with the app). Otherwise this
+  // device's IndexedDB.
+  let assetsNs = null; claudeUse('assets').then(a => { assetsNs = a; });
+  const idb = (() => {
+    let p = null;
+    const open = () => p || (p = new Promise((res, rej) => {
+      try { const r = indexedDB.open('agrigessa-docs', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+      catch (e) { rej(e); }
+    }));
+    const run = (mode, fn) => open().then(db => new Promise((res, rej) => { const tx = db.transaction('docs', mode); const r = fn(tx.objectStore('docs')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }));
+    return { put: (k, v) => run('readwrite', s => s.put(v, k)), get: k => run('readonly', s => s.get(k)), del: k => run('readwrite', s => s.delete(k)) };
+  })();
+  const b64Of = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+  const driveCache = {};
+  const Docs = {
+    async save(blob, name, type, quiet) {
+      if (cloudKind === 'claude' && assetsNs) {
+        try {
+          const r = await assetsNs.upload(blob instanceof File ? blob : new File([blob], name, { type }));
+          return { kind: 'asset', id: r.id, name, type, size: r.sizeBytes };
+        } catch (err) {
+          const c = err && err.code;
+          if (c === 'unsupported_type') throw new Error(err.message);
+          if (c === 'too_large') throw new Error('File too large (32 MB max)');
+          if (c === 'quota_or_state') throw new Error('Document storage is full');
+          throw new Error('Upload failed – check connection and try again');
+        }
+      }
+      if (cloudKind === 'gas' && navigator.onLine !== false) {
+        try {
+          const r = await gas('upload', { name, type, b64: await b64Of(blob) });
+          driveCache[r.id] = URL.createObjectURL(blob);
+          return { kind: 'drive', id: r.id, name, type, size: r.size };
+        } catch (err) { if (/photo or a PDF|too large/.test(err.message)) throw err; if (quiet) throw err; }
+      }
+      const key = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      await idb.put(key, { blob, name, type });
+      if (cloudKind === 'claude') toast('Document kept on this device only – you can\'t upload files here');
+      if (cloudKind === 'gas') toast('No connection – document kept on this phone and uploaded later');
+      return { kind: 'local', key, name, type, size: blob.size };
+    },
+    async blob(meta) {
+      if (!meta) return null;
+      if (meta.kind === 'asset') { const r = await fetch('/_blob/' + meta.id); if (!r.ok) throw new Error('Document not found'); return r.blob(); }
+      if (meta.kind === 'drive') {
+        if (!GAS) return null;
+        const r = await gas('file', { id: meta.id });
+        const bin = atob(r.b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        return new Blob([u], { type: r.type || meta.type });
+      }
+      const v = await idb.get(meta.key); return v ? v.blob : null;
+    },
+    async url(meta) {
+      if (!meta) return '';
+      if (meta.kind === 'asset') return '/_blob/' + encodeURIComponent(meta.id);
+      if (meta.kind === 'drive' && driveCache[meta.id]) return driveCache[meta.id];
+      const b = await Docs.blob(meta).catch(() => null); if (!b) return '';
+      const u = URL.createObjectURL(b); if (meta.kind === 'drive') driveCache[meta.id] = u; return u;
+    },
+  };
+  // Photos → compressed JPEG; "document mode" = greyscale with stretched contrast.
+  async function processImage(file, docMode) {
+    let bmp;
+    try { bmp = await createImageBitmap(file); }
+    catch (e) { bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); }); }
+    const max = 1800, w0 = bmp.width, h0 = bmp.height, k = Math.min(1, max / Math.max(w0, h0));
+    const w = Math.round(w0 * k), h = Math.round(h0 * k);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.drawImage(bmp, 0, 0, w, h);
+    if (docMode) {
+      const img = cx.getImageData(0, 0, w, h), d = img.data, hist = new Uint32Array(256);
+      for (let i = 0; i < d.length; i += 4) { const g = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) | 0; d[i] = g; hist[g]++; }
+      const n = w * h; let lo = 0, hi = 255, acc = 0;
+      for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc > n * 0.02) { lo = i; break; } }
+      acc = 0; for (let i = 255; i >= 0; i--) { acc += hist[i]; if (acc > n * 0.08) { hi = i; break; } }
+      const span = Math.max(1, hi - lo);
+      for (let i = 0; i < d.length; i += 4) { let v = (d[i] - lo) * 255 / span; v = v < 0 ? 0 : v > 255 ? 255 : v; d[i] = d[i + 1] = d[i + 2] = v; }
+      cx.putImageData(img, 0, 0);
+    }
+    return new Promise(res => cv.toBlob(b => res(b), 'image/jpeg', docMode ? 0.7 : 0.78));
+  }
+
+  // ------------------------------------------------------------- dialogs
+  async function ask(msg, opt) {
+    opt = opt || {};
+    const d = $('ask');
+    $('ask-msg').textContent = msg; $('ask-yes').textContent = opt.ok || 'OK'; $('ask-no').textContent = opt.cancel || 'Cancel';
+    $('ask-yes').className = 'btn block ' + (opt.danger ? 'danger' : 'pri');
+    $('ask-in-wrap').hidden = !opt.input; $('ask-in').value = ''; $('ask-in-label').textContent = opt.input || '';
+    if (!d.showModal) return false;
+    d.showModal();
+    return new Promise(res => d.addEventListener('close', () => {
+      if (d.returnValue !== 'yes') return res(false);
+      res(opt.input ? $('ask-in').value : true);
+    }, { once: true }));
+  }
+  function openDlg(id) { const d = $(id); if (!d.open) d.showModal(); }
+  function closeDlg(id) { const d = $(id); if (d.open) d.close(); }
+  document.addEventListener('click', e => { const c = e.target.closest('[data-close]'); if (c) closeDlg(c.closest('dialog').id); });
+
+  // ---------------------------------------------------------- navigation
+  let current = 'home';
+  function go(view) {
+    current = view;
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
+    document.querySelectorAll('nav.tabs [data-go]').forEach(b => { if (b.dataset.go === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    render(); window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('dialog')) return;
+    const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+    if (e.target.closest('[data-go-missing]')) { $('h-f').value = 'missing'; go('history'); return; }
+    const n = e.target.closest('[data-new]'); if (n) { openForm(null, n.dataset.new); return; }
+    if (e.target.closest('[data-wa]')) { openWa(); return; }
+    const t = e.target.closest('[data-tx]'); if (t) { openForm(data.transactions.find(x => x.id === t.dataset.tx)); return; }
+    if (e.target.closest('[data-export]')) exportExcel();
+  });
+
+  // ------------------------------------------------------------- display
+  const sign = t => { const ty = C.TYPES.find(x => x.type === t.type); return ty ? ty.flow : 0; };
+  const hasDoc = t => !!(t.doc && t.doc.name);
+  const prodOf = name => data.settings.products.find(p => p.name === name);
+  const pIcon = (name, size) => I.svg(I.keyFor(prodOf(name) || { name }), size);
+  const supplierOf = name => (data.settings.suppliers || []).find(s => s.name.toLowerCase() === String(name || '').trim().toLowerCase());
+  function txItem(t) {
+    const s = sign(t), cls = s > 0 ? 'in' : s < 0 ? 'out' : 'mv';
+    const label = t.product ? t.product + (t.qty ? ' × ' + t.qty : '') : (t.category || t.type);
+    const sub = [t.type === 'Expense' && t.product ? 'Purchase' : t.type, t.party, t.method, t.description].filter(Boolean).join(' · ');
+    return `<li><button class="tx" data-tx="${esc(t.id)}">${t.product ? `<span class="dot pic">${pIcon(t.product, 30)}</span>` : `<span class="dot ${cls}" aria-hidden="true">${s > 0 ? '+' : s < 0 ? '−' : '⇄'}</span>`}
+      <span class="mid"><span class="t1">${esc(label)}</span><span class="t2">${esc(sub)}</span></span>
+      <span class="amt ${s < 0 ? 'neg' : ''}">${s < 0 ? '−' : ''}${fmt(t.amount)}${data.settings.requireDoc && !hasDoc(t) ? '<span class="nodoc">No document</span>' : ''}</span></button></li>`;
+  }
+  function setV(id, v) { const el = $(id); el.textContent = money(v); el.classList.toggle('neg', v < 0); }
+  const bankLabel = () => 'Bank' + (data.settings.bankName ? ' (' + data.settings.bankName + ')' : '');
+
+  function renderHome() {
+    const t = today(), m0 = t.slice(0, 7) + '-01', b = C.balances(data, t), p = C.profitLoss(data, m0, t);
+    setV('k-cash', b.cash); setV('k-bank', b.bank); setV('k-sales', p.totalIncome); setV('k-exp', p.totalIncome - p.netProfit); setV('k-profit', p.netProfit); setV('k-deb', b.debtors);
+    $('h-month').textContent = MONTHS[+t.slice(5, 7) - 1] + ' ' + t.slice(0, 4);
+    const missing = data.transactions.filter(x => !hasDoc(x)).length;
+    $('docAlert').hidden = !(data.settings.requireDoc && missing);
+    $('docAlertTxt').textContent = `${missing} ${missing === 1 ? 'entry has' : 'entries have'} no supporting document`;
+    const rec = C.sortTx(data.transactions).reverse().slice(0, 6);
+    $('recent').innerHTML = rec.length ? rec.map(txItem).join('') : '<li class="empty">No entries yet. Tap <b>+ Record sale</b> to start.</li>';
+  }
+
+  function renderHistory() {
+    const q = $('h-q').value.trim().toLowerCase(), m = $('h-m').value, f = $('h-f').value;
+    const list = C.sortTx(data.transactions).reverse().filter(t => (!m || t.date.startsWith(m)) &&
+      (!f || (f === 'missing' ? !hasDoc(t) : f === 'money' ? !['Sale', 'Expense'].includes(t.type) : t.type === f)) &&
+      (!q || [t.type, t.category, t.description, t.party, t.ref, t.product, t.method, String(t.amount)].join(' ').toLowerCase().includes(q)));
+    let inS = 0, outS = 0; list.forEach(t => { const s = sign(t); if (s > 0) inS += +t.amount; if (s < 0) outS += +t.amount; });
+    $('h-sum').textContent = `${list.length} entries · in ${money(inS)} · out ${money(outS)}`;
+    let html = '', day = '';
+    list.forEach(t => {
+      if (t.date !== day) { if (day) html += '</ul>'; day = t.date; html += `<div class="daygrp">${esc(new Date(t.date + 'T00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}</div><ul class="list">`; }
+      html += txItem(t);
+    });
+    $('h-list').innerHTML = list.length ? html + '</ul>' : '<p class="empty">Nothing found.</p>';
+  }
+
+  function years() { const ys = new Set([+today().slice(0, 4)]); data.transactions.forEach(t => ys.add(+t.date.slice(0, 4))); return [...ys].sort((a, b) => b - a); }
+  function fillYear(sel) { const v = sel.value; sel.innerHTML = years().map(y => `<option>${y}</option>`).join(''); if (v) sel.value = v; }
+  const line = (l, v, c) => `<tr class="${c || ''}"><td>${esc(l)}</td><td class="${v < 0 ? 'neg' : ''}">${fmt(v)}</td></tr>`;
+
+  function renderReports() {
+    fillYear($('r-year'));
+    const y = $('r-year').value, ps = $('r-period'), pv = ps.value || 'year';
+    ps.innerHTML = '<option value="year">Whole year</option>' + MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+    ps.value = pv;
+    let from = y + '-01-01', to = y + '-12-31';
+    if (pv !== 'year') { const mm = String(pv).padStart(2, '0'); from = `${y}-${mm}-01`; to = `${y}-${mm}-31`; }
+    const ms = MONTHS.map((_, i) => { const mm = String(i + 1).padStart(2, '0'); const p = C.profitLoss(data, `${y}-${mm}-01`, `${y}-${mm}-31`); return [p.totalIncome, p.totalIncome - p.netProfit]; });
+    const max = Math.max(1, ...ms.flat());
+    $('r-bars').innerHTML = ms.map(([s, e]) => `<div class="m"><div class="s" style="height:${s / max * 100}%"></div><div class="e" style="height:${e / max * 100}%"></div></div>`).join('');
+    $('r-blabels').innerHTML = MONTHS.map(m => `<span>${m[0]}</span>`).join('');
+    const p = C.profitLoss(data, from, to);
+    const nz = rows => rows.filter(r => r.amount).map(r => line(r.category, r.amount)).join('');
+    $('r-pl-h').textContent = 'Profit & Loss – ' + (pv === 'year' ? y : MONTHS[pv - 1] + ' ' + y);
+    $('r-pl').innerHTML = `<tr class="h"><td colspan="2">Income</td></tr>${nz(p.income)}${p.otherIncome ? line('Other / uncategorised', p.otherIncome) : ''}${line('Total income', p.totalIncome, 't')}
+      <tr class="h"><td colspan="2">Direct costs</td></tr>${nz(p.cos)}${line('Total direct costs', p.totalCos, 't')}${line('Gross profit', p.grossProfit, 'big')}
+      <tr class="h"><td colspan="2">Operating expenses</td></tr>${nz(p.opex)}${p.otherExp ? line('Other / uncategorised', p.otherExp) : ''}${line('Total operating expenses', p.totalOpex, 't')}
+      ${line('Net profit / (loss)', p.netProfit, 'big')}`;
+    const inP = data.transactions.filter(t => t.date >= from && t.date <= to);
+    // products: sold vs bought
+    const byP = {};
+    inP.forEach(t => {
+      if (!t.product || (t.type !== 'Sale' && t.type !== 'Expense')) return;
+      const o = byP[t.product] = byP[t.product] || { sq: 0, sv: 0, bq: 0, bv: 0 };
+      if (t.type === 'Sale') { o.sq += +t.qty || 0; o.sv += +t.amount || 0; } else { o.bq += +t.qty || 0; o.bv += +t.amount || 0; }
+    });
+    const rows = Object.entries(byP).sort((a, b) => b[1].sv - a[1].sv);
+    $('r-prod').innerHTML = rows.length ? rows.map(([k, o]) => `<tr><td><span class="ri">${pIcon(k, 24)}</span>${esc(k)}<small>sold ${+o.sq.toFixed(2)} for ${fmt(o.sv)} · bought ${+o.bq.toFixed(2)} for ${fmt(o.bv)}</small></td><td class="${o.sv - o.bv < 0 ? 'neg' : ''}">${fmt(o.sv - o.bv)}<small>margin</small></td></tr>`).join('')
+      : '<tr><td class="muted">No product sales or purchases in this period.</td><td></td></tr>';
+    // suppliers
+    const bs = {};
+    inP.filter(t => SUPPLIER_TYPES.includes(t.type) && t.party).forEach(t => {
+      const o = bs[t.party] = bs[t.party] || { items: {}, total: 0, credit: 0, paid: 0 };
+      if (t.type === 'Creditor Payment') { o.paid += +t.amount; return; }
+      o.total += +t.amount; if (t.method === 'Credit') o.credit += +t.amount;
+      const k = t.product || t.category || 'Other'; const it = o.items[k] = o.items[k] || { q: 0, v: 0 }; it.q += +t.qty || 0; it.v += +t.amount;
+    });
+    const sRows = Object.entries(bs).sort((a, b) => b[1].total - a[1].total);
+    $('r-sup').innerHTML = sRows.length ? sRows.map(([name, o]) => `<tr class="h"><td colspan="2">${esc(name)}</td></tr>` +
+      Object.entries(o.items).map(([k, it]) => `<tr><td>${prodOf(k) ? `<span class="ri">${pIcon(k, 24)}</span>` : ''}${esc(k)}${it.q ? `<small>${+it.q.toFixed(2)} ${esc((data.settings.products.find(x => x.name === k) || {}).unit || '')}${it.q ? ' · avg ' + fmt(it.v / it.q) : ''}</small>` : ''}</td><td>${fmt(it.v)}</td></tr>`).join('') +
+      line('Total supplied', o.total, 't') + (o.credit - o.paid ? line('We still owe', o.credit - o.paid) : '')).join('')
+      : '<tr><td class="muted">No purchases with a supplier in this period.</td><td></td></tr>';
+    const asAt = to > today() ? today() : to, b = C.balances(data, asAt);
+    $('r-bs-h').textContent = 'Balance sheet at ' + new Date(asAt + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    $('r-bs').innerHTML = `${line('Fixed assets (at cost)', b.fixedAssets)}${line('Customers owe (debtors)', b.debtors)}${line(bankLabel(), b.bank)}${line('Cash on hand', b.cash)}${line('Total assets', b.totalAssets, 't')}
+      ${line('Owed to suppliers (creditors)', -b.creditors)}${line('Loans', -b.loans)}${line('Net assets', b.netAssets, 'big')}
+      <tr class="h"><td colspan="2">Owner's equity</td></tr>${line('Opening capital', b.openingCapital)}${line('Capital introduced', b.capitalIn)}${line('Drawings', -b.drawings)}
+      ${line('Retained profit b/f', b.profitBF)}${line('Profit this year', b.profitCY)}${line('Total equity', b.equity, 't')}
+      ${b.check ? `<tr><td colspan="2" class="neg">Out of balance by ${fmt(b.check)} – check entry types.</td></tr>` : ''}`;
+    const own = {};
+    data.transactions.filter(t => t.date <= asAt && (t.type === 'Capital In' || t.type === 'Drawings')).forEach(t => {
+      const k = t.party || '(no name)'; own[k] = (own[k] || 0) + (t.type === 'Capital In' ? 1 : -1) * Number(t.amount);
+    });
+    const ownRows = Object.entries(own).sort((a, b) => a[0].localeCompare(b[0]));
+    $('r-own-card').hidden = !ownRows.length;
+    $('r-own').innerHTML = ownRows.map(([k, v]) => line(k, v)).join('') + (ownRows.length > 1 ? line('Total', ownRows.reduce((t, r) => t + r[1], 0), 't') : '');
+  }
+
+  // ------------------------------------------------------------ settings
+  const num = v => (v === '' || v == null ? 0 : Number(v));
+  function renderSettings() {
+    const s = data.settings, o = s.opening;
+    $('s-biz-sum').innerHTML = [['Business', s.business], ['Email', s.email || '—'], ['Currency', s.currency || '—'], ['Bank', s.bankName || '—'],
+      ['Supporting documents', s.requireDoc ? 'Asked for on every entry' : 'Optional'], ['Opening date', o.date], ['Opening cash', fmt(o.cash)], [bankLabel() + ' opening', fmt(o.bank)]]
+      .map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('');
+    fillYear($('x-year')); if (!$('x-asat').value) $('x-asat').value = today();
+    renderAccounts(); renderProducts(); renderSuppliers(); renderPeople();
+    $('c-sys').innerHTML = C.SYSTEM_ACCOUNTS.map(a => `<li>${esc(a.code)} ${esc(a.name)}</li>`).join('');
+    $('share-note').textContent = GAS
+      ? `These books are the company Google Sheet${gasUser ? ' (signed in as ' + gasUser + ')' : ''}. To add a director, open the Google Sheet and use the Agrigessa menu › Give a director access, then send them this app's link.`
+      : cloud ? 'These books are shared. To give a co-director access, the owner opens Share on this page and adds their email as Editor. Only Editors can see the records. Send them this page\'s link.'
+      : STANDALONE ? 'This is the offline copy of the app. Its records stay on this device; use Excel or a backup file to move them to the shared books.'
+      : 'Records are on this device only.';
+    $('x-app').hidden = STANDALONE || GAS; $('x-app-note').hidden = STANDALONE || GAS;
+  }
+  $('s-biz-edit').addEventListener('click', () => {
+    const s = data.settings, o = s.opening;
+    $('s-biz').value = s.business; $('s-email').value = s.email || ''; $('s-ccy').value = s.currency; $('s-bankname').value = s.bankName || ''; $('s-reqdoc').checked = !!s.requireDoc;
+    $('s-odate').value = o.date; $('s-ocash').value = o.cash; $('s-obank').value = o.bank; $('s-odeb').value = o.debtors; $('s-ofa').value = o.fixedAssets; $('s-ocred').value = o.creditors; $('s-oloan').value = o.loans;
+    openDlg('bizDlg');
+  });
+  $('bizForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const s = data.settings, o = s.opening;
+    s.business = $('s-biz').value.trim() || 'Agrigessa'; s.email = $('s-email').value.trim(); s.currency = $('s-ccy').value.trim().toUpperCase();
+    s.bankName = $('s-bankname').value.trim(); s.requireDoc = $('s-reqdoc').checked;
+    if ($('s-odate').value) o.date = $('s-odate').value;
+    o.cash = num($('s-ocash').value); o.bank = num($('s-obank').value); o.debtors = num($('s-odeb').value); o.fixedAssets = num($('s-ofa').value); o.creditors = num($('s-ocred').value); o.loans = num($('s-oloan').value);
+    save(); closeDlg('bizDlg'); header(); render(); toast('Saved');
+  });
+
+  // suppliers
+  let supEditing = -1;
+  function renderSuppliers() {
+    const list = data.settings.suppliers;
+    $('sup-list').innerHTML = list.length ? list.map((s, i) => {
+      const tot = data.transactions.filter(t => SUPPLIER_TYPES.includes(t.type) && t.type !== 'Creditor Payment' && t.party === s.name).reduce((a, t) => a + +t.amount, 0);
+      return `<div class="supcard"><div><b>${esc(s.name)}</b><span class="muted">${esc([s.phone, s.momo ? 'MoMo ' + s.momo + (s.momoName ? ' (' + s.momoName + ')' : '') : ''].filter(Boolean).join(' · '))}</span><br><span class="muted">Supplied ${esc(money(tot))}</span></div>
+        <button class="btn small" data-sup="${i}">Open</button></div>`;
+    }).join('') : '<p class="muted">No suppliers yet.</p>';
+  }
+  function openSupplier(i, presetName) {
+    supEditing = i;
+    const s = i >= 0 ? data.settings.suppliers[i] : { name: presetName || '' };
+    $('sup-title').textContent = i >= 0 ? s.name : 'New supplier';
+    $('sp-name').value = s.name || ''; $('sp-phone').value = s.phone || ''; $('sp-momo').value = s.momo || ''; $('sp-momoname').value = s.momoName || ''; $('sp-notes').value = s.notes || '';
+    $('sp-del').hidden = i < 0;
+    const items = {};
+    if (i >= 0) data.transactions.filter(t => SUPPLIER_TYPES.includes(t.type) && t.type !== 'Creditor Payment' && t.party === s.name).forEach(t => {
+      const k = t.product || t.category || 'Other'; const it = items[k] = items[k] || { q: 0, v: 0 }; it.q += +t.qty || 0; it.v += +t.amount;
+    });
+    const wa = C.waNumber(s.phone || s.momo);
+    $('sp-hist').innerHTML = (Object.keys(items).length ? `<p class="lbl">What they have supplied</p><table class="r">${Object.entries(items).map(([k, it]) => `<tr><td>${esc(k)}${it.q ? `<small>${+it.q.toFixed(2)} units · avg ${fmt(it.v / it.q)}</small>` : ''}</td><td>${fmt(it.v)}</td></tr>`).join('')}</table>` : '') +
+      (wa ? `<a class="btn block" style="margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">Message on WhatsApp</a>` : '');
+    openDlg('supDlg');
+  }
+  $('sup-list').addEventListener('click', e => { const b = e.target.closest('[data-sup]'); if (b) openSupplier(+b.dataset.sup); });
+  $('sup-add').addEventListener('click', () => openSupplier(-1));
+  $('supForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('sp-name').value.trim(); if (!name) { toast('Enter a name'); return; }
+    const list = data.settings.suppliers;
+    if (list.some((s, i) => i !== supEditing && s.name.toLowerCase() === name.toLowerCase())) { toast('That supplier already exists'); return; }
+    const rec = { name, phone: $('sp-phone').value.trim(), momo: $('sp-momo').value.trim(), momoName: $('sp-momoname').value.trim(), notes: $('sp-notes').value.trim() };
+    if (supEditing >= 0) {
+      const old = list[supEditing].name;
+      if (old !== name) data.transactions.forEach(t => { if (t.party === old && SUPPLIER_TYPES.includes(t.type)) t.party = name; });
+      list[supEditing] = rec;
+    } else list.push(rec);
+    save(); closeDlg('supDlg'); render(); toast('Supplier saved');
+    if (txOpenForSupplier) { $('f-party').value = name; supChip(); txOpenForSupplier = false; }
+  });
+  $('sp-del').addEventListener('click', async () => {
+    const s = data.settings.suppliers[supEditing];
+    if (!(await ask(`Remove ${s.name} from the supplier list? Past purchases keep the name.`, { ok: 'Remove', danger: true }))) return;
+    data.settings.suppliers.splice(supEditing, 1); save(); closeDlg('supDlg'); render();
+  });
+
+  // people & access
+  async function renderPeople() {
+    const ul = $('ppl-list'); ul.innerHTML = '';
+    if (!GAS) return;
+    try {
+      const r = await gas('people');
+      const all = [...new Set([r.owner].concat(r.editors).filter(Boolean))];
+      ul.innerHTML = all.map(e => `<li style="padding:10px 2px;border-bottom:1px solid var(--line)"><b>${esc(e)}</b>${e === r.owner ? ' <span class="muted">· owner</span>' : ''}${e === gasUser ? ' <span class="muted">· you</span>' : ''}</li>`).join('');
+    } catch (e) { ul.innerHTML = '<li class="muted">Couldn\'t load the list – check the connection.</li>'; }
+  }
+  $('ppl-add').addEventListener('click', () => {
+    const body = $('ppl-body'), foot = $('ppl-foot');
+    foot.innerHTML = '<button class="btn" type="button" data-close>Close</button>';
+    if (GAS) {
+      body.innerHTML = `<p style="margin-top:0">They need a Google (Gmail) account. They will see and change the same books, and can add receipts.</p>
+        <label class="f"><span>Their Gmail address</span><input class="i" id="ppl-email" type="email" inputmode="email" autocomplete="off" placeholder="name@gmail.com" required></label>
+        <p class="hint">After adding them, send them this app's link. The first time they open it, Google asks them to allow the app; they choose their account and tap Allow.</p>`;
+      foot.innerHTML = '<button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit" id="ppl-go">Give access</button>';
+    } else if (cloud) {
+      body.innerHTML = `<p style="margin-top:0"><b>This is done on claude.ai, outside the app.</b> The app can't give access itself.</p>
+        <ol style="padding-left:20px;line-height:1.6"><li>At the top of this claude.ai page (above the app), tap <b>Share</b>.</li>
+        <li>Add the person's email address.</li><li>Choose <b>Editor</b> – people with view-only access can't see the records.</li><li>Send them the page link.</li></ol>
+        <p class="hint">On the phone app, Share may be under the ⋯ menu at the top. Only the person who created the app can share it.</p>`;
+    } else {
+      body.innerHTML = `<p style="margin-top:0">This copy of the app keeps records on this device only, so there is nobody to add.</p><p class="hint">Use the shared version (Google Sheet or claude.ai link) to work together; move this device's records there with Settings › Backup.</p>`;
+    }
+    openDlg('pplDlg'); const em = $('ppl-email'); if (em) setTimeout(() => em.focus(), 50);
+  });
+  $('pplForm').addEventListener('submit', async e => {
+    e.preventDefault(); if (!GAS) return;
+    const email = ($('ppl-email').value || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Enter a valid email address'); return; }
+    const f = $('pplForm'); f.classList.add('busy');
+    try {
+      const r = await gas('share', { email });
+      $('ppl-body').innerHTML = `<p style="margin-top:0"><b>${esc(r.email)}</b> now has access.</p><p>Send them this link:</p><div class="code" id="ppl-link">${esc(r.url || '')}</div>`;
+      $('ppl-foot').innerHTML = `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Agrigessa books: ' + (r.url || ''))}">Send on WhatsApp</a><button class="btn pri" type="button" data-close>Done</button>`;
+      renderPeople();
+    } catch (err) { toast('Could not add: ' + err.message); }
+    finally { f.classList.remove('busy'); }
+  });
+
+  function renderAccounts() {
+    const order = (a, b) => String(a.code).localeCompare(String(b.code), undefined, { numeric: true });
+    $('c-list').innerHTML = Object.entries(C.CLASSES).map(([cls, label]) => {
+      const rows = data.settings.accounts.map((a, i) => ({ a, i })).filter(x => x.a.cls === cls).sort((x, y) => order(x.a, y.a));
+      return `<div class="clsh">${esc(label)}</div>` + rows.map(({ a, i }) =>
+        `<div class="acc"><input class="i" aria-label="Code" data-acc="${i}" data-k="code" value="${esc(a.code)}" inputmode="numeric">
+         <input class="i" aria-label="Account name" data-acc="${i}" data-k="name" value="${esc(a.name)}">
+         <button class="x" type="button" aria-label="Delete ${esc(a.name)}" data-accdel="${i}">×</button></div>`).join('') +
+        `<button class="btn small" type="button" data-accadd="${cls}">+ Add ${esc(label.toLowerCase())} account</button>`;
+    }).join('');
+  }
+  $('c-list').addEventListener('change', e => {
+    const el = e.target.closest('[data-acc]'); if (!el) return;
+    const a = data.settings.accounts[+el.dataset.acc], k = el.dataset.k, v = el.value.trim();
+    if (k === 'name') {
+      if (!v) { el.value = a.name; return; }
+      if (data.settings.accounts.some(x => x !== a && x.name === v)) { toast('That name is already used'); el.value = a.name; return; }
+      let n = 0; data.transactions.forEach(t => { if (t.category === a.name && C.categoriesFor(t.type, data.settings).includes(a.name)) { t.category = v; n++; } });
+      data.settings.products.forEach(p => { if (p.account === a.name) p.account = v; });
+      a.name = v; toast(n ? `Renamed – ${n} entries updated` : 'Saved');
+    } else { a.code = v; toast('Saved'); }
+    save(); renderAccounts();
+  });
+  $('c-list').addEventListener('click', async e => {
+    const d = e.target.closest('[data-accdel]'), ad = e.target.closest('[data-accadd]');
+    if (d) {
+      const a = data.settings.accounts[+d.dataset.accdel];
+      const used = data.transactions.filter(t => t.category === a.name).length;
+      if (used) { toast(`Used by ${used} entries – rename it instead`); return; }
+      if (!(await ask(`Delete account "${a.name}"?`, { ok: 'Delete', danger: true }))) return;
+      data.settings.accounts.splice(+d.dataset.accdel, 1); save(); renderAccounts();
+    }
+    if (ad) {
+      const cls = ad.dataset.accadd, same = data.settings.accounts.filter(a => a.cls === cls).map(a => parseInt(a.code, 10)).filter(n => !isNaN(n));
+      const base = { income: 4000, cos: 5000, opex: 6000, asset: 1510 }[cls];
+      let name = 'New account', k = 2; while (data.settings.accounts.some(a => a.name === name)) name = 'New account ' + k++;
+      data.settings.accounts.push({ code: String(same.length ? Math.max(...same) + 10 : base), name, cls }); save(); renderAccounts();
+    }
+  });
+
+  function renderProducts() {
+    const inc = C.catsOf(data.settings).income;
+    $('p-list').innerHTML = data.settings.products.map((p, i) => `
+      <div class="prod"><label class="iconpick">${I.svg(I.keyFor(p), 34)}<select aria-label="Icon for ${esc(p.name)}" data-p="${i}" data-k="icon"><option value="">Automatic</option>${I.keys.map(k => `<option value="${k}" ${p.icon === k ? 'selected' : ''}>${esc(I.ICONS[k].label)}</option>`).join('')}</select></label>
+        <input class="i" aria-label="Product name" data-p="${i}" data-k="name" value="${esc(p.name)}">
+        <select class="i" aria-label="Fruit or vegetable" data-p="${i}" data-k="kind">${['Fruit', 'Vegetable', 'Other'].map(k => `<option ${p.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div class="prod2"><input class="i" aria-label="Unit" placeholder="unit" data-p="${i}" data-k="unit" value="${esc(p.unit)}">
+        <input class="i" aria-label="Selling price per unit" placeholder="price" type="number" inputmode="decimal" step="any" data-p="${i}" data-k="price" value="${p.price || ''}">
+        <select class="i" aria-label="Sales account" data-p="${i}" data-k="account"><option value="">Auto</option>${inc.map(a => `<option ${p.account === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
+        <button class="x" type="button" aria-label="Delete ${esc(p.name)}" data-pdel="${i}">×</button></div>`).join('');
+  }
+  $('p-list').addEventListener('change', e => {
+    const el = e.target.closest('[data-p]'); if (!el) return;
+    const p = data.settings.products[+el.dataset.p], k = el.dataset.k;
+    if (k === 'name') { const v = el.value.trim(); if (!v) { el.value = p.name; return; } data.transactions.forEach(t => { if (t.product === p.name) t.product = v; }); p.name = v; }
+    else if (k === 'price') p.price = num(el.value); else if (k === 'icon') { if (el.value) p.icon = el.value; else delete p.icon; } else p[k] = el.value;
+    save(); toast('Saved'); if (k === 'icon' || k === 'kind' || k === 'name') renderProducts();
+  });
+  $('p-list').addEventListener('click', async e => {
+    const d = e.target.closest('[data-pdel]'); if (!d) return;
+    const p = data.settings.products[+d.dataset.pdel];
+    if (!(await ask(`Remove "${p.name}" from the product list? Past entries keep the name.`, { ok: 'Remove', danger: true }))) return;
+    data.settings.products.splice(+d.dataset.pdel, 1); save(); renderProducts();
+  });
+  $('p-add').addEventListener('click', () => { data.settings.products.push({ name: 'New product', kind: 'Vegetable', unit: 'kg', price: 0 }); save(); renderProducts(); const ins = $('p-list').querySelectorAll('[data-k="name"]'); ins[ins.length - 1].select(); });
+
+  // ---------------------------------------------------------- entry form
+  let editing = null, fType = 'Sale', fMethod = 'Cash', pending = null, keepDoc = null, draftCb = null, txOpenForSupplier = false;
+  $('f-types').innerHTML = ['Sale', 'Expense', 'Asset Purchase'].map(t => `<button type="button" data-v="${t}">${t === 'Asset Purchase' ? 'Asset' : t === 'Expense' ? 'Purchase / expense' : t}</button>`).join('');
+  $('f-other').innerHTML += C.TYPES.filter(t => !['Sale', 'Expense', 'Asset Purchase'].includes(t.type)).map(t => `<option>${t.type}</option>`).join('');
+  const productAccount = p => p.account || (p.kind === 'Fruit' ? 'Fruit sales' : p.kind === 'Vegetable' ? 'Vegetable sales' : '');
+  const purchaseAccount = p => (p.kind === 'Vegetable' ? 'Produce purchases - vegetables' : 'Produce purchases - fruit');
+
+  function setType(type, keep) {
+    fType = type; const T = C.TYPES.find(t => t.type === type);
+    $('f-types').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === type)));
+    $('f-other').value = ['Sale', 'Expense', 'Asset Purchase'].includes(type) ? '' : type;
+    $('f-hint').textContent = T.hint;
+    const cats = C.categoriesFor(type, data.settings);
+    $('f-cat-wrap').hidden = !cats.length;
+    const prev = $('f-cat').value;
+    $('f-cat').innerHTML = '<option value="">Choose account…</option>' + cats.map(c => `<option>${esc(c)}</option>`).join('');
+    if (keep && cats.includes(prev)) $('f-cat').value = prev;
+    $('f-cat-label').textContent = type === 'Sale' ? 'Sales account' : type === 'Asset Purchase' ? 'Asset account' : 'Expense account';
+    $('f-product-wrap').hidden = !(type === 'Sale' || type === 'Expense');
+    $('f-product-label').textContent = type === 'Sale' ? 'Product sold (optional – scroll for more)' : 'Item bought (optional – scroll for more)';
+    $('f-price-label').textContent = type === 'Sale' ? 'Unit price' : 'Unit cost';
+    if (!T.methods.includes(fMethod)) fMethod = T.methods[0];
+    const mLabel = { Cash: 'Cash', Bank: data.settings.bankName ? 'Bank (' + data.settings.bankName + ')' : 'Bank', Credit: type === 'Sale' ? 'On credit (owes us)' : 'On credit (we owe)' };
+    $('f-method').innerHTML = T.methods.map(m => `<button type="button" data-v="${m}" aria-pressed="${m === fMethod}">${esc(mLabel[m])}</button>`).join('');
+    $('f-method-label').textContent = type.startsWith('Transfer') ? 'From' : T.flow > 0 ? 'Received into' : 'Paid from';
+    const isSup = SUPPLIER_TYPES.includes(type);
+    $('f-party-label').textContent = type === 'Capital In' || type === 'Drawings' ? 'Owner / director' : isSup ? 'Supplier' : T.flow > 0 && type !== 'Loan Received' ? 'Customer' : type.startsWith('Loan') ? 'Lender' : 'Paid to';
+    const pool = isSup ? data.settings.suppliers.map(s => s.name).concat(data.transactions.filter(t => SUPPLIER_TYPES.includes(t.type)).map(t => t.party))
+      : data.transactions.filter(t => sign(t) === T.flow && !SUPPLIER_TYPES.includes(t.type)).map(t => t.party);
+    $('parties').innerHTML = [...new Set(pool.filter(Boolean))].sort().map(p => `<option value="${esc(p)}">`).join('');
+    supChip();
+  }
+  function supChip() {
+    const box = $('f-supchip'), name = $('f-party').value.trim();
+    if (!SUPPLIER_TYPES.includes(fType) || !name) { box.hidden = true; return; }
+    const s = supplierOf(name);
+    if (s) {
+      const wa = C.waNumber(s.phone || s.momo);
+      box.innerHTML = `<span>${s.momo ? 'Mobile money: <b>' + esc(s.momo) + '</b>' + (s.momoName ? ' (' + esc(s.momoName) + ')' : '') : esc(s.phone || '')}</span>${wa ? `<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}`;
+    } else box.innerHTML = `<span>New supplier?</span><button type="button" class="btn small" id="f-newsup">Save to supplier list</button>`;
+    box.hidden = false;
+  }
+  $('f-party').addEventListener('input', supChip);
+  $('f-supchip').addEventListener('click', e => { if (e.target.id === 'f-newsup') { txOpenForSupplier = true; openSupplier(-1, $('f-party').value.trim()); } });
+  $('f-types').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setType(b.dataset.v); });
+  $('f-other').addEventListener('change', e => setType(e.target.value || 'Sale'));
+  $('f-method').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fMethod = b.dataset.v; $('f-method').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+  function fillProducts(sel) {
+    const ps = data.settings.products.slice(), used = {};
+    data.transactions.forEach(t => { if (t.product) used[t.product] = (used[t.product] || 0) + 1; });
+    ps.sort((a, b) => (used[b.name] || 0) - (used[a.name] || 0));
+    if (sel && !ps.some(p => p.name === sel)) ps.unshift({ name: sel });
+    $('f-product').value = sel || '';
+    $('f-ptiles').innerHTML = `<button type="button" class="ptile" data-p="" aria-pressed="${!sel}"><span class="none" aria-hidden="true">–</span><span class="nm">None</span></button>` +
+      ps.map(p => `<button type="button" class="ptile" data-p="${esc(p.name)}" aria-pressed="${p.name === sel}">${I.svg(I.keyFor(p), 40)}<span class="nm">${esc(p.name)}</span></button>`).join('');
+    const on = $('f-ptiles').querySelector('[aria-pressed="true"]'); if (on && sel) requestAnimationFrame(() => on.scrollIntoView({ block: 'nearest', inline: 'center' }));
+  }
+  $('f-ptiles').addEventListener('click', e => {
+    const b = e.target.closest('.ptile'); if (!b) return;
+    $('f-ptiles').querySelectorAll('.ptile').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('f-product').value = b.dataset.p; $('f-product').dispatchEvent(new Event('change'));
+  });
+  function calcAmount() { const q = parseFloat($('f-qty').value), pr = parseFloat($('f-price').value); if (q > 0 && pr >= 0) $('f-amount').value = String(Math.round(q * pr * 100) / 100); }
+  $('f-product').addEventListener('change', () => {
+    const p = data.settings.products.find(x => x.name === $('f-product').value);
+    $('f-qty-wrap').hidden = !$('f-product').value;
+    if (!p) return;
+    $('f-unit').value = p.unit || '';
+    const cats = C.categoriesFor(fType, data.settings);
+    if (fType === 'Sale') { if (p.price) $('f-price').value = p.price; const a = productAccount(p); if (cats.includes(a)) $('f-cat').value = a; }
+    else { const a = purchaseAccount(p); if (cats.includes(a)) $('f-cat').value = a; }
+    if (!$('f-qty').value) $('f-qty').value = 1;
+    calcAmount();
+  });
+  $('f-qty').addEventListener('input', calcAmount); $('f-price').addEventListener('input', calcAmount);
+
+  // documents in the form
+  async function showDoc() {
+    const box = $('f-docprev'), dbx = $('f-docbox');
+    const meta = pending ? { name: pending.name, type: pending.type } : keepDoc;
+    dbx.classList.toggle('missing', !meta && data.settings.requireDoc);
+    $('f-doc-label').textContent = 'Supporting document' + (data.settings.requireDoc ? ' (requested)' : ' (optional)');
+    if (!meta) { box.hidden = true; box.innerHTML = ''; return; }
+    const url = pending ? pending.url : await Docs.url(keepDoc).catch(() => '');
+    const isImg = /^image\//.test(meta.type);
+    box.innerHTML = `${isImg && url ? `<img src="${esc(url)}" alt="Supporting document preview">` : '<div class="pdf" aria-hidden="true">PDF</div>'}
+      <div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(meta.name)}</b>
+      <span class="muted">${pending ? 'Will be saved with this entry' : 'Attached'}</span><br>
+      ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">View</a> · ` : ''}<a href="#" id="f-docrm">Remove</a></div>`;
+    box.hidden = false;
+  }
+  async function takeFile(file, fromCamera) {
+    if (!file) return;
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (!isPdf && !/^image\//.test(file.type)) { toast('Use a photo or a PDF'); return; }
+    try {
+      let blob = file, type = isPdf ? 'application/pdf' : file.type, name = file.name || 'document';
+      if (!isPdf) { blob = await processImage(file, $('f-docmode').checked); type = 'image/jpeg'; name = (fromCamera ? 'scan-' + today() : name.replace(/\.[^.]+$/, '')) + '.jpg'; }
+      if (pending && pending.url) URL.revokeObjectURL(pending.url);
+      pending = { blob, name, type, url: URL.createObjectURL(blob) };
+      showDoc();
+    } catch (err) { toast('Could not read that file'); }
+  }
+  $('f-scan').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; takeFile(f, true); });
+  $('f-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; takeFile(f, false); });
+  $('f-docprev').addEventListener('click', e => { if (e.target.id === 'f-docrm') { e.preventDefault(); pending = null; keepDoc = null; showDoc(); } });
+
+  function openForm(tx, type, draft) {
+    editing = tx || null; draftCb = null;
+    const src = tx || draft || null;
+    $('f-title').textContent = tx ? 'Edit entry' : draft ? 'Check WhatsApp order' : 'New entry';
+    $('f-del').hidden = !tx;
+    fMethod = src ? src.method : 'Cash';
+    setType(src ? src.type : (type || 'Sale'));
+    $('f-cat').value = src ? src.category || '' : '';
+    fillProducts(src ? src.product : '');
+    $('f-qty-wrap').hidden = !(src && src.product);
+    $('f-qty').value = src && src.qty !== '' && src.qty != null ? src.qty : '';
+    $('f-price').value = src && src.price !== '' && src.price != null ? src.price : '';
+    const p = src && data.settings.products.find(x => x.name === src.product); $('f-unit').value = p ? p.unit : '';
+    $('f-amount').value = src && src.amount !== '' ? Number(src.amount) : '';
+    $('f-date').value = src ? src.date : today();
+    $('f-party').value = src ? src.party || '' : ''; $('f-desc').value = src ? src.description || '' : ''; $('f-ref').value = src ? src.ref || '' : '';
+    $('f-ccy').textContent = data.settings.currency ? '(' + data.settings.currency + ')' : '';
+    supChip();
+    pending = null; keepDoc = tx && tx.doc ? tx.doc : null; showDoc();
+    $('f-share').hidden = !tx;
+    if (tx) {
+      const code = C.orderCode(tx); $('f-code').textContent = code;
+      const s = SUPPLIER_TYPES.includes(tx.type) ? supplierOf(tx.party) : null, num2 = s ? C.waNumber(s.phone || s.momo) : '';
+      $('f-wa').href = 'https://wa.me/' + num2 + '?text=' + encodeURIComponent(code);
+    }
+    openDlg('txDlg');
+    $('txDlg').querySelector('.sh-body').scrollTop = 0;
+    return new Promise(res => { draftCb = res; });
+  }
+  $('txDlg').addEventListener('close', () => { if (pending && pending.url) URL.revokeObjectURL(pending.url); pending = null; if (draftCb) { const cb = draftCb; draftCb = null; cb(false); } });
+  $('f-copy').addEventListener('click', () => { navigator.clipboard.writeText($('f-code').textContent).then(() => toast('Code copied'), () => toast('Copy not allowed here – select the code and copy')); });
+  $('txForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const amount = Math.round(parseFloat($('f-amount').value) * 100) / 100;
+    if (!(amount > 0)) { toast('Enter an amount above 0'); $('f-amount').focus(); return; }
+    if (!$('f-date').value) { toast('Pick a date'); return; }
+    const cats = C.categoriesFor(fType, data.settings);
+    if (cats.length && !$('f-cat').value) { toast('Choose an account'); $('f-cat').focus(); return; }
+    if (data.settings.requireDoc && !pending && !keepDoc) {
+      if (!(await ask('No supporting document is attached. Scan or attach a receipt, invoice or delivery note now?', { ok: 'Save without it', cancel: 'Attach document' }))) return;
+    }
+    const withProd = (fType === 'Sale' || fType === 'Expense') && $('f-product').value;
+    const t = {
+      id: editing ? editing.id : 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      created: editing ? editing.created : Date.now(),
+      date: $('f-date').value, type: fType, category: cats.length ? $('f-cat').value : sysCat[fType],
+      description: $('f-desc').value.trim(), party: $('f-party').value.trim(), method: fMethod, amount, ref: $('f-ref').value.trim(),
+      product: withProd ? $('f-product').value : '', qty: withProd && $('f-qty').value !== '' ? Number($('f-qty').value) : '', price: withProd && $('f-price').value !== '' ? Number($('f-price').value) : '',
+      doc: keepDoc || null,
+    };
+    const form = $('txForm'); form.classList.add('busy'); $('f-save').textContent = 'Saving…';
+    try {
+      if (pending) t.doc = await Docs.save(pending.blob, pending.name, pending.type);
+    } catch (err) {
+      form.classList.remove('busy'); $('f-save').textContent = 'Save';
+      if (!(await ask('The document could not be saved: ' + err.message + '\n\nSave the entry without it?', { ok: 'Save without it' }))) return;
+      t.doc = null;
+    }
+    form.classList.remove('busy'); $('f-save').textContent = 'Save';
+    if (editing) data.transactions[data.transactions.findIndex(x => x.id === editing.id)] = t; else data.transactions.push(t);
+    save();
+    const cb = draftCb; draftCb = null;
+    closeDlg('txDlg'); render();
+    toast((editing ? 'Updated' : (fType === 'Expense' && t.product ? 'Purchase' : fType) + ' saved') + ' · ' + money(amount) + (t.doc ? '' : data.settings.requireDoc ? ' · no document' : ''));
+    if (cb) cb(true);
+  });
+  $('f-del').addEventListener('click', async () => {
+    if (!editing || !(await ask('Delete this entry?', { ok: 'Delete', danger: true }))) return;
+    data.transactions = data.transactions.filter(x => x.id !== editing.id); save(); closeDlg('txDlg'); render(); toast('Deleted');
+  });
+
+  // ------------------------------------------------------ WhatsApp orders
+  let drafts = [];
+  function openWa() { $('wa-out').innerHTML = ''; drafts = []; openDlg('waDlg'); setTimeout(() => $('wa-text').focus(), 50); }
+  function renderDrafts() {
+    $('wa-out').innerHTML = drafts.length ? `<p class="lbl" style="margin-top:14px">Found ${drafts.length} ${drafts.length === 1 ? 'entry' : 'entries'}</p>` + drafts.map((d, i) => `
+      <div class="draft ${d.done ? 'done' : ''}">
+        <div class="hd">${d.product ? pIcon(d.product, 36) : ''}<div><b>${esc(d.type === 'Expense' && d.product ? 'Purchase' : d.type)} · ${d.amount !== '' ? esc(money(d.amount)) : 'amount?'}</b>
+        <div class="muted">${esc([d.date, d.party, d.product ? d.product + (d.qty !== '' ? ' × ' + d.qty : '') + (d.price !== '' ? ' @ ' + fmt(d.price) : '') : d.category, d.method].filter(Boolean).join(' · '))}</div>
+        </div></div>${d.warnings.length ? `<div class="w">${esc(d.warnings.join(' · '))}</div>` : ''}
+        <button class="btn ${d.done ? '' : 'pri'} small block" style="margin-top:8px" data-draft="${i}" ${d.done ? 'disabled' : ''}>${d.done ? 'Saved' : 'Check &amp; save'}</button>
+      </div>`).join('') : '<p class="warn" style="margin-top:12px">Nothing found. Paste the message text, or use a code like #SALE | Agrimulimi | Plantain 10 @4000 | cash.</p>';
+  }
+  $('wa-read').addEventListener('click', () => { drafts = C.parseOrders($('wa-text').value, data.settings, data.transactions, today()); renderDrafts(); });
+  $('wa-out').addEventListener('click', async e => {
+    const b = e.target.closest('[data-draft]'); if (!b) return;
+    const d = drafts[+b.dataset.draft];
+    closeDlg('waDlg');
+    const saved = await openForm(null, d.type, d);
+    if (saved) d.done = true;
+    if (drafts.some(x => !x.done)) { renderDrafts(); openDlg('waDlg'); }
+    else if (saved) { $('wa-text').value = ''; toast('All WhatsApp entries saved'); }
+  });
+
+  // ------------------------------------------------------- excel & data
+  async function saveFile(file) {
+    const dl = await claudeUse('downloads');
+    if (dl) {
+      try { const r = await dl.save({ filename: file.name, data: file }); if (r && r.status === 'saved') toast('Saved ' + file.name); }
+      catch (err) { const c = err && err.code; if (c !== 'declined') toast(c === 'host_unavailable' ? 'This app can\'t save files – open the page in a browser' : c === 'rate_limited' ? 'One moment, then try again' : c === 'extension_not_enabled' ? 'That file type can\'t be saved here' : 'Download not saved'); }
+      return;
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  async function exportExcel() {
+    if (!window.ExcelJS) { toast('Excel library not loaded'); return; }
+    toast('Building workbook…');
+    try {
+      const year = +($('x-year').value || today().slice(0, 4)), asAt = $('x-asat').value || today();
+      const buf = await C.buildWorkbook(window.ExcelJS, data, { year, asAt }).xlsx.writeBuffer();
+      const name = (data.settings.business || 'Agrigessa').replace(/[^\w-]+/g, '_') + `_Accounts_${asAt}.xlsx`;
+      await saveFile(new File([buf], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    } catch (err) { console.error(err); toast('Could not build Excel: ' + err.message); }
+  }
+  $('x-app').addEventListener('click', async () => {
+    try { const r = await fetch('Agrigessa-App.html'); if (!r.ok) throw new Error(); await saveFile(new File([await r.blob()], 'Agrigessa-App.html', { type: 'text/html' })); }
+    catch (e) { toast('Offline app file not found'); }
+  });
+  $('x-import').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const { data: d, problems } = await C.readWorkbook(window.ExcelJS, await f.arrayBuffer(), data);
+      if (!(await ask(`Import ${d.transactions.length} entries from "${f.name}"? This replaces the ${data.transactions.length} you have now.` + (problems.length ? `\n\n${problems.length} rows will be skipped:\n` + problems.slice(0, 5).join('\n') : ''), { ok: 'Import' }))) return;
+      data = C.migrate(d); save(); header(); render(); toast('Imported ' + d.transactions.length + ' entries');
+    } catch (err) { console.error(err); toast('Import failed: ' + err.message); }
+  });
+  const toDataUrl = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+  const fromDataUrl = u => fetch(u).then(r => r.blob());
+  // Re-store any documents carried as data inside a set of entries.
+  async function adoptDocs(list) {
+    let n = 0, fail = 0;
+    for (const t of list) {
+      if (!t.doc) continue;
+      if (t.doc.data) {
+        try { const blob = await fromDataUrl(t.doc.data); t.doc = await Docs.save(blob, t.doc.name, t.doc.type); n++; }
+        catch (e) { fail++; t.doc = null; }
+      } else if (t.doc.kind === 'local' && cloudKind === 'claude' && assetsNs) {
+        try { const blob = await Docs.blob(t.doc); if (blob) { t.doc = await Docs.save(blob, t.doc.name, t.doc.type); n++; } } catch (e) { fail++; }
+      }
+    }
+    return { n, fail };
+  }
+  $('b-backup').addEventListener('click', async () => {
+    const out = JSON.parse(JSON.stringify(data));
+    if ($('b-docs').checked) {
+      toast('Collecting documents…');
+      for (const t of out.transactions) if (t.doc) { try { const b = await Docs.blob(t.doc); if (b) t.doc = { name: t.doc.name, type: t.doc.type, data: await toDataUrl(b) }; } catch (e) {} }
+    }
+    saveFile(new File([JSON.stringify(out)], `agrigessa-backup-${today()}.json`, { type: 'application/json' }));
+  });
+  $('b-restore').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text()); if (!d.settings || !Array.isArray(d.transactions)) throw new Error('not an Agrigessa backup');
+      if (!(await ask(`Restore ${d.transactions.length} entries? This replaces everything you have now.`, { ok: 'Restore' }))) return;
+      toast('Restoring…'); const r = await adoptDocs(d.transactions);
+      data = C.migrate(d); save(); header(); render(); toast('Backup restored' + (r.n ? ` · ${r.n} documents` : '') + (r.fail ? ` · ${r.fail} documents failed` : ''));
+    } catch (err) { toast('Restore failed: ' + err.message); }
+  });
+  $('b-upload').addEventListener('click', async () => {
+    let local; try { local = C.migrate(JSON.parse(localStorage.getItem(KEY))); } catch (e) { local = null; }
+    if (!local || !(await ask(`Copy ${local.transactions.length} records from this device to the shared books?`, { ok: 'Copy' }))) return;
+    await adoptDocs(local.transactions);
+    data = local; save(); $('b-upload').hidden = true; header(); render(); toast('Copied');
+  });
+  $('b-clear').addEventListener('click', async () => {
+    if ((await ask('Delete ALL entries and settings? Download a backup first.', { ok: 'Delete everything', danger: true, input: 'Type DELETE to confirm' })) !== 'DELETE') return;
+    data = C.defaultData(); save(); header(); render(); toast('All data deleted');
+  });
+
+  // ------------------------------------------------------------- render
+  function header() {
+    $('bizName').textContent = (data.settings.business || 'Agrigessa').toUpperCase(); $('k-bank-l').textContent = bankLabel();
+    $('bizSub').textContent = data.settings.email || 'Sales & expense tracker';
+    $('foot-email').textContent = (data.settings.business || 'Agrigessa') + (data.settings.email ? ' · ' + data.settings.email : '');
+  }
+  function render() {
+    if (current === 'home') renderHome(); else if (current === 'history') renderHistory();
+    else if (current === 'reports') renderReports(); else if (current === 'settings') renderSettings();
+  }
+  $('h-q').addEventListener('input', renderHistory); $('h-m').addEventListener('change', renderHistory); $('h-f').addEventListener('change', renderHistory);
+  $('r-year').addEventListener('change', renderReports); $('r-period').addEventListener('change', renderReports);
+  window.addEventListener('storage', e => { if (e.key === KEY && !cloud) { try { data = C.migrate(JSON.parse(e.newValue)); render(); } catch (err) {} } });
+  header(); render();
+  if ('serviceWorker' in navigator && !STANDALONE && location.protocol === 'https:' && !/(^|\.)claude\.(ai|site|com)$|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  window.__agri = { get data() { return data; } };
+}
+</script>
+</body>
+</html>

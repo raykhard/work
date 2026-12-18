@@ -49,6 +49,13 @@ into the app (Settings › Import from Excel).
   (built by `node tools/build-standalone.js`). It keeps its own records on that device; move
   them with Excel or a backup file.
 
+## Run it without Claude (Google Sheet)
+
+`backend/` holds a Google Apps Script version: the books live in a Google Sheet owned by
+the business Gmail account, receipts go to Google Drive, and each director signs in with
+Google. Follow `backend/SETUP-GOOGLE.md`. `node tools/build-standalone.js` rebuilds
+`backend/Index.html` and `Agrigessa-App.html` after any change to the app.
+
 ## How entries post
 
 | Type | Cash/Bank | Other effect |

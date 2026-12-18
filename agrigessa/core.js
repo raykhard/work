@@ -757,6 +757,8 @@
         const name = String(g(1) ?? '').trim();
         if (name) list.push({ name, kind: String(g(2) || 'Vegetable'), unit: String(g(3) || ''), price: +g(4) || 0, account: String(g(5) || '') });
       }
+      const oldIcons = {}; ((current && current.settings && current.settings.products) || []).forEach(p => { if (p.icon) oldIcons[p.name] = p.icon; });
+      list.forEach(p => { if (oldIcons[p.name]) p.icon = oldIcons[p.name]; });
       if (list.length) data.settings.products = list;
     }
     // Any account used on a row but missing from the chart is added.
