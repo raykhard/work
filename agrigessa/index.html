@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Agrigessa">
 <title>Agrigessa – Sales &amp; Expenses</title>
+<meta name="claude:search" content="A mobile bookkeeping app for a fruit and vegetable supplier: record sales, expenses, transfers and loans, see cash and bank balances, a profit and loss and a balance sheet, and export a formula-driven Excel workbook. Green and gold farm-brand design with a sun-over-furrows logo. Similar to a simple cash book or small-business accounting app.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -32,7 +33,7 @@ main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));max-width:720px;
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
-.kpi .v{font-family:var(--head);font-size:22px;font-weight:600;margin-top:4px;color:var(--dark);word-break:break-all}
+.kpi .v{font-family:var(--head);font-size:clamp(16px,4.8vw,22px);font-weight:600;margin-top:4px;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi.dark{background:var(--dark);border-color:var(--dark)}.kpi.dark .l{color:#CFE0CF}.kpi.dark .v{color:var(--cream)}
 .neg{color:var(--red)!important}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
@@ -100,6 +101,12 @@ details.set .in-s{padding:0 16px 16px}
 .filters{display:grid;grid-template-columns:1fr 150px;gap:8px;margin-bottom:10px}
 .daygrp{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 2px}
 .warn{background:#FBEFD9;border:1px solid #EBCB8B;border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
+dialog.ask{border:0;border-radius:18px;padding:20px;max-width:min(92vw,420px);width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog.ask::backdrop{background:rgba(20,30,22,.55)}
+dialog.ask p{margin:0 0 16px;white-space:pre-line;line-height:1.45}
+dialog.ask .acts{display:flex;gap:10px}
+.sync{margin-left:auto;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(246,242,231,.14);color:var(--cream);white-space:nowrap}
+.sync.warn{background:var(--gold);color:var(--dark)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -117,6 +124,7 @@ details.set .in-s{padding:0 16px 16px}
     </g>
   </svg>
   <div><div class="name" id="bizName">AGRIGESSA</div><div class="sub">Sales &amp; expense tracker</div></div>
+  <span class="sync" id="sync" role="status">This device</span>
 </header>
 
 <main>
@@ -249,7 +257,8 @@ details.set .in-s{padding:0 16px 16px}
   </div></details>
 
   <details class="set"><summary>Backup &amp; data</summary><div class="in-s">
-    <div class="warn">Your records are stored <b>only on this phone</b>, in this browser. Export to Excel or download a backup every week. Clearing browser data deletes them.</div>
+    <div class="warn" id="store-note">Your records are stored <b>only on this phone</b>, in this browser. Export to Excel or download a backup every week. Clearing browser data deletes them.</div>
+    <button class="btn block" id="b-upload" hidden style="margin-bottom:10px">Copy this device's records to claude.ai</button>
     <button class="btn block" id="b-backup">Download backup (.json)</button>
     <label class="btn block" style="margin-top:10px;display:flex;align-items:center;justify-content:center;cursor:pointer">Restore backup…<input type="file" id="b-restore" accept=".json,application/json" class="sr"></label>
     <button class="btn danger block" id="b-clear" style="margin-top:10px">Delete all data on this phone</button>
@@ -266,6 +275,9 @@ details.set .in-s{padding:0 16px 16px}
   <button data-go="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog class="ask" id="ask"><form method="dialog"><p id="ask-msg"></p>
+  <label class="f" id="ask-in-wrap" hidden><span id="ask-in-label"></span><input class="i" id="ask-in" autocomplete="off"></label>
+  <div class="acts"><button class="btn block" value="no" id="ask-no">Cancel</button><button class="btn pri block" value="yes" id="ask-yes">OK</button></div></form></dialog>
 
 <script src="vendor/exceljs.min.js"></script>
 <script src="core.js"></script>
@@ -283,11 +295,78 @@ details.set .in-s{padding:0 16px 16px}
   let data;
   try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) { data = null; }
   data = C.migrate(data && data.settings ? data : C.defaultData());
-  function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
-  save();
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  const localHad = data.transactions.length;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 
-  const fmt = n => { const v = Number(n) || 0; const s = Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return (v < 0 ? '-' : '') + s; };
+  // Cloud store (claude.ai artifact db): settings in ledger/settings, one doc per
+  // transaction in ledger/main/tx. Falls back to this device's storage.
+  let cloud = null, cloudReady = false, cloudRO = false, synced = { settings: null, tx: {} }, queue = Promise.resolve();
+  const setSync = (t, warn) => { const el = $('sync'); el.textContent = t; el.classList.toggle('warn', !!warn); };
+  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  function pushCloud() {
+    if (!cloud || !cloudReady || cloudRO) return;
+    const jobs = [], sJ = JSON.stringify(data.settings);
+    if (sJ !== synced.settings) { synced.settings = sJ; const body = JSON.parse(sJ); jobs.push(() => cloud.doc('ledger/settings').set(body)); }
+    const seen = {};
+    data.transactions.forEach(t => {
+      seen[t.id] = 1; const j = JSON.stringify(t);
+      if (synced.tx[t.id] !== j) { synced.tx[t.id] = j; const body = JSON.parse(j); jobs.push(() => cloud.collection('ledger/main/tx').doc(t.id).set(body)); }
+    });
+    Object.keys(synced.tx).forEach(id => { if (!seen[id]) { delete synced.tx[id]; jobs.push(() => cloud.collection('ledger/main/tx').doc(id).delete()); } });
+    if (!jobs.length) return;
+    setSync('Saving…');
+    jobs.forEach(job => { queue = queue.then(job).catch(err => {
+      if (err && err.code === 'invalid_argument') { cloudRO = true; setSync('View only', true); toast('You can view but not change these records'); }
+      else if (err && err.code === 'quota_exceeded') { setSync('Storage full', true); toast('Cloud storage is full – export to Excel'); }
+      else setSync('Not saved – retrying later', true);
+    }); });
+    queue = queue.then(() => { if (!cloudRO) setSync('Saved to claude.ai'); });
+  }
+  function save() { saveLocal(); pushCloud(); }
+  saveLocal();
+  (async () => {
+    if (!window.claude || !window.claude.use) return;
+    let db; try { db = await window.claude.use('db'); } catch (e) { db = null; }
+    if (!db) return;
+    cloud = db; setSync('Loading…');
+    let sSnap = null, tSnap = null;
+    const timer = setTimeout(() => { if (!cloudReady) setSync('Offline – this device', true); }, 10000);
+    const apply = () => {
+      if (!sSnap || !tSnap) return;
+      const first = !cloudReady;
+      if (first && (sSnap.metadata.fromCache || tSnap.metadata.fromCache)) return;
+      const remoteTx = tSnap.docs.map(d => Object.assign({}, d.data()));
+      const remoteS = sSnap.exists ? JSON.parse(JSON.stringify(sSnap.data())) : null;
+      synced.settings = remoteS ? JSON.stringify(remoteS) : null;
+      synced.tx = {}; remoteTx.forEach(t => { synced.tx[t.id] = JSON.stringify(t); });
+      if (remoteS || remoteTx.length) {
+        data = C.migrate({ version: 2, settings: remoteS || data.settings, transactions: remoteTx }); saveLocal();
+      } else if (first && localHad) {
+        $('b-upload').hidden = false; toast('Cloud is empty – Settings › Backup to copy this device\'s records');
+      }
+      if (first) { cloudReady = true; clearTimeout(timer); setSync('Saved to claude.ai'); $('store-note').innerHTML = 'Records are saved to <b>your private claude.ai storage</b> for this page and are only visible to you. Still export to Excel regularly as your own copy.'; }
+      header(); if (current !== 'add') render();
+    };
+    const fail = () => { clearTimeout(timer); cloud = null; setSync('This device only', true); };
+    db.doc('ledger/settings').onSnapshot(s => { sSnap = s; apply(); }, fail);
+    db.collection('ledger/main/tx').onSnapshot(s => { tSnap = s; apply(); }, fail);
+  })();
+  async function ask(msg, opt) {
+    opt = opt || {};
+    const d = $('ask');
+    $('ask-msg').textContent = msg; $('ask-yes').textContent = opt.ok || 'OK';
+    $('ask-yes').className = 'btn block ' + (opt.danger ? 'danger' : 'pri');
+    $('ask-in-wrap').hidden = !opt.input; $('ask-in').value = ''; $('ask-in-label').textContent = opt.input || '';
+    if (!d.showModal) return false;
+    d.showModal();
+    return new Promise(res => d.addEventListener('close', () => {
+      if (d.returnValue !== 'yes') return res(false);
+      res(opt.input ? $('ask-in').value : true);
+    }, { once: true }));
+  }
+
+  const NODEC = ['UGX', 'RWF', 'BIF', 'JPY', 'KRW', 'XOF', 'XAF', 'GNF', 'VND'];
+  const fmt = n => { const v = Number(n) || 0, d = NODEC.includes(data.settings.currency) && Math.round(v) === v ? 0 : 2; const s = Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: 2 }); return (v < 0 ? '-' : '') + s; };
   const money = n => (data.settings.currency ? data.settings.currency + ' ' : '') + fmt(n);
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
 
@@ -426,13 +505,13 @@ details.set .in-s{padding:0 16px 16px}
     } else { a.code = v; toast('Saved'); }
     save(); renderAccounts();
   });
-  $('c-list').addEventListener('click', e => {
+  $('c-list').addEventListener('click', async e => {
     const d = e.target.closest('[data-accdel]'), ad = e.target.closest('[data-accadd]');
     if (d) {
       const a = data.settings.accounts[+d.dataset.accdel];
       const used = data.transactions.filter(t => t.category === a.name).length;
       if (used) { toast(`Used by ${used} transactions – rename it instead`); return; }
-      if (!confirm(`Delete account "${a.name}"?`)) return;
+      if (!(await ask(`Delete account "${a.name}"?`, { ok: 'Delete', danger: true }))) return;
       data.settings.accounts.splice(+d.dataset.accdel, 1); save(); renderAccounts();
     }
     if (ad) {
@@ -463,10 +542,10 @@ details.set .in-s{padding:0 16px 16px}
     } else if (k === 'price') p.price = num(el.value); else p[k] = el.value;
     save(); toast('Saved');
   });
-  $('p-list').addEventListener('click', e => {
+  $('p-list').addEventListener('click', async e => {
     const d = e.target.closest('[data-pdel]'); if (!d) return;
     const p = data.settings.products[+d.dataset.pdel];
-    if (!confirm(`Remove "${p.name}" from the product list? Past sales keep the name.`)) return;
+    if (!(await ask(`Remove "${p.name}" from the product list? Past sales keep the name.`, { ok: 'Remove', danger: true }))) return;
     data.settings.products.splice(+d.dataset.pdel, 1); save(); renderProducts();
   });
   $('p-add').addEventListener('click', () => { data.settings.products.push({ name: 'New product', kind: 'Vegetable', unit: 'kg', price: 0 }); save(); renderProducts(); const ins = $('p-list').querySelectorAll('[data-k="name"]'); ins[ins.length - 1].select(); });
@@ -555,12 +634,11 @@ details.set .in-s{padding:0 16px 16px}
     };
     if (editing) data.transactions[data.transactions.findIndex(x => x.id === editing.id)] = t; else data.transactions.push(t);
     save(); toast(editing ? 'Updated' : `${fType} saved · ${money(amount)}`);
-    if (!editing && confirm('Saved. Record another ' + fType.toLowerCase() + '?')) { openForm(null, fType); return; }
     go(editing ? 'history' : 'home');
   });
   $('f-cancel').addEventListener('click', () => go(editing ? 'history' : 'home'));
-  $('f-del').addEventListener('click', () => {
-    if (!editing || !confirm('Delete this transaction?')) return;
+  $('f-del').addEventListener('click', async () => {
+    if (!editing || !(await ask('Delete this transaction?', { ok: 'Delete', danger: true }))) return;
     data.transactions = data.transactions.filter(x => x.id !== editing.id); save(); toast('Deleted'); go('history');
   });
 
@@ -572,11 +650,23 @@ details.set .in-s{padding:0 16px 16px}
     const name = (data.settings.business || 'Agrigessa').replace(/[^\w-]+/g, '_') + `_Accounts_${asAt}.xlsx`;
     return new File([buf], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   }
-  function download(file) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+  async function download(file) {
+    try {
+      const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+      if (dl) { const r = await dl.save({ filename: file.name, data: file }); if (r && r.status === 'saved') toast('Saved ' + file.name); return; }
+    } catch (err) {
+      const c = err && err.code;
+      if (c === 'declined') return;
+      toast(c === 'host_unavailable' ? 'This app can\'t save files – open the page in a browser' : c === 'rate_limited' ? 'One moment, then try again' : 'Download not saved');
+      return;
+    }
+    plainDownload(file);
+  }
+  function plainDownload(file) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
   async function exportExcel() {
     if (!window.ExcelJS) { toast('Excel library not loaded – open the app online once'); return; }
     toast('Building workbook…');
-    try { download(await makeFile()); toast('Excel downloaded'); } catch (err) { console.error(err); toast('Could not build Excel: ' + err.message); }
+    try { await download(await makeFile()); } catch (err) { console.error(err); toast('Could not build Excel: ' + err.message); }
   }
   if (navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })] })) {
     $('x-share').hidden = false;
@@ -588,7 +678,7 @@ details.set .in-s{padding:0 16px 16px}
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try {
       const { data: d, problems } = await C.readWorkbook(window.ExcelJS, await f.arrayBuffer(), data);
-      if (!confirm(`Import ${d.transactions.length} transactions from "${f.name}"? This replaces the ${data.transactions.length} on this phone.` + (problems.length ? `\n\n${problems.length} rows will be skipped:\n` + problems.slice(0, 5).join('\n') : ''))) return;
+      if (!(await ask(`Import ${d.transactions.length} transactions from "${f.name}"? This replaces the ${data.transactions.length} you have now.` + (problems.length ? `\n\n${problems.length} rows will be skipped:\n` + problems.slice(0, 5).join('\n') : ''), { ok: 'Import' }))) return;
       data = C.migrate(d); save(); header(); render(); toast('Imported ' + d.transactions.length + ' transactions');
     } catch (err) { console.error(err); toast('Import failed: ' + err.message); }
   });
@@ -597,13 +687,12 @@ details.set .in-s{padding:0 16px 16px}
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try {
       const d = JSON.parse(await f.text()); if (!d.settings || !Array.isArray(d.transactions)) throw new Error('not an Agrigessa backup');
-      if (!confirm(`Restore ${d.transactions.length} transactions? This replaces everything on this phone.`)) return;
+      if (!(await ask(`Restore ${d.transactions.length} transactions? This replaces everything you have now.`, { ok: 'Restore' }))) return;
       data = C.migrate(d); save(); header(); render(); toast('Backup restored');
     } catch (err) { toast('Restore failed: ' + err.message); }
   });
-  $('b-clear').addEventListener('click', () => {
-    if (!confirm('Delete ALL transactions and settings on this phone? Download a backup first.')) return;
-    if (prompt('Type DELETE to confirm') !== 'DELETE') return;
+  $('b-clear').addEventListener('click', async () => {
+    if ((await ask('Delete ALL transactions and settings? Download a backup first.', { ok: 'Delete everything', danger: true, input: 'Type DELETE to confirm' })) !== 'DELETE') return;
     data = C.defaultData(); save(); header(); render(); toast('All data deleted');
   });
 
@@ -617,7 +706,12 @@ details.set .in-s{padding:0 16px 16px}
   $('r-year').addEventListener('change', renderReports); $('r-period').addEventListener('change', renderReports);
   window.addEventListener('storage', e => { if (e.key === KEY) { data = C.migrate(JSON.parse(e.newValue)); render(); } });
   header(); render();
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  try { if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+  $('b-upload').addEventListener('click', async () => {
+    let local; try { local = C.migrate(JSON.parse(localStorage.getItem(KEY))); } catch (e) { local = null; }
+    if (!local || !(await ask(`Copy ${local.transactions.length} records from this device to claude.ai?`, { ok: 'Copy' }))) return;
+    data = local; save(); $('b-upload').hidden = true; header(); render(); toast('Copied');
+  });
   window.__agri = { get data() { return data; } };
 })();
 </script>
