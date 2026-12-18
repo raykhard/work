@@ -85,6 +85,7 @@
     }
     delete s.categories;
     if (!s.products) s.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+    if (s.bankName == null) s.bankName = '';
     return data;
   }
 
@@ -95,6 +96,7 @@
       settings: {
         business: 'Agrigessa',
         currency: '',
+        bankName: '',
         opening: { date: y + '-01-01', cash: 0, bank: 0, debtors: 0, fixedAssets: 0, creditors: 0, loans: 0 },
         accounts: JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
         products: JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
@@ -245,6 +247,7 @@
       [4, 'Currency', s.currency || '', 'Ccy', null, 'e.g. KES, ZAR, USD – shown on reports'],
       [5, 'Report year (P&L, Bank & Cash)', reportYear, 'ReportYear', '0', 'Change to see a different year'],
       [6, 'Balance sheet date', isoToDate(asAt), 'AsAt', 'dd-mmm-yyyy', 'Balance sheet, debtors and creditors are worked out at this date'],
+      [7, 'Bank name', s.bankName || '', 'BankName', null, 'e.g. DFCU – shown on reports'],
       [9, 'Opening balance date', isoToDate(o.date), 'OpenDate', 'dd-mmm-yyyy', 'Record transactions from this date onwards'],
       [10, 'Cash on hand', +o.cash || 0, 'OpenCash', money, ''],
       [11, 'Bank balance', +o.bank || 0, 'OpenBank', money, ''],
@@ -418,7 +421,8 @@
     b++;
     bSec('CURRENT ASSETS');
     const bDeb = bLine('Debtors (customers owe us)', `OpenDebtors+SUMIFS(T_Amount,T_Type,"Sale",T_Method,"Credit"${D})-SUMIFS(T_Amount,T_Type,"Debtor Receipt"${D})`);
-    const bBank = bLine('Bank', `OpenBank+${flowIn('Bank', D)}-(${flowOut('Bank', D)})`);
+    const bankLbl = 'Bank' + (s.bankName ? ' (' + s.bankName + ')' : '');
+    const bBank = bLine(bankLbl, `OpenBank+${flowIn('Bank', D)}-(${flowOut('Bank', D)})`);
     const bCash = bLine('Cash on hand', `OpenCash+${flowIn('Cash', D)}-(${flowOut('Cash', D)})`);
     const bTCA = bTot('Total current assets', `SUM(B${bDeb}:B${bCash})`);
     b++;
@@ -446,6 +450,27 @@
     const bChk = bLine('Check (must be 0)', `ROUND(C${bNA}-C${bEq},2)`, 3);
     bs.getCell('D' + bChk).value = { formula: `IF(C${bChk}=0,"✔ Balanced","✖ Check Type/Method on Transactions")` };
     bs.getCell('A' + bChk).font = { italic: true };
+    // Capital by owner / director (memo – already included in equity above)
+    const owners = [...new Set(data.transactions.filter(t => t.type === 'Capital In' || t.type === 'Drawings').map(t => (t.party || '').trim()))]
+      .sort((a, b) => a.localeCompare(b));
+    if (owners.length) {
+      b += 1; bs.getCell('A' + b).value = 'CAPITAL BY OWNER (memo)'; band(bs.getRow(b), 4); b++;
+      const hr = bs.getRow(b); hr.values = ['Owner / director', 'Put in', 'Taken out', 'Net']; hr.font = { bold: true }; b++;
+      const o0 = b;
+      owners.forEach(name => {
+        const r = bs.getRow(b);
+        r.getCell(1).value = name || '(no name)';
+        const pc = name ? `T_Party,$A${b}` : `T_Party,""`;
+        r.getCell(2).value = { formula: `SUMIFS(T_Amount,T_Type,"Capital In",${pc}${D})` };
+        r.getCell(3).value = { formula: `SUMIFS(T_Amount,T_Type,"Drawings",${pc}${D})` };
+        r.getCell(4).value = { formula: `B${b}-C${b}` };
+        [2, 3, 4].forEach(c => { r.getCell(c).numFmt = money; }); r.getCell(4).font = { bold: true };
+        b++;
+      });
+      const tr = bs.getRow(b); tr.getCell(1).value = 'Total';
+      [2, 3, 4].forEach(c => { const L = colL(c); tr.getCell(c).value = { formula: `SUM(${L}${o0}:${L}${b - 1})` }; tr.getCell(c).numFmt = money; });
+      totalStyle(tr, 4); b++;
+    }
 
     // ---- Cash Book (two-column: cash & bank) ---------------------------
     const cb = wb.addWorksheet('Cash Book', { properties: { tabColor: { argb: GOLD } }, views: [{ state: 'frozen', ySplit: 5 }] });
@@ -527,7 +552,7 @@
     bc.getCell('A21').value = 'RECONCILIATION'; band(bc.getRow(21), 12);
     bc.getCell('A22').value = { formula: `"As at "&TEXT(AsAt,"dd mmm yyyy")&" (balance sheet date on Settings)"` };
     const rec = [
-      [23, 'Bank balance per books', `'Balance Sheet'!B${bBank}`, false],
+      [23, bankLbl + ' balance per books', `'Balance Sheet'!B${bBank}`, false],
       [24, 'Bank balance per bank statement', null, true],
       [25, 'Difference (investigate if not 0)', 'IF(B24="","",B24-B23)', false],
       [27, 'Cash per books', `'Balance Sheet'!B${bCash}`, false],
@@ -613,6 +638,7 @@
       const g = a => cellVal(st.getCell(a));
       data.settings.business = g('B3') || data.settings.business;
       data.settings.currency = g('B4') || '';
+      data.settings.bankName = String(g('B7') || '');
       const o = data.settings.opening;
       o.date = toIso(g('B9')) || o.date;
       o.cash = +g('B10') || 0; o.bank = +g('B11') || 0; o.debtors = +g('B12') || 0;

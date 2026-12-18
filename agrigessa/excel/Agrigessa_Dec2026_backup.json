@@ -323,7 +323,8 @@
     "unit": "kg",
     "price": 0
    }
-  ]
+  ],
+  "bankName": "DFCU"
  },
  "transactions": [
   {
@@ -334,7 +335,7 @@
    "category": "Produce purchases - fruit",
    "method": "Cash",
    "amount": 549000,
-   "description": "365 clusters of plantain",
+   "description": "365 clusters of plantain (funded by Taremwa Raykhard)",
    "party": "",
    "ref": "",
    "product": "",
@@ -349,7 +350,7 @@
    "category": "Produce purchases - fruit",
    "method": "Cash",
    "amount": 100000,
-   "description": "486 avocados",
+   "description": "486 avocados (funded by Taremwa Raykhard)",
    "party": "",
    "ref": "",
    "product": "",
@@ -364,7 +365,7 @@
    "category": "Transport & delivery costs",
    "method": "Cash",
    "amount": 40000,
-   "description": "Transport / delivery",
+   "description": "Transport / delivery (funded by Taremwa Raykhard)",
    "party": "",
    "ref": "",
    "product": "",
@@ -379,7 +380,7 @@
    "category": "Packaging & crates",
    "method": "Cash",
    "amount": 5000,
-   "description": "Sacks and ropes",
+   "description": "Sacks and ropes (funded by Taremwa Raykhard)",
    "party": "",
    "ref": "",
    "product": "",
@@ -394,7 +395,7 @@
    "category": "Licences & permits",
    "method": "Cash",
    "amount": 111000,
-   "description": "Business registration - name reservation",
+   "description": "Business registration - name reservation (funded by Taremwa Raykhard)",
    "party": "",
    "ref": "",
    "product": "",
@@ -409,7 +410,7 @@
    "category": "Produce purchases - fruit",
    "method": "Cash",
    "amount": 225000,
-   "description": "136 clusters of plantain",
+   "description": "136 clusters of plantain (funded by Ahmed)",
    "party": "",
    "ref": "",
    "product": "",
@@ -445,6 +446,51 @@
    "product": "Plantain (matooke)",
    "qty": 136,
    "price": 4000
+  },
+  {
+   "id": "tmxq2wqkjo7em",
+   "created": 1797422434435,
+   "date": "2026-12-10",
+   "type": "Sale",
+   "category": "Fruit sales",
+   "description": "3 sacs of avocados",
+   "party": "Agrimulimi",
+   "method": "Credit",
+   "amount": 291600,
+   "ref": "4",
+   "product": "Avocados",
+   "qty": 486,
+   "price": 600
+  },
+  {
+   "id": "cap-raykhard",
+   "created": 0,
+   "date": "2026-12-10",
+   "type": "Capital In",
+   "category": "Owner",
+   "description": "Director start-up contribution",
+   "party": "Taremwa Raykhard",
+   "method": "Cash",
+   "amount": 1000000,
+   "ref": "",
+   "product": "",
+   "qty": "",
+   "price": ""
+  },
+  {
+   "id": "cap-ahmed",
+   "created": 5.5,
+   "date": "2026-12-13",
+   "type": "Capital In",
+   "category": "Owner",
+   "description": "Director start-up contribution",
+   "party": "Ahmed",
+   "method": "Cash",
+   "amount": 1000000,
+   "ref": "",
+   "product": "",
+   "qty": "",
+   "price": ""
   }
  ]
 }

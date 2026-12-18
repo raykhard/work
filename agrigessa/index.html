@@ -73,7 +73,7 @@ nav.tabs .plus{width:52px;height:52px;border-radius:50%;background:var(--gold);c
 table.r{width:100%;border-collapse:collapse;font-size:15px}
 table.r td{padding:7px 2px;border-bottom:1px solid #EFE9DA}
 table.r td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-table.r tr.h td{font-weight:700;color:var(--dark);background:var(--cream);padding-left:8px;padding-right:8px}
+table.r tr.h td{font-weight:700;color:var(--dark);background:var(--cream);padding-left:8px;padding-right:8px;text-align:left}
 table.r tr.t td{font-weight:700;border-top:2px solid var(--dark)}
 table.r tr.big td{font-family:var(--head);font-size:17px;font-weight:700;background:#E3EFE0}
 .bars{display:flex;align-items:flex-end;gap:4px;height:120px;margin:10px 0 4px}
@@ -132,7 +132,7 @@ dialog.ask .acts{display:flex;gap:10px}
 <section class="view on" id="v-home" aria-label="Home">
   <div class="grid2">
     <div class="kpi dark"><div class="l">Cash on hand</div><div class="v" id="k-cash">0</div></div>
-    <div class="kpi dark"><div class="l">Bank</div><div class="v" id="k-bank">0</div></div>
+    <div class="kpi dark"><div class="l" id="k-bank-l">Bank</div><div class="v" id="k-bank">0</div></div>
   </div>
   <div class="quick">
     <button class="btn pri" data-new="Sale">+ Record sale</button>
@@ -209,6 +209,7 @@ dialog.ask .acts{display:flex;gap:10px}
   <div class="card"><h3 id="r-pl-h">Profit &amp; Loss</h3><table class="r" id="r-pl"></table></div>
   <div class="card"><h3>Sales by product</h3><table class="r" id="r-prod"></table></div>
   <div class="card"><h3 id="r-bs-h">Balance sheet</h3><table class="r" id="r-bs"></table></div>
+  <div class="card" id="r-own-card" hidden><h3>Capital by owner</h3><table class="r" id="r-own"></table></div>
   <button class="btn pri block" data-export>Download Excel workbook</button>
 </section>
 
@@ -230,7 +231,8 @@ dialog.ask .acts{display:flex;gap:10px}
 
   <details class="set"><summary>Business &amp; opening balances</summary><div class="in-s">
     <label class="f"><span>Business name</span><input class="i" id="s-biz"></label>
-    <label class="f"><span>Currency (e.g. KES, ZAR, USD)</span><input class="i" id="s-ccy" maxlength="6"></label>
+    <label class="f"><span>Currency (e.g. UGX, KES, USD)</span><input class="i" id="s-ccy" maxlength="6"></label>
+    <label class="f"><span>Bank name (e.g. DFCU)</span><input class="i" id="s-bankname" maxlength="30"></label>
     <label class="f"><span>Opening balance date</span><input class="i" id="s-odate" type="date"></label>
     <div class="grid2">
       <label class="f"><span>Cash on hand</span><input class="i" id="s-ocash" type="number" inputmode="decimal" step="0.01"></label>
@@ -457,25 +459,35 @@ dialog.ask .acts{display:flex;gap:10px}
     // balance sheet at end of period (or today if sooner)
     const asAt = to > today() ? today() : to, b = C.balances(data, asAt);
     $('r-bs-h').textContent = 'Balance sheet at ' + new Date(asAt + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-    $('r-bs').innerHTML = `${line('Fixed assets (at cost)', b.fixedAssets)}${line('Customers owe (debtors)', b.debtors)}${line('Bank', b.bank)}${line('Cash on hand', b.cash)}${line('Total assets', b.totalAssets, 't')}
+    $('r-bs').innerHTML = `${line('Fixed assets (at cost)', b.fixedAssets)}${line('Customers owe (debtors)', b.debtors)}${line(bankLabel(), b.bank)}${line('Cash on hand', b.cash)}${line('Total assets', b.totalAssets, 't')}
       ${line('Owed to suppliers (creditors)', -b.creditors)}${line('Loans', -b.loans)}${line('Net assets', b.netAssets, 'big')}
       <tr class="h"><td colspan="2">Owner's equity</td></tr>${line('Opening capital', b.openingCapital)}${line('Capital introduced', b.capitalIn)}${line('Drawings', -b.drawings)}
       ${line('Retained profit b/f', b.profitBF)}${line('Profit this year', b.profitCY)}${line('Total equity', b.equity, 't')}
       ${b.check ? `<tr><td colspan="2" class="neg">Out of balance by ${fmt(b.check)} – check transaction types.</td></tr>` : ''}`;
+
+    // capital by owner (to the same date)
+    const own = {};
+    data.transactions.filter(t => t.date <= asAt && (t.type === 'Capital In' || t.type === 'Drawings')).forEach(t => {
+      const k = t.party || '(no name)'; own[k] = (own[k] || 0) + (t.type === 'Capital In' ? 1 : -1) * Number(t.amount);
+    });
+    const ownRows = Object.entries(own).sort((a, b) => a[0].localeCompare(b[0]));
+    $('r-own-card').hidden = !ownRows.length;
+    $('r-own').innerHTML = ownRows.map(([k, v]) => line(k, v)).join('') + (ownRows.length > 1 ? line('Total', ownRows.reduce((t, r) => t + r[1], 0), 't') : '');
   }
+  function bankLabel() { return 'Bank' + (data.settings.bankName ? ' (' + data.settings.bankName + ')' : ''); }
 
   // ------------------------------------------------------------ settings
   const num = v => (v === '' || v == null ? 0 : Number(v));
   function renderSettings() {
     const s = data.settings, o = s.opening;
-    $('s-biz').value = s.business; $('s-ccy').value = s.currency; $('s-odate').value = o.date;
+    $('s-biz').value = s.business; $('s-ccy').value = s.currency; $('s-bankname').value = s.bankName || ''; $('s-odate').value = o.date;
     $('s-ocash').value = o.cash; $('s-obank').value = o.bank; $('s-odeb').value = o.debtors; $('s-ofa').value = o.fixedAssets; $('s-ocred').value = o.creditors; $('s-oloan').value = o.loans;
     $('s-ocap').textContent = 'Opening capital (assets − liabilities): ' + money(C.balances(data, o.date).openingCapital);
     fillYear($('x-year')); if (!$('x-asat').value) $('x-asat').value = today();
     renderAccounts(); renderProducts();
     $('c-sys').innerHTML = C.SYSTEM_ACCOUNTS.map(a => `<li>${esc(a.code)} ${esc(a.name)}</li>`).join('');
   }
-  [['s-biz', v => { data.settings.business = v.trim() || 'Agrigessa'; }], ['s-ccy', v => { data.settings.currency = v.trim().toUpperCase(); }],
+  [['s-biz', v => { data.settings.business = v.trim() || 'Agrigessa'; }], ['s-bankname', v => { data.settings.bankName = v.trim(); }], ['s-ccy', v => { data.settings.currency = v.trim().toUpperCase(); }],
    ['s-odate', v => { if (v) data.settings.opening.date = v; }], ['s-ocash', v => { data.settings.opening.cash = num(v); }],
    ['s-obank', v => { data.settings.opening.bank = num(v); }], ['s-odeb', v => { data.settings.opening.debtors = num(v); }],
    ['s-ofa', v => { data.settings.opening.fixedAssets = num(v); }], ['s-ocred', v => { data.settings.opening.creditors = num(v); }],
@@ -570,10 +582,10 @@ dialog.ask .acts{display:flex;gap:10px}
     $('f-cat-label').textContent = type === 'Sale' ? 'Sales account' : type === 'Asset Purchase' ? 'Asset account' : 'Expense account';
     $('f-product-wrap').hidden = type !== 'Sale';
     if (!T.methods.includes(fMethod)) fMethod = T.methods[0];
-    const mLabel = { Cash: 'Cash', Bank: 'Bank / mobile money', Credit: type === 'Sale' ? 'On credit (owes me)' : 'On credit (I owe)' };
+    const mLabel = { Cash: 'Cash', Bank: data.settings.bankName ? 'Bank (' + data.settings.bankName + ')' : 'Bank / mobile money', Credit: type === 'Sale' ? 'On credit (owes me)' : 'On credit (I owe)' };
     $('f-method').innerHTML = T.methods.map(m => `<button type="button" data-v="${m}" aria-pressed="${m === fMethod}">${mLabel[m]}</button>`).join('');
     $('f-method-label').textContent = type.startsWith('Transfer') ? 'From' : T.flow > 0 ? 'Received into' : 'Paid from';
-    $('f-party-label').textContent = T.flow > 0 && type !== 'Loan Received' && type !== 'Capital In' ? 'Customer' : type === 'Loan Received' || type === 'Loan Repayment' ? 'Lender' : 'Supplier / payee';
+    $('f-party-label').textContent = type === 'Capital In' || type === 'Drawings' ? 'Owner / director' : T.flow > 0 && type !== 'Loan Received' ? 'Customer' : type === 'Loan Received' || type === 'Loan Repayment' ? 'Lender' : 'Supplier / payee';
     const parties = [...new Set(data.transactions.filter(t => sign(t) === T.flow && t.party).map(t => t.party))].sort();
     $('parties').innerHTML = parties.map(p => `<option value="${esc(p)}">`).join('');
   }
@@ -697,7 +709,7 @@ dialog.ask .acts{display:flex;gap:10px}
   });
 
   // ------------------------------------------------------------- render
-  function header() { $('bizName').textContent = (data.settings.business || 'Agrigessa').toUpperCase(); }
+  function header() { $('bizName').textContent = (data.settings.business || 'Agrigessa').toUpperCase(); $('k-bank-l').textContent = bankLabel(); }
   function render() {
     if (current === 'home') renderHome(); else if (current === 'history') renderHistory();
     else if (current === 'reports') renderReports(); else if (current === 'settings') renderSettings();
