@@ -186,7 +186,7 @@
   ],
   "products": [
    {
-    "name": "Plantain (matooke)",
+    "name": "Plantain (Gonja)",
     "kind": "Fruit",
     "unit": "cluster",
     "price": 4000
@@ -324,7 +324,18 @@
     "price": 0
    }
   ],
-  "bankName": "DFCU"
+  "bankName": "DFCU",
+  "email": "agrigessa@gmail.com",
+  "requireDoc": true,
+  "suppliers": [
+   {
+    "name": "Nanono Rehema",
+    "phone": "0753352915",
+    "momo": "0753352915",
+    "momoName": "Nanono Rehema",
+    "notes": "Wholesaler"
+   }
+  ]
  },
  "transactions": [
   {
@@ -336,11 +347,11 @@
    "method": "Cash",
    "amount": 549000,
    "description": "365 clusters of plantain (funded by Taremwa Raykhard)",
-   "party": "",
+   "party": "Nanono Rehema",
    "ref": "",
-   "product": "",
-   "qty": "",
-   "price": ""
+   "product": "Plantain (Gonja)",
+   "qty": 365,
+   "price": 1504.11
   },
   {
    "id": "dec2",
@@ -351,11 +362,11 @@
    "method": "Cash",
    "amount": 100000,
    "description": "486 avocados (funded by Taremwa Raykhard)",
-   "party": "",
+   "party": "Nanono Rehema",
    "ref": "",
-   "product": "",
-   "qty": "",
-   "price": ""
+   "product": "Avocados",
+   "qty": 486,
+   "price": 205.76
   },
   {
    "id": "dec3",
@@ -411,11 +422,11 @@
    "method": "Cash",
    "amount": 225000,
    "description": "136 clusters of plantain (funded by Ahmed)",
-   "party": "",
+   "party": "Nanono Rehema",
    "ref": "",
-   "product": "",
-   "qty": "",
-   "price": ""
+   "product": "Plantain (Gonja)",
+   "qty": 136,
+   "price": 1654.41
   },
   {
    "id": "dec7",
@@ -428,7 +439,7 @@
    "description": "Plantain 365 clusters @ 4,000",
    "party": "Agrimulimi",
    "ref": "",
-   "product": "Plantain (matooke)",
+   "product": "Plantain (Gonja)",
    "qty": 365,
    "price": 4000
   },
@@ -443,7 +454,7 @@
    "description": "Plantain 136 clusters @ 4,000",
    "party": "Agrimulimi",
    "ref": "",
-   "product": "Plantain (matooke)",
+   "product": "Plantain (Gonja)",
    "qty": 136,
    "price": 4000
   },
@@ -491,6 +502,21 @@
    "product": "",
    "qty": "",
    "price": ""
+  },
+  {
+   "amount": 15000,
+   "category": "Transport & delivery costs",
+   "created": 1797602983942,
+   "date": "2026-12-06",
+   "description": "",
+   "id": "tmxt2ejgm62vo",
+   "method": "Cash",
+   "party": "",
+   "price": "",
+   "product": "",
+   "qty": "",
+   "ref": "",
+   "type": "Expense"
   }
  ]
 }

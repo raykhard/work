@@ -86,6 +86,9 @@
     delete s.categories;
     if (!s.products) s.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
     if (s.bankName == null) s.bankName = '';
+    if (s.email == null) s.email = '';
+    if (!Array.isArray(s.suppliers)) s.suppliers = [];
+    if (s.requireDoc == null) s.requireDoc = true;
     return data;
   }
 
@@ -97,6 +100,9 @@
         business: 'Agrigessa',
         currency: '',
         bankName: '',
+        email: '',
+        suppliers: [],
+        requireDoc: true,
         opening: { date: y + '-01-01', cash: 0, bank: 0, debtors: 0, fixedAssets: 0, creditors: 0, loans: 0 },
         accounts: JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
         products: JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
@@ -268,7 +274,9 @@
     st.getCell('B16').numFmt = money; st.getCell('A16').font = st.getCell('B16').font = { bold: true };
     st.getCell('C16').value = 'Assets minus liabilities on the opening date';
     wb.definedNames.add('Settings!$B$16', 'OpenCapital');
-    st.getCell('A18').value = 'HOW THIS WORKBOOK WORKS'; band(st.getRow(18), 3);
+    st.getCell('A17').value = 'Business email'; st.getCell('B17').value = s.email || ''; st.getCell('B17').fill = input;
+    wb.definedNames.add('Settings!$B$17', 'BizEmail');
+    st.getCell('A19').value = 'HOW THIS WORKBOOK WORKS'; band(st.getRow(19), 3);
     [
       'Every sale, expense and money movement is one row on the Transactions sheet.',
       'P&L, Balance Sheet, Cash Book and Bank & Cash are 100% formulas reading the Transactions sheet.',
@@ -277,7 +285,7 @@
       'Loan interest is an Expense ("Interest on loans"); only the capital part is a "Loan Repayment".',
       'Fixed assets are shown at cost – no depreciation is calculated. Ask your accountant for year-end adjustments.',
       'The Balance Sheet "Check" line must be 0. If not, a row has a wrong Type/Method combination.',
-    ].forEach((t, i) => { st.getCell('A' + (19 + i)).value = '• ' + t; st.mergeCells(`A${19 + i}:C${19 + i}`); });
+    ].forEach((t, i) => { st.getCell('A' + (20 + i)).value = '• ' + t; st.mergeCells(`A${20 + i}:C${20 + i}`); });
 
     // ---- Lists (types & methods) --------------------------------------
     const ls = wb.addWorksheet('Lists', { properties: { tabColor: { argb: 'FFBDBDBD' } } });
@@ -321,7 +329,8 @@
     title(tx, biz + ' – Transactions', 'One row per transaction. Keep the date order. Drop-downs on Type, Category and Method.');
     const txCols = [['Date', 13, 'T_Date'], ['Type', 18, 'T_Type'], ['Category', 26, 'T_Category'], ['Description', 34, 'T_Desc'],
       ['Customer / Supplier', 22, 'T_Party'], ['Method', 10, 'T_Method'], ['Amount', 15, 'T_Amount'], ['Ref / Receipt no.', 16, 'T_Ref'],
-      ['Product', 18, 'T_Product'], ['Qty', 9, 'T_Qty'], ['Unit price', 12, 'T_Price']];
+      ['Product', 18, 'T_Product'], ['Qty', 9, 'T_Qty'], ['Unit price', 12, 'T_Price'],
+      ['Supporting document', 26, 'T_Doc'], ['Entry ID (do not edit)', 16, 'T_Id']];
     txCols.forEach(([h, w, name], i) => {
       const L = colL(i + 1);
       tx.getColumn(i + 1).width = w;
@@ -332,7 +341,10 @@
     const rows = sortTx(data.transactions);
     rows.forEach((t, i) => {
       const r = tx.getRow(TX_FIRST + i);
-      r.values = [isoToDate(t.date), t.type, t.category || '', t.description || '', t.party || '', t.method || '', Number(t.amount) || 0, t.ref || '', t.product || '', t.qty === '' || t.qty == null ? null : Number(t.qty), t.price === '' || t.price == null ? null : Number(t.price)];
+      r.values = [isoToDate(t.date), t.type, t.category || '', t.description || '', t.party || '', t.method || '', Number(t.amount) || 0, t.ref || '', t.product || '', t.qty === '' || t.qty == null ? null : Number(t.qty), t.price === '' || t.price == null ? null : Number(t.price),
+        t.doc && t.doc.name ? t.doc.name : 'MISSING', t.id];
+      if (!(t.doc && t.doc.name)) r.getCell(12).font = { color: { argb: 'FFA3361F' }, bold: true };
+      r.getCell(13).font = { color: { argb: 'FF999999' } };
     });
     tx.getColumn(1).numFmt = 'dd-mmm-yyyy';
     tx.getColumn(7).numFmt = money; tx.getColumn(11).numFmt = money;
@@ -341,7 +353,7 @@
     tx.dataValidations.add(`F${TX_FIRST}:F${lastValRow}`, { type: 'list', allowBlank: true, formulae: ['"Cash,Bank,Credit"'], showErrorMessage: true, errorTitle: 'Method', error: 'Cash, Bank or Credit' });
     tx.dataValidations.add(`C${TX_FIRST}:C${lastValRow}`, { type: 'list', allowBlank: true, formulae: [`'Chart of Accounts'!$G$4:$G$${3 + allCats.length}`], showErrorMessage: false });
     tx.dataValidations.add(`I${TX_FIRST}:I${lastValRow}`, { type: 'list', allowBlank: true, formulae: [`Products!$A$4:$A$${Math.max(4, 3 + products.length + 100)}`], showErrorMessage: false });
-    tx.autoFilter = { from: { row: TX_FIRST - 1, column: 1 }, to: { row: TX_FIRST - 1, column: 11 } };
+    tx.autoFilter = { from: { row: TX_FIRST - 1, column: 1 }, to: { row: TX_FIRST - 1, column: 13 } };
 
     // ---- Profit & Loss -------------------------------------------------
     const pl = wb.addWorksheet('P&L', { properties: { tabColor: { argb: GREEN } }, views: [{ state: 'frozen', xSplit: 1, ySplit: 4 }] });
@@ -576,6 +588,7 @@
     sp.getCell('A4').value = 'Product'; sp.getCell('B4').value = 'Qty (yr)';
     for (let m = 1; m <= 12; m++) { const c = sp.getCell(4, m + 2); c.value = { formula: `DATE(ReportYear,${m},1)` }; c.numFmt = 'mmm'; sp.getColumn(m + 2).width = 11; }
     sp.getCell(4, 15).value = 'Total'; sp.getColumn(15).width = 14; sp.getCell(4, 16).value = 'Avg price'; sp.getColumn(16).width = 12;
+    [[17, 'Qty bought', 11], [18, 'Purchase cost', 14], [19, 'Avg cost', 12], [20, 'Gross margin', 14]].forEach(([c, h, w]) => { sp.getCell(4, c).value = h; sp.getColumn(c).width = w; });
     header(sp.getRow(4));
     const yr = `,T_Date,">="&DATE(ReportYear,1,1),T_Date,"<"&DATE(ReportYear+1,1,1)`;
     let spr = 5;
@@ -588,11 +601,16 @@
       }
       const t = sp.getCell(spr, 15); t.value = { formula: `SUM(C${spr}:N${spr})` }; t.numFmt = money; t.font = { bold: true };
       const a = sp.getCell(spr, 16); a.value = { formula: `IF(B${spr}=0,"",O${spr}/B${spr})` }; a.numFmt = money;
+      sp.getCell(spr, 17).value = { formula: `SUMIFS(T_Qty,T_Type,"Expense",T_Product,$A${spr}${yr})` };
+      sp.getCell(spr, 18).value = { formula: `SUMIFS(T_Amount,T_Type,"Expense",T_Product,$A${spr}${yr})` }; sp.getCell(spr, 18).numFmt = money;
+      sp.getCell(spr, 19).value = { formula: `IF(Q${spr}=0,"",R${spr}/Q${spr})` }; sp.getCell(spr, 19).numFmt = money;
+      sp.getCell(spr, 20).value = { formula: `O${spr}-R${spr}` }; sp.getCell(spr, 20).numFmt = money; sp.getCell(spr, 20).font = { bold: true };
       spr++;
     });
     const spT = sp.getRow(spr); spT.getCell(1).value = 'TOTAL';
     for (let c = 3; c <= 15; c++) { const L = colL(c); spT.getCell(c).value = { formula: `SUM(${L}5:${L}${spr - 1})` }; spT.getCell(c).numFmt = money; }
-    totalStyle(spT, 16);
+    [18, 20].forEach(c => { const L = colL(c); spT.getCell(c).value = { formula: `SUM(${L}5:${L}${spr - 1})` }; spT.getCell(c).numFmt = money; });
+    totalStyle(spT, 20);
     sp.getCell('A' + (spr + 1)).value = 'Sales without a product';
     for (let c = 3; c <= 15; c++) {
       const L = colL(c);
@@ -602,8 +620,51 @@
     }
     sp.getRow(spr + 1).font = { italic: true, color: { argb: 'FF777777' } };
 
+    // ---- Suppliers -----------------------------------------------------
+    const su = wb.addWorksheet('Suppliers', { properties: { tabColor: { argb: GOLD } }, views: [{ state: 'frozen', ySplit: 3 }] });
+    title(su, biz + ' – Suppliers');
+    su.columns = [{ width: 24 }, { width: 15 }, { width: 17 }, { width: 22 }, { width: 28 }, { width: 15 }, { width: 15 }, { width: 15 }];
+    su.getRow(3).values = ['Supplier', 'Phone', 'Mobile money no.', 'Mobile money name', 'Notes', 'Purchases', 'Paid on account', 'We owe']; header(su.getRow(3));
+    const suppliers = (s.suppliers || []).slice();
+    data.transactions.forEach(t => { if (['Expense', 'Asset Purchase', 'Creditor Payment'].includes(t.type) && t.party && !suppliers.some(x => x.name === t.party) && t.product) suppliers.push({ name: t.party }); });
+    suppliers.forEach((x, i) => {
+      const r = 4 + i, row = su.getRow(r);
+      row.values = [x.name, x.phone || '', x.momo || '', x.momoName || '', x.notes || ''];
+      row.getCell(6).value = { formula: `SUMPRODUCT(SUMIFS(T_Amount,T_Type,{"Expense","Asset Purchase"},T_Party,$A${r}${D}))` };
+      row.getCell(7).value = { formula: `SUMIFS(T_Amount,T_Type,"Creditor Payment",T_Party,$A${r}${D})` };
+      row.getCell(8).value = { formula: `SUMPRODUCT(SUMIFS(T_Amount,T_Type,{"Expense","Asset Purchase"},T_Method,"Credit",T_Party,$A${r}${D}))-G${r}` };
+      [6, 7, 8].forEach(c => { row.getCell(c).numFmt = money; });
+    });
+    // purchases by supplier & item
+    const pb = wb.addWorksheet('Purchases by Supplier', { properties: { tabColor: { argb: GOLD } }, views: [{ state: 'frozen', ySplit: 4 }] });
+    title(pb, biz + ' – What each supplier supplied');
+    pb.getCell('A2').value = { formula: `"Up to "&TEXT(AsAt,"dd mmm yyyy")&IF(Ccy="",""," – amounts in "&Ccy)` };
+    pb.getCell('A2').font = { italic: true, color: { argb: 'FF666666' } };
+    pb.columns = [{ width: 24 }, { width: 26 }, { width: 12 }, { width: 10 }, { width: 16 }, { width: 14 }];
+    pb.getRow(4).values = ['Supplier', 'Item / account', 'Qty', 'Unit', 'Amount', 'Avg cost']; header(pb.getRow(4));
+    const combos = [];
+    data.transactions.filter(t => (t.type === 'Expense' || t.type === 'Asset Purchase') && t.party).forEach(t => {
+      const item = t.product || t.category || '';
+      if (!combos.some(c => c[0] === t.party && c[1] === item && c[2] === !!t.product)) combos.push([t.party, item, !!t.product]);
+    });
+    combos.sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+    let pr2 = 5;
+    combos.forEach(([party, item, isProd]) => {
+      const row = pb.getRow(pr2), f = isProd ? 'T_Product' : 'T_Category';
+      const extra = isProd ? '' : ',T_Product,""';
+      row.getCell(1).value = party; row.getCell(2).value = item;
+      row.getCell(3).value = isProd ? { formula: `SUMPRODUCT(SUMIFS(T_Qty,T_Type,{"Expense","Asset Purchase"},T_Party,$A${pr2},${f},$B${pr2}${D}))` } : null;
+      const p = (products || []).find(x => x.name === item); row.getCell(4).value = isProd && p ? p.unit : '';
+      row.getCell(5).value = { formula: `SUMPRODUCT(SUMIFS(T_Amount,T_Type,{"Expense","Asset Purchase"},T_Party,$A${pr2},${f},$B${pr2}${extra}${D}))` };
+      row.getCell(6).value = isProd ? { formula: `IF(C${pr2}=0,"",E${pr2}/C${pr2})` } : null;
+      [5, 6].forEach(c => { row.getCell(c).numFmt = money; });
+      pr2++;
+    });
+    if (combos.length) { const t = pb.getRow(pr2); t.getCell(1).value = 'TOTAL'; t.getCell(5).value = { formula: `SUM(E5:E${pr2 - 1})` }; t.getCell(5).numFmt = money; totalStyle(t, 6); }
+    else pb.getCell('A5').value = 'No purchases with a supplier yet.';
+
     // sheet order: put the reports first
-    const order = ['Transactions', 'P&L', 'Balance Sheet', 'Cash Book', 'Bank & Cash', 'Sales by Product', 'Products', 'Chart of Accounts', 'Settings', 'Lists'];
+    const order = ['Transactions', 'P&L', 'Balance Sheet', 'Cash Book', 'Bank & Cash', 'Sales by Product', 'Purchases by Supplier', 'Suppliers', 'Products', 'Chart of Accounts', 'Settings', 'Lists'];
     wb.worksheets.forEach(w => { w.orderNo = order.indexOf(w.name); });
     wb.views = [{ activeTab: 0 }];
     return wb;
@@ -639,12 +700,14 @@
       data.settings.business = g('B3') || data.settings.business;
       data.settings.currency = g('B4') || '';
       data.settings.bankName = String(g('B7') || '');
+      if (g('B17') != null) data.settings.email = String(g('B17') || '');
       const o = data.settings.opening;
       o.date = toIso(g('B9')) || o.date;
       o.cash = +g('B10') || 0; o.bank = +g('B11') || 0; o.debtors = +g('B12') || 0;
       o.fixedAssets = +g('B13') || 0; o.creditors = +g('B14') || 0; o.loans = +g('B15') || 0;
     }
     const out = [], problems = [];
+    const prev = {}; ((current && current.transactions) || []).forEach(t => { prev[t.id] = t; });
     const known = TYPES.map(t => t.type);
     for (let i = TX_FIRST; i <= tx.rowCount; i++) {
       const row = tx.getRow(i);
@@ -653,14 +716,26 @@
       const amount = Number(cellVal(row.getCell(7)));
       if (!d && !type && !amount) continue;
       if (!d || !known.includes(type) || !(amount >= 0)) { problems.push(`Row ${i} skipped (date/type/amount not valid)`); continue; }
+      const xid = String(cellVal(row.getCell(13)) || '').trim();
+      const old = xid && prev[xid];
       out.push({
-        id: 'x' + i + '-' + Math.random().toString(36).slice(2, 8), created: i,
+        id: xid || 'x' + i + '-' + Math.random().toString(36).slice(2, 8), created: old ? old.created : i,
+        doc: old && old.doc ? old.doc : null,
         date: d, type,
         category: String(cellVal(row.getCell(3)) || ''), description: String(cellVal(row.getCell(4)) || ''),
         party: String(cellVal(row.getCell(5)) || ''), method: String(cellVal(row.getCell(6)) || ''),
         amount: r2(amount), ref: String(cellVal(row.getCell(8)) || ''),
         product: String(cellVal(row.getCell(9)) || ''), qty: cellVal(row.getCell(10)) ?? '', price: cellVal(row.getCell(11)) ?? '',
       });
+    }
+    const sw = wb.getWorksheet('Suppliers');
+    if (sw) {
+      const list = [];
+      for (let i = 4; i <= sw.rowCount; i++) {
+        const g = c => String(cellVal(sw.getRow(i).getCell(c)) ?? '').trim();
+        if (g(1)) list.push({ name: g(1), phone: g(2), momo: g(3), momoName: g(4), notes: g(5) });
+      }
+      if (list.length) data.settings.suppliers = list;
     }
     // Chart of accounts & products, if the sheets are there.
     const coa = wb.getWorksheet('Chart of Accounts');
@@ -695,6 +770,176 @@
     return { data, problems };
   }
 
-  const api = { TYPES, METHODS, IN_TYPES, OUT_TYPES, CLASSES, DEFAULT_ACCOUNTS, SYSTEM_ACCOUNTS, DEFAULT_PRODUCTS, catsOf, accountCode, migrate, defaultData, categoriesFor, cashBankEffect, balances, profitLoss, sortTx, buildWorkbook, readWorkbook };
+  // ------------------------------------------------ WhatsApp orders --
+  // Turns a pasted WhatsApp message (free text or an order code) into draft
+  // entries for the user to check. Never saves anything by itself.
+  const MONTHS_RE = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  const ACCOUNT_HINTS = [
+    [/transport|delivery|boda|lorry|truck|fare/, 'Transport & delivery costs'], [/sack|rope|packag|crate|bag(s)?\b|polythene/, 'Packaging & crates'],
+    [/regist|licen[cs]e|permit|name reservation|ursb|trading/, 'Licences & permits'], [/fuel|petrol|diesel/, 'Vehicle running costs'],
+    [/labou?r|casual|porter|loader/, 'Casual labour'], [/salary|wage/, 'Salaries & wages'], [/rent|lease/, 'Rent & land lease'],
+    [/airtime|data bundle|phone|internet/, 'Phone & internet'], [/bank charge|withdraw(al)? fee|ledger fee/, 'Bank charges'],
+    [/repair|maint/, 'Repairs & maintenance'], [/electric|power|yaka|umeme/, 'Electricity'], [/advert|marketing|poster/, 'Marketing'],
+  ];
+  function parseNum(str) {
+    const m = String(str).toLowerCase().replace(/,/g, '').match(/^(\d+(?:\.\d+)?)(k|m)?$/);
+    if (!m) return NaN;
+    return Number(m[1]) * (m[2] === 'k' ? 1e3 : m[2] === 'm' ? 1e6 : 1);
+  }
+  function parseOrders(text, settings, transactions, todayIso) {
+    settings = migrate({ settings: JSON.parse(JSON.stringify(settings)), transactions: [] }).settings;
+    const lines = String(text || '').replace(/\r/g, '').split('\n').map(l => l.trim());
+    const chunks = [];
+    if (lines.some(l => /^#/.test(l))) lines.forEach(l => { if (/^#/.test(l)) chunks.push(l); else if (l && chunks.length) chunks[chunks.length - 1] += ' ' + l; });
+    else { const all = lines.filter(Boolean).join(' '); if (all) chunks.push(all); }
+    const parties = [...new Set((settings.suppliers || []).map(s => s.name).concat((transactions || []).map(t => t.party)).filter(Boolean))]
+      .sort((a, b) => b.length - a.length);
+    const prodNames = [];
+    (settings.products || []).forEach(p => {
+      const al = [p.name];
+      const inParen = p.name.match(/\(([^)]+)\)/); if (inParen) al.push(inParen[1]);
+      al.push(p.name.replace(/\s*\([^)]*\)/, ''));
+      al.forEach(a => { const base = a.toLowerCase().trim(); if (!base) return; prodNames.push([base, p]); if (base.endsWith('s')) prodNames.push([base.slice(0, -1), p]); if (base.endsWith('es')) prodNames.push([base.slice(0, -2), p]); });
+    });
+    prodNames.sort((a, b) => b[0].length - a[0].length);
+    const cats = catsOf(settings);
+    return chunks.map(raw => {
+      const warn = [];
+      let t = raw.replace(/\*|_|~/g, ' ').replace(/\s+/g, ' ').trim();
+      let low = t.toLowerCase();
+      // type
+      let type = null;
+      const tag = (low.match(/^#\s*([a-z]+)/) || [])[1];
+      const tagMap = { sale: 'Sale', sold: 'Sale', order: 'Sale', sell: 'Sale', buy: 'Expense', purchase: 'Expense', bought: 'Expense', exp: 'Expense', expense: 'Expense', pay: 'Creditor Payment', paid: 'Creditor Payment', receipt: 'Debtor Receipt', received: 'Debtor Receipt', capital: 'Capital In', drawings: 'Drawings', loan: 'Loan Received', deposit: 'Transfer to Bank', withdraw: 'Transfer to Cash' };
+      if (tag && tagMap[tag]) type = tagMap[tag];
+      if (!type) {
+        if (/capital|contribut/.test(low)) type = 'Capital In';
+        else if (/\b(received|receive|payment)\b.*\bfrom\b|\bpaid us\b/.test(low)) type = 'Debtor Receipt';
+        else if (/\b(paid|payment|pay) to\b/.test(low) && !/\b(buy|bought|purchase)/.test(low)) type = 'Creditor Payment';
+        else if (/\b(deposit(ed)?|banked)\b|transfer to bank/.test(low)) type = 'Transfer to Bank';
+        else if (/\bwithdr[ae]w/.test(low)) type = 'Transfer to Cash';
+        else if (/\b(buy|bought|purchas\w*|supplied|supply|stock from)\b/.test(low)) type = 'Expense';
+        else if (/\b(sale|sold|sell|order(ed)?|supply to)\b/.test(low)) type = 'Sale';
+        else if (ACCOUNT_HINTS.some(([rx]) => rx.test(low))) type = 'Expense';
+        else if (/\bdeliver\w*\b/.test(low)) type = 'Sale';
+        else if (/\b(expense|paid for|spent|cost)\b/.test(low)) type = 'Expense';
+        else { type = 'Sale'; warn.push('Type guessed as Sale'); }
+      }
+      // remove phone numbers so they are not read as amounts
+      t = t.replace(/\b(?:\+?256|0)7\d{8}\b/g, ' '); low = t.toLowerCase();
+      // date
+      let date = null;
+      let m = low.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+      if (m) date = `${m[1]}-${m[2]}-${m[3]}`;
+      if (!date && (m = low.match(/\b(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?\b/))) {
+        const y = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : todayIso.slice(0, 4);
+        date = `${y}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+      }
+      if (!date && (m = low.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+(\d{4}))?/))) {
+        date = `${m[3] || todayIso.slice(0, 4)}-${String(MONTHS_RE[m[2]]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+      }
+      if (m && date) { t = t.replace(new RegExp(m[0].replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'), 'i'), ' '); low = t.toLowerCase(); }
+      if (!date) {
+        if (/\byesterday\b/.test(low)) { const d = new Date(todayIso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); date = d.toISOString().slice(0, 10); }
+        else { date = todayIso; if (!/\btoday\b/.test(low)) warn.push('No date found – set to today'); }
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(new Date(date + 'T00:00:00Z'))) { date = todayIso; warn.push('Date not understood – set to today'); }
+      // reference
+      let ref = '';
+      if ((m = t.match(/\b(?:ref|inv(?:oice)?|receipt|rcpt|no\.?)\s*[:#]?\s*([A-Za-z0-9-]+)/i))) { ref = m[1]; t = t.replace(m[0], ' '); low = t.toLowerCase(); }
+      // method
+      let method = null;
+      if (/\b(on )?credit\b|\bon account\b|\bunpaid\b|\bpay later\b|\bowes?\b/.test(low)) method = 'Credit';
+      else if (/\bbank\b|\bdfcu\b|\bcheque\b|\beft\b/.test(low) && type !== 'Transfer to Bank' && type !== 'Transfer to Cash') method = 'Bank';
+      else if (/\bcash\b|\bmomo\b|mobile money|airtel money|mtn money/.test(low)) method = 'Cash';
+      const viaMomo = /\bmomo\b|mobile money|airtel money|mtn money/.test(low);
+      // party
+      let party = '';
+      for (const p of parties) if (low.includes(p.toLowerCase())) { party = p; break; }
+      if (!party && /\|/.test(t)) {
+        const f = t.split('|').map(x => x.trim()).filter(x => x && !/^#/.test(x) && !/\d/.test(x) && !/^(cash|bank|credit|momo|mobile money)$/i.test(x));
+        if (f.length) party = f[0];
+      }
+      if (!party && (m = t.match(/\b(?:to|from|by|for|customer|supplier|client)[:\s]+([A-Z][\w'.&-]*(?:\s+[A-Z][\w'.&-]*){0,3})/))) party = m[1].trim();
+      // product
+      let product = null, prodIdx = -1, prodLen = 0;
+      for (const [name, p] of prodNames) {
+        const re = new RegExp('\\b' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:e?s)?\\b', 'i');
+        const mm = low.match(re); if (mm) { product = p; prodIdx = mm.index; prodLen = mm[0].length; break; }
+      }
+      // numbers
+      let price = null, amount = null, qty = null;
+      const numRe = '(\\d[\\d,]*(?:\\.\\d+)?\\s*[km]?)\\b';
+      if ((m = low.match(new RegExp('(?:@|\\bat\\b|\\beach\\b|\\bper\\b|\\bx\\b)\\s*(?:ugx|shs?)?\\s*' + numRe)))) { price = parseNum(m[1].replace(/\s/g, '')); low = low.replace(m[0], ' '); }
+      if ((m = low.match(new RegExp('(?:=|\\btotal(?:ling)?\\b|\\bamount\\b|\\bworth\\b)\\s*(?:of\\s*)?(?:ugx|shs?)?\\s*' + numRe)))) { amount = parseNum(m[1].replace(/\s/g, '')); low = low.replace(m[0], ' '); }
+      if (price == null && (m = low.match(new RegExp(numRe + '\\s*(?:ugx|shs?|/=)?\\s*(?:each|per\\s+\\w+)')))) { price = parseNum(m[1].replace(/\s/g, '')); low = low.replace(m[0], ' '); }
+      const nums = []; const re = new RegExp(numRe, 'g'); let nm;
+      while ((nm = re.exec(low))) { const v = parseNum(nm[1].replace(/\s/g, '')); if (!isNaN(v)) nums.push({ v, i: nm.index }); }
+      if (product) {
+        // the number nearest to the product name is the quantity
+        if (nums.length && price != null && amount == null) { const n = nums.sort((a, b) => Math.abs(a.i - prodIdx) - Math.abs(b.i - prodIdx))[0]; qty = n.v; }
+        else if (nums.length && amount != null && price == null) { const n = nums.sort((a, b) => Math.abs(a.i - prodIdx) - Math.abs(b.i - prodIdx))[0]; qty = n.v; }
+        else if (nums.length >= 2 && price == null && amount == null) { const s2 = nums.slice().sort((a, b) => a.v - b.v); qty = s2[0].v; amount = s2[s2.length - 1].v; }
+        else if (nums.length === 1 && price == null && amount == null) {
+          qty = nums[0].v;
+          if (product.price && type === 'Sale') { price = product.price; warn.push('Price taken from the product list'); } else warn.push('Enter the price or total');
+        }
+        else if (nums.length) qty = nums[0].v;
+      } else if (nums.length && amount == null) {
+        amount = nums.sort((a, b) => b.v - a.v)[0].v;
+      }
+      if (product && price == null && qty && amount == null && product.price && type === 'Sale') { price = product.price; warn.push('Price taken from the product list'); }
+      if (amount == null && qty != null && price != null) amount = r2(qty * price);
+      if (price == null && qty && amount != null) price = r2(amount / qty);
+      if (amount == null || !(amount > 0)) warn.push('No amount found – enter it');
+      // account
+      let category = '';
+      if (type === 'Sale') {
+        category = product ? (product.account || (product.kind === 'Fruit' ? 'Fruit sales' : product.kind === 'Vegetable' ? 'Vegetable sales' : '')) : '';
+        if (!cats.income.includes(category)) category = cats.income.find(c => low.includes(c.toLowerCase())) || '';
+      } else if (type === 'Expense') {
+        if (product) category = product.kind === 'Vegetable' ? 'Produce purchases - vegetables' : 'Produce purchases - fruit';
+        if (!category || !cats.cos.concat(cats.opex).includes(category)) {
+          category = '';
+          for (const [rx, acc] of ACCOUNT_HINTS) if (rx.test(raw.toLowerCase()) && cats.cos.concat(cats.opex).includes(acc)) { category = acc; break; }
+          if (!category) category = cats.cos.concat(cats.opex).find(c => low.includes(c.toLowerCase())) || '';
+        }
+      }
+      if ((type === 'Sale' || type === 'Expense') && !category) warn.push('Choose the account');
+      const T = TYPES.find(x => x.type === type);
+      if (!method) { method = T.methods.includes('Cash') ? 'Cash' : T.methods[0]; warn.push('Payment method assumed: ' + method); }
+      if (!T.methods.includes(method)) method = T.methods[0];
+      if (!party && ['Sale', 'Expense', 'Debtor Receipt', 'Creditor Payment'].includes(type)) warn.push(type === 'Sale' || type === 'Debtor Receipt' ? 'No customer found' : 'No supplier found');
+      const coded = /^#\s*\w+/.test(raw);
+      const what = product ? `${product.name}${qty != null ? ' ' + qty + (product.unit ? ' ' + product.unit + (qty === 1 || /^(each|kg|g|l|ltr|s.*s)$|s$/i.test(product.unit) || product.unit.length < 3 ? '' : 's') : '') : ''}${price != null ? ' @ ' + r2(price) : ''}` : '';
+      const description = (coded ? [what || (type === 'Expense' ? category : ''), 'WhatsApp order'].filter(Boolean).join(' – ')
+        : raw.replace(/\s+/g, ' ').trim().slice(0, 140)) + (viaMomo ? ' (via mobile money)' : '');
+      const sysCat = { 'Debtor Receipt': 'Debtors', 'Creditor Payment': 'Creditors', 'Capital In': 'Owner', 'Drawings': 'Owner', 'Loan Received': 'Loan', 'Loan Repayment': 'Loan', 'Transfer to Bank': 'Transfer', 'Transfer to Cash': 'Transfer' };
+      return { raw, type, date, party, product: product ? product.name : '', qty: qty == null ? '' : qty, price: price == null ? '' : price,
+        amount: amount == null ? '' : r2(amount), method, category: category || sysCat[type] || '', ref, description, warnings: warn };
+    });
+  }
+  // The compact code staff can send on WhatsApp and the app can read back.
+  function orderCode(t) {
+    const tag = { 'Sale': 'SALE', 'Expense': t.product ? 'BUY' : 'EXP', 'Debtor Receipt': 'RECEIPT', 'Creditor Payment': 'PAY', 'Capital In': 'CAPITAL', 'Drawings': 'DRAWINGS', 'Loan Received': 'LOAN', 'Transfer to Bank': 'DEPOSIT', 'Transfer to Cash': 'WITHDRAW' }[t.type] || 'EXP';
+    const [y, mo, d] = t.date.split('-');
+    const parts = ['#' + tag, `${d}/${mo}/${y}`];
+    if (t.party) parts.push(t.party);
+    if (t.product) parts.push(`${t.product} ${t.qty || ''}${t.price !== '' && t.price != null ? ' @' + t.price : ''}`.trim());
+    else if (t.category && !['Owner', 'Loan', 'Transfer', 'Debtors', 'Creditors'].includes(t.category)) parts.push(t.category);
+    parts.push('= ' + t.amount);
+    parts.push(t.method === 'Credit' ? 'credit' : t.method === 'Bank' ? 'bank' : 'cash');
+    if (t.ref) parts.push('ref ' + t.ref);
+    return parts.join(' | ');
+  }
+  function waNumber(phone) {
+    const d = String(phone || '').replace(/\D/g, '');
+    if (!d) return '';
+    if (d.startsWith('256')) return d;
+    if (d.startsWith('0')) return '256' + d.slice(1);
+    return d.length === 9 ? '256' + d : d;
+  }
+
+  const api = { parseOrders, orderCode, waNumber, TYPES, METHODS, IN_TYPES, OUT_TYPES, CLASSES, DEFAULT_ACCOUNTS, SYSTEM_ACCOUNTS, DEFAULT_PRODUCTS, catsOf, accountCode, migrate, defaultData, categoriesFor, cashBankEffect, balances, profitLoss, sortTx, buildWorkbook, readWorkbook };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.AgriCore = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -29,6 +29,26 @@ into the app (Settings › Import from Excel).
 
 `excel/Agrigessa_Accounts_Template.xlsx` is a blank workbook; `Agrigessa_Accounts_Demo.xlsx` has a year of sample data.
 
+## Orders, documents and suppliers
+
+- **WhatsApp orders**: Home › *Add order from WhatsApp*. Paste a message or codes such as
+  `#SALE | 18/12/2026 | Agrimulimi | Plantain (Gonja) 365 @4000 | credit` or
+  `#BUY | 18/12/2026 | Nanono Rehema | Avocados 486 = 100000 | cash`. Each entry opens
+  pre-filled in the entry pop-up; nothing is saved until you press Save. A saved entry shows
+  its code with *Copy* and *Send on WhatsApp*.
+- **Supporting documents**: every entry pop-up has *Scan with camera* and *Choose file / photo*.
+  Document mode turns photos black and white and shrinks them. With *Ask for a supporting
+  document* on (Business details), saving without one asks first; Home and History show what
+  is missing, and Excel marks it `MISSING`. In the shared app files are stored with the app
+  (Editors only; editors from outside the organisation can upload photos but not PDFs). In the
+  offline app they stay on the device. Backups can include them.
+- **Suppliers**: Settings › Suppliers (name, phone, mobile-money number and name). Purchases
+  record supplier, item, quantity and unit cost. Reports › *What each supplier supplied*, and the
+  Excel sheets *Suppliers* and *Purchases by Supplier*.
+- **Offline app**: Settings › *Download the app for offline use* saves `Agrigessa-App.html`
+  (built by `node tools/build-standalone.js`). It keeps its own records on that device; move
+  them with Excel or a backup file.
+
 ## How entries post
 
 | Type | Cash/Bank | Other effect |
