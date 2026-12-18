@@ -727,6 +727,7 @@
         amount: r2(amount), ref: String(cellVal(row.getCell(8)) || ''),
         product: String(cellVal(row.getCell(9)) || ''), qty: cellVal(row.getCell(10)) ?? '', price: cellVal(row.getCell(11)) ?? '',
       });
+      if (old && old.group) out[out.length - 1].group = old.group;
     }
     const sw = wb.getWorksheet('Suppliers');
     if (sw) {

@@ -140,12 +140,12 @@ dialog.ask .acts{display:flex;gap:10px}
 .draft{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
 .draft.done{opacity:.55}
 .draft .w{font-size:13px;color:#7A5410;margin:6px 0}
-.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--cream);border-radius:10px;padding:10px;overflow-wrap:anywhere;margin:6px 0 10px}
+.code{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--cream);border-radius:10px;padding:10px;overflow-wrap:anywhere;margin:6px 0 10px}
 .supcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .supcard b{display:block}
 .busy{opacity:.6;pointer-events:none}
-.ptiles{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:82px;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.ptile{border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;font-size:11.5px;font-weight:600;line-height:1.15;min-height:84px;cursor:pointer;text-align:center;scroll-snap-align:start;color:var(--ink)}
+.ptiles{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:88px;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.ptile{border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;font-size:11.5px;font-weight:600;line-height:1.15;min-height:84px;cursor:pointer;text-align:center;scroll-snap-align:start;color:var(--ink)}
 .ptile .nm{overflow:hidden;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ptile[aria-pressed="true"]{border-color:var(--green);background:#E3EFE0;box-shadow:inset 0 0 0 1.5px var(--green)}
 .ptile:focus-visible{outline:3px solid #9CC59F;outline-offset:2px}
@@ -155,6 +155,17 @@ dialog.ask .acts{display:flex;gap:10px}
 .iconpick{position:relative;width:44px;height:44px;border-radius:12px;background:var(--cream);display:grid;place-items:center}
 .iconpick select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .draft .hd{display:flex;gap:10px;align-items:center}
+.items{margin:0 0 12px}
+.items-head,.item{display:grid;grid-template-columns:32px minmax(0,1fr) 62px 86px 40px;gap:6px;align-items:center}
+.items-head{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:0 0 4px;border-bottom:1px solid var(--line)}
+.items-head span:nth-child(3),.items-head span:nth-child(4){text-align:right}
+.item{padding:8px 0;border-bottom:1px solid var(--line)}
+.item .nm b{display:block;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .nm small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item input.i{min-height:44px;padding:6px 8px;text-align:right}
+.item .x{width:40px;height:44px}
+.items-tot{display:flex;justify-content:space-between;gap:10px;font-weight:700;padding:10px 0 0;color:var(--dark)}
+input.ro{background:var(--cream)!important;color:var(--dark)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -322,15 +333,11 @@ dialog.ask .acts{display:flex;gap:10px}
         <select class="i" id="f-other"><option value="">More: payments, transfers, loans, owners…</option></select></label>
       <p class="hint" id="f-hint"></p>
       <div id="f-product-wrap">
-        <div class="f" style="margin-bottom:6px"><span class="lbl" id="f-product-label">Product</span><input type="hidden" id="f-product">
+        <div class="f" style="margin-bottom:4px"><span class="lbl" id="f-product-label">Items</span>
           <div class="ptiles" id="f-ptiles" role="group" aria-labelledby="f-product-label"></div></div>
-        <div class="row3" id="f-qty-wrap">
-          <label class="f"><span>Qty</span><input class="i" id="f-qty" type="number" inputmode="decimal" min="0" step="any"></label>
-          <label class="f"><span>Unit</span><input class="i" id="f-unit" readonly tabindex="-1" style="background:var(--cream)"></label>
-          <label class="f"><span id="f-price-label">Unit price</span><input class="i" id="f-price" type="number" inputmode="decimal" min="0" step="any"></label>
-        </div>
+        <div class="items" id="f-items"></div>
       </div>
-      <label class="f"><span>Amount <span id="f-ccy"></span></span><input class="i amount-in" id="f-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required></label>
+      <label class="f"><span><span id="f-amount-l">Amount</span> <span id="f-ccy"></span></span><input class="i amount-in" id="f-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required></label>
       <label class="f"><span>Date</span><input class="i" id="f-date" type="date" required></label>
       <label class="f" id="f-cat-wrap"><span id="f-cat-label">Account</span><select class="i" id="f-cat"></select></label>
       <div class="f" style="margin-bottom:12px"><span class="lbl" id="f-method-label">Paid by</span>
@@ -1057,8 +1064,7 @@ dialog.ask .acts{display:flex;gap:10px}
     if (keep && cats.includes(prev)) $('f-cat').value = prev;
     $('f-cat-label').textContent = type === 'Sale' ? 'Sales account' : type === 'Asset Purchase' ? 'Asset account' : 'Expense account';
     $('f-product-wrap').hidden = !(type === 'Sale' || type === 'Expense');
-    $('f-product-label').textContent = type === 'Sale' ? 'Product sold (optional – scroll for more)' : 'Item bought (optional – scroll for more)';
-    $('f-price-label').textContent = type === 'Sale' ? 'Unit price' : 'Unit cost';
+    $('f-product-label').textContent = type === 'Sale' ? 'Items sold – tap to add (scroll for more)' : 'Items bought – tap to add (scroll for more)';
     if (!T.methods.includes(fMethod)) fMethod = T.methods[0];
     const mLabel = { Cash: 'Cash', Bank: data.settings.bankName ? 'Bank (' + data.settings.bankName + ')' : 'Bank', Credit: type === 'Sale' ? 'On credit (owes us)' : 'On credit (we owe)' };
     $('f-method').innerHTML = T.methods.map(m => `<button type="button" data-v="${m}" aria-pressed="${m === fMethod}">${esc(mLabel[m])}</button>`).join('');
@@ -1068,7 +1074,7 @@ dialog.ask .acts{display:flex;gap:10px}
     const pool = isSup ? data.settings.suppliers.map(s => s.name).concat(data.transactions.filter(t => SUPPLIER_TYPES.includes(t.type)).map(t => t.party))
       : data.transactions.filter(t => sign(t) === T.flow && !SUPPLIER_TYPES.includes(t.type)).map(t => t.party);
     $('parties').innerHTML = [...new Set(pool.filter(Boolean))].sort().map(p => `<option value="${esc(p)}">`).join('');
-    supChip();
+    supChip(); renderItems();
   }
   function supChip() {
     const box = $('f-supchip'), name = $('f-party').value.trim();
@@ -1085,34 +1091,66 @@ dialog.ask .acts{display:flex;gap:10px}
   $('f-types').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setType(b.dataset.v); });
   $('f-other').addEventListener('change', e => setType(e.target.value || 'Sale'));
   $('f-method').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fMethod = b.dataset.v; $('f-method').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
-  function fillProducts(sel) {
+  // ---- line items: one entry per item, all sharing date, party, method, ref and document
+  let items = [], editGroup = [];
+  const isItemType = () => fType === 'Sale' || fType === 'Expense';
+  const lineTotal = it => { const q = parseFloat(it.qty), pr = parseFloat(it.price); return q > 0 && pr >= 0 ? Math.round(q * pr * 100) / 100 : 0; };
+  const itemsSum = () => Math.round(items.reduce((a, it) => a + lineTotal(it), 0) * 100) / 100;
+  function itemAccount(name) {
+    const p = prodOf(name); if (!p) return '';
+    const a = fType === 'Sale' ? productAccount(p) : purchaseAccount(p);
+    return C.categoriesFor(fType, data.settings).includes(a) ? a : '';
+  }
+  function lastPrice(name) {
+    const t = C.sortTx(data.transactions).reverse().find(x => x.type === fType && x.product === name && x.price !== '' && x.price != null);
+    const p = prodOf(name);
+    return fType === 'Sale' ? (p && p.price) || (t ? t.price : '') : t ? t.price : '';
+  }
+  function fillProducts() {
     const ps = data.settings.products.slice(), used = {};
     data.transactions.forEach(t => { if (t.product) used[t.product] = (used[t.product] || 0) + 1; });
     ps.sort((a, b) => (used[b.name] || 0) - (used[a.name] || 0));
-    if (sel && !ps.some(p => p.name === sel)) ps.unshift({ name: sel });
-    $('f-product').value = sel || '';
-    $('f-ptiles').innerHTML = `<button type="button" class="ptile" data-p="" aria-pressed="${!sel}"><span class="none" aria-hidden="true">–</span><span class="nm">None</span></button>` +
-      ps.map(p => `<button type="button" class="ptile" data-p="${esc(p.name)}" aria-pressed="${p.name === sel}">${I.svg(I.keyFor(p), 40)}<span class="nm">${esc(p.name)}</span></button>`).join('');
-    const on = $('f-ptiles').querySelector('[aria-pressed="true"]'); if (on && sel) requestAnimationFrame(() => on.scrollIntoView({ block: 'nearest', inline: 'center' }));
+    items.forEach(it => { if (!ps.some(p => p.name === it.product)) ps.unshift({ name: it.product }); });
+    $('f-ptiles').innerHTML = ps.map(p => `<button type="button" class="ptile" data-p="${esc(p.name)}" aria-pressed="false">${I.svg(I.keyFor(p), 40)}<span class="nm">${esc(p.name)}</span></button>`).join('');
+  }
+  function syncAmount() {
+    const has = isItemType() && items.length > 0, a = $('f-amount');
+    a.readOnly = has; a.classList.toggle('ro', has);
+    $('f-amount-l').textContent = has ? 'Total' : 'Amount';
+    if (has) a.value = String(itemsSum());
+    const cats = C.categoriesFor(fType, data.settings);
+    $('f-cat-wrap').hidden = !cats.length || (has && items.every(it => itemAccount(it.product)));
+  }
+  function renderItems() {
+    if (!$('f-items')) return;
+    const box = $('f-items');
+    $('f-ptiles').querySelectorAll('.ptile').forEach(b => b.setAttribute('aria-pressed', String(items.some(it => it.product === b.dataset.p))));
+    if (!items.length) box.innerHTML = '<p class="hint" style="margin:0">Tap each product to add it as a line. Add as many as were on the order. Leave empty for costs like transport or rent.</p>';
+    else box.innerHTML = `<div class="items-head"><span></span><span>Item</span><span>Qty</span><span>${fType === 'Sale' ? 'Price' : 'Cost'} each</span><span></span></div>` +
+      items.map((it, i) => { const p = prodOf(it.product), lt = lineTotal(it); return `<div class="item" data-i="${i}">${pIcon(it.product, 32)}
+        <div class="nm"><b>${esc(it.product)}</b><small data-lt>${lt ? '= ' + fmt(lt) : ''}${p && p.unit ? (lt ? ' · ' : 'per ') + esc(p.unit) : ''}</small></div>
+        <input class="i" data-k="qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(it.qty ?? '')}" aria-label="Quantity of ${esc(it.product)}">
+        <input class="i" data-k="price" type="number" inputmode="decimal" min="0" step="any" value="${esc(it.price ?? '')}" aria-label="${fType === 'Sale' ? 'Price' : 'Cost'} per unit of ${esc(it.product)}">
+        <button type="button" class="x" data-rm="${i}" aria-label="Remove ${esc(it.product)}">×</button></div>`; }).join('') +
+      `<div class="items-tot"><span>${items.length} ${items.length === 1 ? 'item' : 'items'}</span><span id="f-items-tot">${esc(money(itemsSum()))}</span></div>`;
+    syncAmount();
   }
   $('f-ptiles').addEventListener('click', e => {
     const b = e.target.closest('.ptile'); if (!b) return;
-    $('f-ptiles').querySelectorAll('.ptile').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    $('f-product').value = b.dataset.p; $('f-product').dispatchEvent(new Event('change'));
+    const name = b.dataset.p;
+    let i = items.findIndex(it => it.product === name);
+    if (i < 0) { items.push({ product: name, qty: 1, price: lastPrice(name) }); i = items.length - 1; renderItems(); }
+    const row = $('f-items').querySelector(`.item[data-i="${i}"]`);
+    if (row) { row.scrollIntoView({ block: 'nearest' }); const q = row.querySelector('[data-k="qty"]'); q.focus(); q.select(); }
   });
-  function calcAmount() { const q = parseFloat($('f-qty').value), pr = parseFloat($('f-price').value); if (q > 0 && pr >= 0) $('f-amount').value = String(Math.round(q * pr * 100) / 100); }
-  $('f-product').addEventListener('change', () => {
-    const p = data.settings.products.find(x => x.name === $('f-product').value);
-    $('f-qty-wrap').hidden = !$('f-product').value;
-    if (!p) return;
-    $('f-unit').value = p.unit || '';
-    const cats = C.categoriesFor(fType, data.settings);
-    if (fType === 'Sale') { if (p.price) $('f-price').value = p.price; const a = productAccount(p); if (cats.includes(a)) $('f-cat').value = a; }
-    else { const a = purchaseAccount(p); if (cats.includes(a)) $('f-cat').value = a; }
-    if (!$('f-qty').value) $('f-qty').value = 1;
-    calcAmount();
+  $('f-items').addEventListener('input', e => {
+    const inp = e.target.closest('[data-k]'); if (!inp) return;
+    const row = inp.closest('.item'), it = items[+row.dataset.i]; it[inp.dataset.k] = inp.value;
+    const p = prodOf(it.product), lt = lineTotal(it);
+    row.querySelector('[data-lt]').textContent = (lt ? '= ' + fmt(lt) : '') + (p && p.unit ? (lt ? ' · ' : 'per ') + p.unit : '');
+    $('f-items-tot').textContent = money(itemsSum()); syncAmount();
   });
-  $('f-qty').addEventListener('input', calcAmount); $('f-price').addEventListener('input', calcAmount);
+  $('f-items').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; items.splice(+b.dataset.rm, 1); renderItems(); });
 
   // documents in the form
   async function showDoc() {
@@ -1148,17 +1186,19 @@ dialog.ask .acts{display:flex;gap:10px}
   function openForm(tx, type, draft) {
     editing = tx || null; draftCb = null;
     const src = tx || draft || null;
-    $('f-title').textContent = tx ? 'Edit entry' : draft ? 'Check WhatsApp order' : 'New entry';
+    editGroup = tx ? (tx.group ? data.transactions.filter(x => x.group === tx.group) : [tx]) : [];
+    items = [];
+    $('f-title').textContent = editGroup.length > 1 ? `Edit order (${editGroup.length} items)` : tx ? 'Edit entry' : draft ? 'Check WhatsApp order' : 'New entry';
     $('f-del').hidden = !tx;
     fMethod = src ? src.method : 'Cash';
     setType(src ? src.type : (type || 'Sale'));
     $('f-cat').value = src ? src.category || '' : '';
-    fillProducts(src ? src.product : '');
-    $('f-qty-wrap').hidden = !(src && src.product);
-    $('f-qty').value = src && src.qty !== '' && src.qty != null ? src.qty : '';
-    $('f-price').value = src && src.price !== '' && src.price != null ? src.price : '';
-    const p = src && data.settings.products.find(x => x.name === src.product); $('f-unit').value = p ? p.unit : '';
+    const asItem = t => ({ id: t.id, created: t.created, product: t.product, qty: t.qty === '' || t.qty == null ? '' : t.qty, price: t.price === '' || t.price == null ? (t.qty > 0 && t.amount ? Math.round(t.amount / t.qty * 100) / 100 : '') : t.price });
+    if (tx) items = C.sortTx(editGroup).filter(t => t.product).map(asItem);
+    else if (draft) items = (draft.items || (draft.product ? [draft] : [])).map(d => { const it = asItem(d); delete it.id; delete it.created; return it; });
+    fillProducts();
     $('f-amount').value = src && src.amount !== '' ? Number(src.amount) : '';
+    renderItems();
     $('f-date').value = src ? src.date : today();
     $('f-party').value = src ? src.party || '' : ''; $('f-desc').value = src ? src.description || '' : ''; $('f-ref').value = src ? src.ref || '' : '';
     $('f-ccy').textContent = data.settings.currency ? '(' + data.settings.currency + ')' : '';
@@ -1166,7 +1206,7 @@ dialog.ask .acts{display:flex;gap:10px}
     pending = null; keepDoc = tx && tx.doc ? tx.doc : null; showDoc();
     $('f-share').hidden = !tx;
     if (tx) {
-      const code = C.orderCode(tx); $('f-code').textContent = code;
+      const code = C.sortTx(editGroup).map(C.orderCode).join('\n'); $('f-code').textContent = code;
       const s = SUPPLIER_TYPES.includes(tx.type) ? supplierOf(tx.party) : null, num2 = s ? C.waNumber(s.phone || s.momo) : '';
       $('f-wa').href = 'https://wa.me/' + num2 + '?text=' + encodeURIComponent(code);
     }
@@ -1176,51 +1216,75 @@ dialog.ask .acts{display:flex;gap:10px}
   }
   $('txDlg').addEventListener('close', () => { if (pending && pending.url) URL.revokeObjectURL(pending.url); pending = null; if (draftCb) { const cb = draftCb; draftCb = null; cb(false); } });
   $('f-copy').addEventListener('click', () => { navigator.clipboard.writeText($('f-code').textContent).then(() => toast('Code copied'), () => toast('Copy not allowed here – select the code and copy')); });
+  const newId = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   $('txForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const amount = Math.round(parseFloat($('f-amount').value) * 100) / 100;
+    const useItems = isItemType() && items.length > 0;
+    if (useItems) {
+      for (const it of items) {
+        if (!(parseFloat(it.qty) > 0)) { toast('Enter the quantity for ' + it.product); return; }
+        if (it.price === '' || !(parseFloat(it.price) >= 0)) { toast('Enter the ' + (fType === 'Sale' ? 'price' : 'cost') + ' for ' + it.product); return; }
+      }
+      if (!(itemsSum() > 0)) { toast('The total must be above 0'); return; }
+    }
+    const amount = useItems ? itemsSum() : Math.round(parseFloat($('f-amount').value) * 100) / 100;
     if (!(amount > 0)) { toast('Enter an amount above 0'); $('f-amount').focus(); return; }
     if (!$('f-date').value) { toast('Pick a date'); return; }
     const cats = C.categoriesFor(fType, data.settings);
-    if (cats.length && !$('f-cat').value) { toast('Choose an account'); $('f-cat').focus(); return; }
+    const needCat = cats.length && (!useItems || !items.every(it => itemAccount(it.product)));
+    if (needCat && !$('f-cat').value) { toast('Choose an account'); $('f-cat').focus(); return; }
     if (data.settings.requireDoc && !pending && !keepDoc) {
       if (!(await ask('No supporting document is attached. Scan or attach a receipt, invoice or delivery note now?', { ok: 'Save without it', cancel: 'Attach document' }))) return;
     }
-    const withProd = (fType === 'Sale' || fType === 'Expense') && $('f-product').value;
-    const t = {
-      id: editing ? editing.id : 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      created: editing ? editing.created : Date.now(),
-      date: $('f-date').value, type: fType, category: cats.length ? $('f-cat').value : sysCat[fType],
-      description: $('f-desc').value.trim(), party: $('f-party').value.trim(), method: fMethod, amount, ref: $('f-ref').value.trim(),
-      product: withProd ? $('f-product').value : '', qty: withProd && $('f-qty').value !== '' ? Number($('f-qty').value) : '', price: withProd && $('f-price').value !== '' ? Number($('f-price').value) : '',
-      doc: keepDoc || null,
-    };
+    const base = { date: $('f-date').value, type: fType, description: $('f-desc').value.trim(), party: $('f-party').value.trim(), method: fMethod, ref: $('f-ref').value.trim(), doc: keepDoc || null };
     const form = $('txForm'); form.classList.add('busy'); $('f-save').textContent = 'Saving…';
     try {
-      if (pending) t.doc = await Docs.save(pending.blob, pending.name, pending.type);
+      if (pending) base.doc = await Docs.save(pending.blob, pending.name, pending.type);
     } catch (err) {
       form.classList.remove('busy'); $('f-save').textContent = 'Save';
-      if (!(await ask('The document could not be saved: ' + err.message + '\n\nSave the entry without it?', { ok: 'Save without it' }))) return;
-      t.doc = null;
+      if (!(await ask('The document could not be saved: ' + err.message + '\n\nSave without it?', { ok: 'Save without it' }))) return;
+      base.doc = null;
     }
     form.classList.remove('busy'); $('f-save').textContent = 'Save';
-    if (editing) data.transactions[data.transactions.findIndex(x => x.id === editing.id)] = t; else data.transactions.push(t);
+    const now = Date.now();
+    let lines;
+    if (useItems) {
+      const group = items.length > 1 ? ((editGroup.find(t => t.group) || {}).group || 'g' + now.toString(36) + Math.random().toString(36).slice(2, 5)) : '';
+      lines = items.map((it, i) => {
+        const t = Object.assign({ id: it.id || (i === 0 && editing && !editGroup.some(x => x.product) ? editing.id : newId()), created: it.created || now + i }, base,
+          { category: itemAccount(it.product) || $('f-cat').value, amount: lineTotal(it), product: it.product, qty: Number(it.qty), price: Number(it.price) });
+        if (group) t.group = group;
+        return t;
+      });
+    } else {
+      lines = [Object.assign({ id: editing ? editing.id : newId(), created: editing ? editing.created : now }, base,
+        { category: cats.length ? $('f-cat').value : sysCat[fType], amount, product: '', qty: '', price: '' })];
+    }
+    const keep = new Set(lines.map(t => t.id));
+    const drop = new Set(editGroup.map(t => t.id).filter(id => !keep.has(id)));
+    data.transactions = data.transactions.filter(t => !drop.has(t.id));
+    lines.forEach(t => { const i = data.transactions.findIndex(x => x.id === t.id); if (i >= 0) data.transactions[i] = t; else data.transactions.push(t); });
     save();
     const cb = draftCb; draftCb = null;
     closeDlg('txDlg'); render();
-    toast((editing ? 'Updated' : (fType === 'Expense' && t.product ? 'Purchase' : fType) + ' saved') + ' · ' + money(amount) + (t.doc ? '' : data.settings.requireDoc ? ' · no document' : ''));
+    const what = lines.length > 1 ? lines.length + ' items' : fType === 'Expense' && lines[0].product ? 'Purchase' : fType;
+    toast((editing ? 'Updated' : what + ' saved') + ' · ' + money(amount) + (base.doc ? '' : data.settings.requireDoc ? ' · no document' : ''));
     if (cb) cb(true);
   });
   $('f-del').addEventListener('click', async () => {
-    if (!editing || !(await ask('Delete this entry?', { ok: 'Delete', danger: true }))) return;
-    data.transactions = data.transactions.filter(x => x.id !== editing.id); save(); closeDlg('txDlg'); render(); toast('Deleted');
+    const n = editGroup.length;
+    if (!editing || !(await ask(n > 1 ? `Delete this whole order (${n} items)?` : 'Delete this entry?', { ok: 'Delete', danger: true }))) return;
+    const ids = new Set(editGroup.map(t => t.id)); ids.add(editing.id);
+    data.transactions = data.transactions.filter(x => !ids.has(x.id)); save(); closeDlg('txDlg'); render(); toast('Deleted');
   });
 
   // ------------------------------------------------------ WhatsApp orders
   let drafts = [];
   function openWa() { $('wa-out').innerHTML = ''; drafts = []; openDlg('waDlg'); setTimeout(() => $('wa-text').focus(), 50); }
   function renderDrafts() {
-    $('wa-out').innerHTML = drafts.length ? `<p class="lbl" style="margin-top:14px">Found ${drafts.length} ${drafts.length === 1 ? 'entry' : 'entries'}</p>` + drafts.map((d, i) => `
+    const open = drafts.filter(d => !d.done && d.product), together = open.length > 1 && open.every(d => d.type === open[0].type);
+    $('wa-out').innerHTML = drafts.length ? `<p class="lbl" style="margin-top:14px">Found ${drafts.length} ${drafts.length === 1 ? 'entry' : 'entries'}</p>` +
+      (together ? `<button class="btn gold block" style="margin-bottom:10px" id="wa-all">Check all ${open.length} items as one order</button>` : '') + drafts.map((d, i) => `
       <div class="draft ${d.done ? 'done' : ''}">
         <div class="hd">${d.product ? pIcon(d.product, 36) : ''}<div><b>${esc(d.type === 'Expense' && d.product ? 'Purchase' : d.type)} · ${d.amount !== '' ? esc(money(d.amount)) : 'amount?'}</b>
         <div class="muted">${esc([d.date, d.party, d.product ? d.product + (d.qty !== '' ? ' × ' + d.qty : '') + (d.price !== '' ? ' @ ' + fmt(d.price) : '') : d.category, d.method].filter(Boolean).join(' · '))}</div>
@@ -1230,6 +1294,16 @@ dialog.ask .acts{display:flex;gap:10px}
   }
   $('wa-read').addEventListener('click', () => { drafts = C.parseOrders($('wa-text').value, data.settings, data.transactions, today()); renderDrafts(); });
   $('wa-out').addEventListener('click', async e => {
+    if (e.target.closest('#wa-all')) {
+      const open = drafts.filter(d => !d.done && d.product);
+      const first = open[0], party = open.map(d => d.party).find(Boolean) || '';
+      closeDlg('waDlg');
+      const saved = await openForm(null, first.type, Object.assign({}, first, { party, items: open, amount: '' }));
+      if (saved) open.forEach(d => { d.done = true; });
+      if (drafts.some(x => !x.done)) { renderDrafts(); openDlg('waDlg'); }
+      else if (saved) { $('wa-text').value = ''; toast('WhatsApp order saved'); }
+      return;
+    }
     const b = e.target.closest('[data-draft]'); if (!b) return;
     const d = drafts[+b.dataset.draft];
     closeDlg('waDlg');
