@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E3A24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agrigessa">
+<title>Agrigessa – Sales &amp; Expenses</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#2F6B3B; --dark:#1E3A24; --gold:#D99A1E; --gold-l:#F7E5BF; --cream:#F6F2E7; --bg:#FBF9F3;
+  --ink:#1C211D; --muted:#4E5A51; --line:#E4DDCB; --red:#A3361F; --card:#FFFFFF;
+  --head:Outfit,system-ui,sans-serif; --body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--head);margin:0;color:var(--dark)}
+.top{position:sticky;top:0;z-index:5;background:var(--dark);color:var(--cream);padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;gap:12px}
+.top svg{flex:none}
+.top .name{font-family:var(--head);font-weight:600;letter-spacing:.2em;font-size:17px}
+.top .sub{font-size:12px;opacity:.8}
+main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.kpi .v{font-family:var(--head);font-size:22px;font-weight:600;margin-top:4px;color:var(--dark);word-break:break-all}
+.kpi.dark{background:var(--dark);border-color:var(--dark)}.kpi.dark .l{color:#CFE0CF}.kpi.dark .v{color:var(--cream)}
+.neg{color:var(--red)!important}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.btn{appearance:none;border:0;border-radius:12px;padding:13px 16px;min-height:48px;font-weight:600;cursor:pointer;background:var(--cream);color:var(--dark);border:1px solid var(--line)}
+.btn.pri{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.gold{background:var(--gold);color:#1C211D;border-color:var(--gold)}
+.btn.danger{background:#fff;color:var(--red);border-color:#E7C2B8}
+.btn.small{min-height:40px;padding:8px 12px;font-size:14px}
+.btn.block{width:100%}
+.sec-title{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}
+.sec-title h2{font-size:18px}
+.muted{color:var(--muted);font-size:14px}
+.list{list-style:none;margin:0;padding:0}
+.tx{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.tx:last-child{border-bottom:0}
+.tx .dot{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:13px}
+.tx .mid{flex:1;min-width:0}
+.tx .t1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .t2{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .amt{font-family:var(--head);font-weight:600;white-space:nowrap}
+.in{background:#E3EFE0;color:var(--green)}.out{background:#F6E3DC;color:var(--red)}.mv{background:var(--gold-l);color:#7A5410}
+label.f{display:block;margin-bottom:12px}
+label.f>span{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+input.i,select.i,textarea.i{width:100%;min-height:48px;border:1px solid #D5CDB8;border-radius:12px;padding:10px 12px;background:#fff}
+input.i:focus,select.i:focus,textarea.i:focus{outline:3px solid #9CC59F;border-color:var(--green)}
+.amount-in{font-family:var(--head);font-size:28px!important;font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 auto;min-height:44px;border-radius:999px;border:1px solid #D5CDB8;background:#fff;padding:8px 14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.seg.types button[data-v="Expense"][aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+.hint{font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);min-width:60px;min-height:48px;cursor:pointer;padding:4px}
+nav.tabs button[aria-current="page"]{color:var(--green)}
+nav.tabs .plus{width:52px;height:52px;border-radius:50%;background:var(--gold);color:var(--dark);display:grid;place-items:center;margin-top:-22px;box-shadow:0 4px 14px rgba(30,58,36,.25)}
+table.r{width:100%;border-collapse:collapse;font-size:15px}
+table.r td{padding:7px 2px;border-bottom:1px solid #EFE9DA}
+table.r td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.r tr.h td{font-weight:700;color:var(--dark);background:var(--cream);padding-left:8px;padding-right:8px}
+table.r tr.t td{font-weight:700;border-top:2px solid var(--dark)}
+table.r tr.big td{font-family:var(--head);font-size:17px;font-weight:700;background:#E3EFE0}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;margin:10px 0 4px}
+.bars .m{flex:1;display:flex;gap:1px;align-items:flex-end;height:100%}
+.bars .s{flex:1;background:var(--green);border-radius:3px 3px 0 0;min-height:1px}
+.bars .e{flex:1;background:var(--gold);border-radius:3px 3px 0 0;min-height:1px}
+.blabels{display:flex;gap:4px;font-size:10px;color:var(--muted)}.blabels span{flex:1;text-align:center}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+details.set{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+details.set>summary{list-style:none;padding:16px;font-family:var(--head);font-weight:600;font-size:17px;color:var(--dark);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+details.set>summary::-webkit-details-marker{display:none}
+details.set>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:.2s}
+details.set[open]>summary::after{transform:rotate(-135deg)}
+details.set .in-s{padding:0 16px 16px}
+.acc{display:grid;grid-template-columns:76px 1fr 44px;gap:6px;margin-bottom:6px;align-items:center}
+.prod{display:grid;grid-template-columns:1fr 92px;gap:6px;margin-bottom:4px}
+.prod2{display:grid;grid-template-columns:1fr 1fr 1fr 44px;gap:6px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.acc input,.prod input,.prod select,.prod2 input,.prod2 select{min-height:44px;padding:8px 10px}
+.x{width:44px;height:44px;border-radius:10px;border:1px solid #E7C2B8;background:#fff;color:var(--red);font-size:20px;cursor:pointer}
+.clsh{font-weight:700;color:var(--dark);margin:16px 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.sys{font-size:13px;color:var(--muted);columns:2;margin:6px 0 0;padding-left:18px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--dark);color:var(--cream);padding:12px 18px;border-radius:12px;font-weight:600;z-index:20;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.empty{text-align:center;padding:24px 8px;color:var(--muted)}
+.filters{display:grid;grid-template-columns:1fr 150px;gap:8px;margin-bottom:10px}
+.daygrp{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 2px}
+.warn{background:#FBEFD9;border:1px solid #EBCB8B;border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg width="40" height="40" viewBox="0 0 120 120" role="img" aria-label="Agrigessa logo">
+    <defs><clipPath id="lg"><circle cx="60" cy="60" r="54"/></clipPath></defs>
+    <circle cx="60" cy="60" r="54" fill="#F6F2E7"/>
+    <g clip-path="url(#lg)">
+      <circle cx="60" cy="56" r="17" fill="#D99A1E"/>
+      <path d="M2 80 Q60 54 118 80 L118 120 L2 120 Z" fill="#F6F2E7"/>
+      <path d="M6 80 Q60 56 114 80" stroke="#2F6B3B" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M12 95 Q60 74 108 95" stroke="#2F6B3B" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M24 109 Q60 92 96 109" stroke="#2F6B3B" stroke-width="6" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <div><div class="name" id="bizName">AGRIGESSA</div><div class="sub">Sales &amp; expense tracker</div></div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view on" id="v-home" aria-label="Home">
+  <div class="grid2">
+    <div class="kpi dark"><div class="l">Cash on hand</div><div class="v" id="k-cash">0</div></div>
+    <div class="kpi dark"><div class="l">Bank</div><div class="v" id="k-bank">0</div></div>
+  </div>
+  <div class="quick">
+    <button class="btn pri" data-new="Sale">+ Record sale</button>
+    <button class="btn gold" data-new="Expense">+ Record expense</button>
+  </div>
+  <div class="sec-title"><h2 id="h-month">This month</h2></div>
+  <div class="grid2">
+    <div class="kpi"><div class="l">Sales</div><div class="v" id="k-sales">0</div></div>
+    <div class="kpi"><div class="l">Expenses</div><div class="v" id="k-exp">0</div></div>
+    <div class="kpi"><div class="l">Profit</div><div class="v" id="k-profit">0</div></div>
+    <div class="kpi"><div class="l">Customers owe</div><div class="v" id="k-deb">0</div></div>
+  </div>
+  <div class="sec-title"><h2>Recent</h2><button class="btn small" data-go="history">See all</button></div>
+  <div class="card" style="padding:4px 12px"><ul class="list" id="recent"></ul></div>
+</section>
+
+<!-- ADD / EDIT -->
+<section class="view" id="v-add" aria-label="Add transaction">
+  <h2 id="f-title" style="margin-bottom:12px">New transaction</h2>
+  <form id="txForm" class="card" novalidate>
+    <div class="seg types" id="f-types" role="group" aria-label="Type"></div>
+    <label class="f" style="margin-top:12px"><span>Other types</span>
+      <select class="i" id="f-other"><option value="">More: transfers, loans, owner, debtors…</option></select></label>
+    <p class="hint" id="f-hint"></p>
+    <div id="f-product-wrap">
+      <label class="f"><span>Product (optional)</span><select class="i" id="f-product"></select></label>
+      <div class="row3" id="f-qty-wrap">
+        <label class="f"><span>Qty</span><input class="i" id="f-qty" type="number" inputmode="decimal" min="0" step="any"></label>
+        <label class="f"><span>Unit</span><input class="i" id="f-unit" readonly tabindex="-1" style="background:var(--cream)"></label>
+        <label class="f"><span>Unit price</span><input class="i" id="f-price" type="number" inputmode="decimal" min="0" step="any"></label>
+      </div>
+    </div>
+    <label class="f"><span>Amount <span id="f-ccy"></span></span><input class="i amount-in" id="f-amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" required></label>
+    <label class="f"><span>Date</span><input class="i" id="f-date" type="date" required></label>
+    <label class="f" id="f-cat-wrap"><span id="f-cat-label">Account</span><select class="i" id="f-cat"></select></label>
+    <div class="f" style="margin-bottom:12px"><span style="display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px" id="f-method-label">Paid by</span>
+      <div class="seg" id="f-method" role="group" aria-labelledby="f-method-label"></div></div>
+    <label class="f"><span id="f-party-label">Customer</span><input class="i" id="f-party" list="parties" autocomplete="off"></label>
+    <datalist id="parties"></datalist>
+    <label class="f"><span>Description</span><input class="i" id="f-desc" autocomplete="off"></label>
+    <label class="f"><span>Receipt / invoice no.</span><input class="i" id="f-ref" autocomplete="off"></label>
+    <button class="btn pri block" type="submit" id="f-save">Save</button>
+    <div style="display:flex;gap:10px;margin-top:10px">
+      <button class="btn block" type="button" id="f-cancel">Cancel</button>
+      <button class="btn danger block" type="button" id="f-del" hidden>Delete</button>
+    </div>
+  </form>
+</section>
+
+<!-- HISTORY -->
+<section class="view" id="v-history" aria-label="History">
+  <h2 style="margin-bottom:12px">All transactions</h2>
+  <div class="filters">
+    <label><span class="sr">Search</span><input class="i" id="h-q" type="search" placeholder="Search…"></label>
+    <label><span class="sr">Month</span><input class="i" id="h-m" type="month"></label>
+  </div>
+  <p class="muted" id="h-sum"></p>
+  <div class="card" style="padding:4px 12px"><div id="h-list"></div></div>
+</section>
+
+<!-- REPORTS -->
+<section class="view" id="v-reports" aria-label="Reports">
+  <h2 style="margin-bottom:12px">Reports</h2>
+  <div class="card">
+    <div class="grid2">
+      <label class="f" style="margin:0"><span>Year</span><select class="i" id="r-year"></select></label>
+      <label class="f" style="margin:0"><span>Period</span><select class="i" id="r-period"></select></label>
+    </div>
+  </div>
+  <div class="card"><h3>Sales vs expenses</h3>
+    <div class="bars" id="r-bars" aria-hidden="true"></div><div class="blabels" id="r-blabels" aria-hidden="true"></div>
+    <div class="legend" style="margin-top:8px"><span><i style="background:var(--green)"></i>Sales</span><span><i style="background:var(--gold)"></i>Expenses</span></div>
+  </div>
+  <div class="card"><h3 id="r-pl-h">Profit &amp; Loss</h3><table class="r" id="r-pl"></table></div>
+  <div class="card"><h3>Sales by product</h3><table class="r" id="r-prod"></table></div>
+  <div class="card"><h3 id="r-bs-h">Balance sheet</h3><table class="r" id="r-bs"></table></div>
+  <button class="btn pri block" data-export>Download Excel workbook</button>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="v-settings" aria-label="Settings">
+  <h2 style="margin-bottom:12px">Settings &amp; Excel</h2>
+
+  <details class="set" open><summary>Excel workbook</summary><div class="in-s">
+    <p class="muted" style="margin-top:0">Creates <b>Agrigessa_Accounts.xlsx</b>, with Transactions, P&amp;L, Balance Sheet, Cash Book, Bank &amp; Cash, Sales by Product, Products and Chart of Accounts. Every report is a live formula, so it keeps working if you add rows in Excel.</p>
+    <div class="grid2">
+      <label class="f"><span>Report year</span><select class="i" id="x-year"></select></label>
+      <label class="f"><span>Balance sheet date</span><input class="i" id="x-asat" type="date"></label>
+    </div>
+    <button class="btn pri block" data-export>Download Excel</button>
+    <button class="btn block" id="x-share" style="margin-top:10px" hidden>Share Excel (WhatsApp, email, OneDrive…)</button>
+    <label class="btn block" style="margin-top:10px;display:flex;align-items:center;justify-content:center;cursor:pointer">Import from Excel…<input type="file" id="x-import" accept=".xlsx" class="sr"></label>
+    <p class="hint" style="margin-top:8px">Import replaces the transactions, chart of accounts, products and opening balances on this phone with the ones in the workbook. Use it after you edit the workbook on a computer.</p>
+  </div></details>
+
+  <details class="set"><summary>Business &amp; opening balances</summary><div class="in-s">
+    <label class="f"><span>Business name</span><input class="i" id="s-biz"></label>
+    <label class="f"><span>Currency (e.g. KES, ZAR, USD)</span><input class="i" id="s-ccy" maxlength="6"></label>
+    <label class="f"><span>Opening balance date</span><input class="i" id="s-odate" type="date"></label>
+    <div class="grid2">
+      <label class="f"><span>Cash on hand</span><input class="i" id="s-ocash" type="number" inputmode="decimal" step="0.01"></label>
+      <label class="f"><span>Bank</span><input class="i" id="s-obank" type="number" inputmode="decimal" step="0.01"></label>
+      <label class="f"><span>Customers owe</span><input class="i" id="s-odeb" type="number" inputmode="decimal" step="0.01"></label>
+      <label class="f"><span>Fixed assets</span><input class="i" id="s-ofa" type="number" inputmode="decimal" step="0.01"></label>
+      <label class="f"><span>Owed to suppliers</span><input class="i" id="s-ocred" type="number" inputmode="decimal" step="0.01"></label>
+      <label class="f"><span>Loans</span><input class="i" id="s-oloan" type="number" inputmode="decimal" step="0.01"></label>
+    </div>
+    <p class="muted" id="s-ocap"></p>
+  </div></details>
+
+  <details class="set"><summary>Products (fruit &amp; veg)</summary><div class="in-s">
+    <p class="hint" style="margin-top:0">Pick a product when you record a sale and the price fills in by itself. Each product posts to a sales account.</p>
+    <div id="p-list"></div>
+    <button class="btn block" id="p-add">+ Add product</button>
+  </div></details>
+
+  <details class="set"><summary>Chart of accounts</summary><div class="in-s">
+    <p class="hint" style="margin-top:0">Rename, re-code, add or remove accounts. Each one becomes a line on the P&amp;L (or the balance sheet for fixed assets). Renaming an account updates past transactions too.</p>
+    <div id="c-list"></div>
+    <div class="clsh">System accounts (fixed)</div>
+    <ul class="sys" id="c-sys"></ul>
+  </div></details>
+
+  <details class="set"><summary>Backup &amp; data</summary><div class="in-s">
+    <div class="warn">Your records are stored <b>only on this phone</b>, in this browser. Export to Excel or download a backup every week. Clearing browser data deletes them.</div>
+    <button class="btn block" id="b-backup">Download backup (.json)</button>
+    <label class="btn block" style="margin-top:10px;display:flex;align-items:center;justify-content:center;cursor:pointer">Restore backup…<input type="file" id="b-restore" accept=".json,application/json" class="sr"></label>
+    <button class="btn danger block" id="b-clear" style="margin-top:10px">Delete all data on this phone</button>
+  </div></details>
+  <p class="muted" style="text-align:center">Agrigessa Tracker · works offline once loaded</p>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Main">
+  <button data-go="home" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-go="history"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>History</button>
+  <button data-new="Sale" aria-label="Add transaction"><span class="plus"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
+  <button data-go="reports"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</button>
+  <button data-go="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/exceljs.min.js"></script>
+<script src="core.js"></script>
+<script>
+(function () {
+  'use strict';
+  const C = window.AgriCore;
+  const KEY = 'agrigessa-tracker-v1';
+  const $ = id => document.getElementById(id);
+  const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  // ---------------------------------------------------------------- state
+  let data;
+  try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) { data = null; }
+  data = C.migrate(data && data.settings ? data : C.defaultData());
+  function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
+  save();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+  const fmt = n => { const v = Number(n) || 0; const s = Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return (v < 0 ? '-' : '') + s; };
+  const money = n => (data.settings.currency ? data.settings.currency + ' ' : '') + fmt(n);
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
+
+  // ---------------------------------------------------------- navigation
+  let current = 'home';
+  function go(view) {
+    current = view;
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
+    document.querySelectorAll('nav.tabs [data-go]').forEach(b => { if (b.dataset.go === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    render(); window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+    const n = e.target.closest('[data-new]'); if (n) { openForm(null, n.dataset.new); return; }
+    const t = e.target.closest('[data-tx]'); if (t) { openForm(data.transactions.find(x => x.id === t.dataset.tx)); return; }
+    if (e.target.closest('[data-export]')) exportExcel();
+  });
+
+  // ------------------------------------------------------------- display
+  const sign = t => { const ty = C.TYPES.find(x => x.type === t.type); return ty ? ty.flow : 0; };
+  function txItem(t) {
+    const s = sign(t), cls = s > 0 ? 'in' : s < 0 ? 'out' : 'mv';
+    const label = t.product ? t.product + (t.qty ? ' × ' + t.qty : '') : (t.category || t.type);
+    const sub = [t.type, t.party, t.method, t.description].filter(Boolean).join(' · ');
+    return `<li><button class="tx" data-tx="${esc(t.id)}"><span class="dot ${cls}" aria-hidden="true">${s > 0 ? '+' : s < 0 ? '−' : '⇄'}</span>
+      <span class="mid"><span class="t1" style="display:block">${esc(label)}</span><span class="t2" style="display:block">${esc(sub)}</span></span>
+      <span class="amt ${s < 0 ? 'neg' : ''}">${s < 0 ? '−' : ''}${fmt(t.amount)}</span></button></li>`;
+  }
+  function setV(id, v) { const el = $(id); el.textContent = money(v); el.classList.toggle('neg', v < 0); }
+
+  function renderHome() {
+    const t = today(), m0 = t.slice(0, 7) + '-01', b = C.balances(data, t), p = C.profitLoss(data, m0, t);
+    setV('k-cash', b.cash); setV('k-bank', b.bank); setV('k-sales', p.totalIncome); setV('k-exp', p.totalIncome - p.netProfit); setV('k-profit', p.netProfit); setV('k-deb', b.debtors);
+    $('h-month').textContent = MONTHS[+t.slice(5, 7) - 1] + ' ' + t.slice(0, 4);
+    const rec = C.sortTx(data.transactions).reverse().slice(0, 6);
+    $('recent').innerHTML = rec.length ? rec.map(txItem).join('') : '<li class="empty">No transactions yet. Tap <b>+ Record sale</b> to start.</li>';
+  }
+
+  function renderHistory() {
+    const q = $('h-q').value.trim().toLowerCase(), m = $('h-m').value;
+    const list = C.sortTx(data.transactions).reverse().filter(t => (!m || t.date.startsWith(m)) &&
+      (!q || [t.type, t.category, t.description, t.party, t.ref, t.product, t.method, String(t.amount)].join(' ').toLowerCase().includes(q)));
+    let inS = 0, outS = 0; list.forEach(t => { const s = sign(t); if (s > 0) inS += +t.amount; if (s < 0) outS += +t.amount; });
+    $('h-sum').textContent = `${list.length} entries · in ${money(inS)} · out ${money(outS)}`;
+    let html = '', day = '';
+    list.forEach(t => {
+      if (t.date !== day) { if (day) html += '</ul>'; day = t.date; html += `<div class="daygrp">${esc(new Date(t.date + 'T00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}</div><ul class="list">`; }
+      html += txItem(t);
+    });
+    $('h-list').innerHTML = list.length ? html + '</ul>' : '<p class="empty">Nothing found.</p>';
+  }
+
+  function years() {
+    const ys = new Set([+today().slice(0, 4)]); data.transactions.forEach(t => ys.add(+t.date.slice(0, 4)));
+    return [...ys].sort((a, b) => b - a);
+  }
+  function fillYear(sel) { const v = sel.value; sel.innerHTML = years().map(y => `<option>${y}</option>`).join(''); if (v) sel.value = v; }
+
+  function renderReports() {
+    fillYear($('r-year'));
+    const y = $('r-year').value, ps = $('r-period');
+    const pv = ps.value || 'year';
+    ps.innerHTML = '<option value="year">Whole year</option>' + MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+    ps.value = pv;
+    let from = y + '-01-01', to = y + '-12-31';
+    if (pv !== 'year') { const mm = String(pv).padStart(2, '0'); from = `${y}-${mm}-01`; to = `${y}-${mm}-31`; }
+    // bars
+    const ms = MONTHS.map((_, i) => { const mm = String(i + 1).padStart(2, '0'); const p = C.profitLoss(data, `${y}-${mm}-01`, `${y}-${mm}-31`); return [p.totalIncome, p.totalIncome - p.netProfit]; });
+    const max = Math.max(1, ...ms.flat());
+    $('r-bars').innerHTML = ms.map(([s, e]) => `<div class="m"><div class="s" style="height:${s / max * 100}%"></div><div class="e" style="height:${e / max * 100}%"></div></div>`).join('');
+    $('r-blabels').innerHTML = MONTHS.map(m => `<span>${m[0]}</span>`).join('');
+    // P&L
+    const p = C.profitLoss(data, from, to);
+    const line = (l, v, c) => `<tr class="${c || ''}"><td>${esc(l)}</td><td class="${v < 0 ? 'neg' : ''}">${fmt(v)}</td></tr>`;
+    const nz = rows => rows.filter(r => r.amount).map(r => line(r.category, r.amount)).join('');
+    $('r-pl-h').textContent = 'Profit & Loss – ' + (pv === 'year' ? y : MONTHS[pv - 1] + ' ' + y);
+    $('r-pl').innerHTML = `<tr class="h"><td colspan="2">Income</td></tr>${nz(p.income)}${p.otherIncome ? line('Other / uncategorised', p.otherIncome) : ''}${line('Total income', p.totalIncome, 't')}
+      <tr class="h"><td colspan="2">Direct costs</td></tr>${nz(p.cos)}${line('Total direct costs', p.totalCos, 't')}${line('Gross profit', p.grossProfit, 'big')}
+      <tr class="h"><td colspan="2">Operating expenses</td></tr>${nz(p.opex)}${p.otherExp ? line('Other / uncategorised', p.otherExp) : ''}${line('Total operating expenses', p.totalOpex, 't')}
+      ${line('Net profit / (loss)', p.netProfit, 'big')}`;
+    // products
+    const byP = {};
+    data.transactions.filter(t => t.type === 'Sale' && t.date >= from && t.date <= to).forEach(t => {
+      const k = t.product || '(no product)'; byP[k] = byP[k] || { q: 0, v: 0 }; byP[k].q += Number(t.qty) || 0; byP[k].v += Number(t.amount) || 0;
+    });
+    const rows = Object.entries(byP).sort((a, b) => b[1].v - a[1].v);
+    $('r-prod').innerHTML = rows.length ? rows.map(([k, o]) => `<tr><td>${esc(k)}${o.q ? ` <span class="muted">(${+o.q.toFixed(2)})</span>` : ''}</td><td>${fmt(o.v)}</td></tr>`).join('') : '<tr><td class="muted">No sales in this period.</td><td></td></tr>';
+    // balance sheet at end of period (or today if sooner)
+    const asAt = to > today() ? today() : to, b = C.balances(data, asAt);
+    $('r-bs-h').textContent = 'Balance sheet at ' + new Date(asAt + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    $('r-bs').innerHTML = `${line('Fixed assets (at cost)', b.fixedAssets)}${line('Customers owe (debtors)', b.debtors)}${line('Bank', b.bank)}${line('Cash on hand', b.cash)}${line('Total assets', b.totalAssets, 't')}
+      ${line('Owed to suppliers (creditors)', -b.creditors)}${line('Loans', -b.loans)}${line('Net assets', b.netAssets, 'big')}
+      <tr class="h"><td colspan="2">Owner's equity</td></tr>${line('Opening capital', b.openingCapital)}${line('Capital introduced', b.capitalIn)}${line('Drawings', -b.drawings)}
+      ${line('Retained profit b/f', b.profitBF)}${line('Profit this year', b.profitCY)}${line('Total equity', b.equity, 't')}
+      ${b.check ? `<tr><td colspan="2" class="neg">Out of balance by ${fmt(b.check)} – check transaction types.</td></tr>` : ''}`;
+  }
+
+  // ------------------------------------------------------------ settings
+  const num = v => (v === '' || v == null ? 0 : Number(v));
+  function renderSettings() {
+    const s = data.settings, o = s.opening;
+    $('s-biz').value = s.business; $('s-ccy').value = s.currency; $('s-odate').value = o.date;
+    $('s-ocash').value = o.cash; $('s-obank').value = o.bank; $('s-odeb').value = o.debtors; $('s-ofa').value = o.fixedAssets; $('s-ocred').value = o.creditors; $('s-oloan').value = o.loans;
+    $('s-ocap').textContent = 'Opening capital (assets − liabilities): ' + money(C.balances(data, o.date).openingCapital);
+    fillYear($('x-year')); if (!$('x-asat').value) $('x-asat').value = today();
+    renderAccounts(); renderProducts();
+    $('c-sys').innerHTML = C.SYSTEM_ACCOUNTS.map(a => `<li>${esc(a.code)} ${esc(a.name)}</li>`).join('');
+  }
+  [['s-biz', v => { data.settings.business = v.trim() || 'Agrigessa'; }], ['s-ccy', v => { data.settings.currency = v.trim().toUpperCase(); }],
+   ['s-odate', v => { if (v) data.settings.opening.date = v; }], ['s-ocash', v => { data.settings.opening.cash = num(v); }],
+   ['s-obank', v => { data.settings.opening.bank = num(v); }], ['s-odeb', v => { data.settings.opening.debtors = num(v); }],
+   ['s-ofa', v => { data.settings.opening.fixedAssets = num(v); }], ['s-ocred', v => { data.settings.opening.creditors = num(v); }],
+   ['s-oloan', v => { data.settings.opening.loans = num(v); }]]
+    .forEach(([id, fn]) => $(id).addEventListener('change', e => { fn(e.target.value); save(); renderSettings(); header(); toast('Saved'); }));
+
+  function renderAccounts() {
+    const order = (a, b) => String(a.code).localeCompare(String(b.code), undefined, { numeric: true });
+    $('c-list').innerHTML = Object.entries(C.CLASSES).map(([cls, label]) => {
+      const rows = data.settings.accounts.map((a, i) => ({ a, i })).filter(x => x.a.cls === cls).sort((x, y) => order(x.a, y.a));
+      return `<div class="clsh">${esc(label)}</div>` + rows.map(({ a, i }) =>
+        `<div class="acc"><input class="i" aria-label="Code" data-acc="${i}" data-k="code" value="${esc(a.code)}" inputmode="numeric">
+         <input class="i" aria-label="Account name" data-acc="${i}" data-k="name" value="${esc(a.name)}">
+         <button class="x" type="button" aria-label="Delete ${esc(a.name)}" data-accdel="${i}">×</button></div>`).join('') +
+        `<button class="btn small" type="button" data-accadd="${cls}">+ Add ${esc(label.toLowerCase())} account</button>`;
+    }).join('');
+  }
+  $('c-list').addEventListener('change', e => {
+    const el = e.target.closest('[data-acc]'); if (!el) return;
+    const a = data.settings.accounts[+el.dataset.acc], k = el.dataset.k, v = el.value.trim();
+    if (k === 'name') {
+      if (!v) { el.value = a.name; return; }
+      if (data.settings.accounts.some(x => x !== a && x.name === v)) { toast('That name is already used'); el.value = a.name; return; }
+      let n = 0; data.transactions.forEach(t => { if (t.category === a.name && C.categoriesFor(t.type, data.settings).includes(a.name)) { t.category = v; n++; } });
+      data.settings.products.forEach(p => { if (p.account === a.name) p.account = v; });
+      a.name = v; toast(n ? `Renamed – ${n} transactions updated` : 'Saved');
+    } else { a.code = v; toast('Saved'); }
+    save(); renderAccounts();
+  });
+  $('c-list').addEventListener('click', e => {
+    const d = e.target.closest('[data-accdel]'), ad = e.target.closest('[data-accadd]');
+    if (d) {
+      const a = data.settings.accounts[+d.dataset.accdel];
+      const used = data.transactions.filter(t => t.category === a.name).length;
+      if (used) { toast(`Used by ${used} transactions – rename it instead`); return; }
+      if (!confirm(`Delete account "${a.name}"?`)) return;
+      data.settings.accounts.splice(+d.dataset.accdel, 1); save(); renderAccounts();
+    }
+    if (ad) {
+      const cls = ad.dataset.accadd, same = data.settings.accounts.filter(a => a.cls === cls).map(a => parseInt(a.code, 10)).filter(n => !isNaN(n));
+      const base = { income: 4000, cos: 5000, opex: 6000, asset: 1510 }[cls];
+      let name = 'New account', k = 2; while (data.settings.accounts.some(a => a.name === name)) name = 'New account ' + k++;
+      data.settings.accounts.push({ code: String(same.length ? Math.max(...same) + 10 : base), name, cls }); save(); renderAccounts();
+      const inputs = $('c-list').querySelectorAll(`[data-k="name"]`); [...inputs].find(i => i.value === name)?.select();
+    }
+  });
+
+  function renderProducts() {
+    const inc = C.catsOf(data.settings).income;
+    $('p-list').innerHTML = data.settings.products.map((p, i) => `
+      <div class="prod"><input class="i" aria-label="Product name" data-p="${i}" data-k="name" value="${esc(p.name)}">
+        <select class="i" aria-label="Fruit or vegetable" data-p="${i}" data-k="kind">${['Fruit', 'Vegetable', 'Other'].map(k => `<option ${p.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div class="prod2"><input class="i" aria-label="Unit" placeholder="unit" data-p="${i}" data-k="unit" value="${esc(p.unit)}">
+        <input class="i" aria-label="Price per unit" placeholder="price" type="number" inputmode="decimal" step="0.01" data-p="${i}" data-k="price" value="${p.price || ''}">
+        <select class="i" aria-label="Sales account" data-p="${i}" data-k="account"><option value="">Auto</option>${inc.map(a => `<option ${p.account === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
+        <button class="x" type="button" aria-label="Delete ${esc(p.name)}" data-pdel="${i}">×</button></div>`).join('');
+  }
+  $('p-list').addEventListener('change', e => {
+    const el = e.target.closest('[data-p]'); if (!el) return;
+    const p = data.settings.products[+el.dataset.p], k = el.dataset.k;
+    if (k === 'name') {
+      const v = el.value.trim(); if (!v) { el.value = p.name; return; }
+      data.transactions.forEach(t => { if (t.product === p.name) t.product = v; }); p.name = v;
+    } else if (k === 'price') p.price = num(el.value); else p[k] = el.value;
+    save(); toast('Saved');
+  });
+  $('p-list').addEventListener('click', e => {
+    const d = e.target.closest('[data-pdel]'); if (!d) return;
+    const p = data.settings.products[+d.dataset.pdel];
+    if (!confirm(`Remove "${p.name}" from the product list? Past sales keep the name.`)) return;
+    data.settings.products.splice(+d.dataset.pdel, 1); save(); renderProducts();
+  });
+  $('p-add').addEventListener('click', () => { data.settings.products.push({ name: 'New product', kind: 'Vegetable', unit: 'kg', price: 0 }); save(); renderProducts(); const ins = $('p-list').querySelectorAll('[data-k="name"]'); ins[ins.length - 1].select(); });
+
+  // ---------------------------------------------------------------- form
+  let editing = null, fType = 'Sale', fMethod = 'Cash';
+  const sysCat = { 'Debtor Receipt': 'Debtors', 'Creditor Payment': 'Creditors', 'Capital In': 'Owner', 'Drawings': 'Owner', 'Loan Received': 'Loan', 'Loan Repayment': 'Loan', 'Transfer to Bank': 'Transfer', 'Transfer to Cash': 'Transfer' };
+  $('f-types').innerHTML = ['Sale', 'Expense', 'Asset Purchase'].map(t => `<button type="button" data-v="${t}">${t === 'Asset Purchase' ? 'Asset' : t}</button>`).join('');
+  $('f-other').innerHTML += C.TYPES.filter(t => !['Sale', 'Expense', 'Asset Purchase'].includes(t.type)).map(t => `<option>${t.type}</option>`).join('');
+  function productAccount(p) { return p.account || (p.kind === 'Fruit' ? 'Fruit sales' : p.kind === 'Vegetable' ? 'Vegetable sales' : ''); }
+
+  function setType(type, keep) {
+    fType = type; const T = C.TYPES.find(t => t.type === type);
+    $('f-types').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === type)));
+    $('f-other').value = ['Sale', 'Expense', 'Asset Purchase'].includes(type) ? '' : type;
+    $('f-hint').textContent = T.hint;
+    const cats = C.categoriesFor(type, data.settings);
+    $('f-cat-wrap').hidden = !cats.length;
+    const prev = $('f-cat').value;
+    $('f-cat').innerHTML = '<option value="">Choose account…</option>' + cats.map(c => `<option>${esc(c)}</option>`).join('');
+    if (keep && cats.includes(prev)) $('f-cat').value = prev;
+    $('f-cat-label').textContent = type === 'Sale' ? 'Sales account' : type === 'Asset Purchase' ? 'Asset account' : 'Expense account';
+    $('f-product-wrap').hidden = type !== 'Sale';
+    if (!T.methods.includes(fMethod)) fMethod = T.methods[0];
+    const mLabel = { Cash: 'Cash', Bank: 'Bank / mobile money', Credit: type === 'Sale' ? 'On credit (owes me)' : 'On credit (I owe)' };
+    $('f-method').innerHTML = T.methods.map(m => `<button type="button" data-v="${m}" aria-pressed="${m === fMethod}">${mLabel[m]}</button>`).join('');
+    $('f-method-label').textContent = type.startsWith('Transfer') ? 'From' : T.flow > 0 ? 'Received into' : 'Paid from';
+    $('f-party-label').textContent = T.flow > 0 && type !== 'Loan Received' && type !== 'Capital In' ? 'Customer' : type === 'Loan Received' || type === 'Loan Repayment' ? 'Lender' : 'Supplier / payee';
+    const parties = [...new Set(data.transactions.filter(t => sign(t) === T.flow && t.party).map(t => t.party))].sort();
+    $('parties').innerHTML = parties.map(p => `<option value="${esc(p)}">`).join('');
+  }
+  $('f-types').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setType(b.dataset.v); });
+  $('f-other').addEventListener('change', e => { if (e.target.value) setType(e.target.value); else setType('Sale'); });
+  $('f-method').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fMethod = b.dataset.v; $('f-method').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+  function fillProducts(sel) {
+    const ps = data.settings.products;
+    const group = k => ps.filter(p => p.kind === k).map(p => `<option ${p.name === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+    const extra = sel && !ps.some(p => p.name === sel) ? `<option selected>${esc(sel)}</option>` : '';
+    $('f-product').innerHTML = `<option value="">— none —</option>${extra}<optgroup label="Fruit">${group('Fruit')}</optgroup><optgroup label="Vegetables">${group('Vegetable')}</optgroup>${ps.some(p => p.kind === 'Other') ? `<optgroup label="Other">${group('Other')}</optgroup>` : ''}`;
+  }
+  function calcAmount() { const q = parseFloat($('f-qty').value), pr = parseFloat($('f-price').value); if (q > 0 && pr >= 0) $('f-amount').value = (Math.round(q * pr * 100) / 100).toFixed(2); }
+  $('f-product').addEventListener('change', () => {
+    const p = data.settings.products.find(x => x.name === $('f-product').value);
+    $('f-qty-wrap').hidden = !$('f-product').value;
+    if (!p) return;
+    $('f-unit').value = p.unit || ''; if (p.price) $('f-price').value = p.price;
+    const acc = productAccount(p); if (acc && C.categoriesFor('Sale', data.settings).includes(acc)) $('f-cat').value = acc;
+    if (!$('f-qty').value) $('f-qty').value = 1;
+    calcAmount();
+  });
+  $('f-qty').addEventListener('input', calcAmount); $('f-price').addEventListener('input', calcAmount);
+
+  function openForm(tx, type) {
+    editing = tx || null;
+    $('f-title').textContent = tx ? 'Edit transaction' : 'New transaction';
+    $('f-del').hidden = !tx;
+    fMethod = tx ? tx.method : 'Cash';
+    setType(tx ? tx.type : (type || 'Sale'));
+    $('f-cat').value = tx ? tx.category : '';
+    fillProducts(tx ? tx.product : '');
+    $('f-qty-wrap').hidden = !(tx && tx.product);
+    $('f-qty').value = tx && tx.qty !== '' && tx.qty != null ? tx.qty : '';
+    $('f-price').value = tx && tx.price !== '' && tx.price != null ? tx.price : '';
+    const p = tx && data.settings.products.find(x => x.name === tx.product); $('f-unit').value = p ? p.unit : '';
+    $('f-amount').value = tx ? Number(tx.amount).toFixed(2) : '';
+    $('f-date').value = tx ? tx.date : today();
+    $('f-party').value = tx ? tx.party : ''; $('f-desc').value = tx ? tx.description : ''; $('f-ref').value = tx ? tx.ref : '';
+    $('f-ccy').textContent = data.settings.currency ? '(' + data.settings.currency + ')' : '';
+    go('add');
+    if (!tx) setTimeout(() => $(fType === 'Sale' ? 'f-product' : 'f-amount').focus(), 50);
+  }
+  $('txForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const amount = Math.round(parseFloat($('f-amount').value) * 100) / 100;
+    if (!(amount > 0)) { toast('Enter an amount above 0'); $('f-amount').focus(); return; }
+    if (!$('f-date').value) { toast('Pick a date'); return; }
+    const cats = C.categoriesFor(fType, data.settings);
+    if (cats.length && !$('f-cat').value) { toast('Choose an account'); $('f-cat').focus(); return; }
+    const isSale = fType === 'Sale' && $('f-product').value;
+    const t = {
+      id: editing ? editing.id : 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      created: editing ? editing.created : Date.now(),
+      date: $('f-date').value, type: fType, category: cats.length ? $('f-cat').value : sysCat[fType],
+      description: $('f-desc').value.trim(), party: $('f-party').value.trim(), method: fMethod, amount, ref: $('f-ref').value.trim(),
+      product: isSale ? $('f-product').value : '', qty: isSale && $('f-qty').value !== '' ? Number($('f-qty').value) : '', price: isSale && $('f-price').value !== '' ? Number($('f-price').value) : '',
+    };
+    if (editing) data.transactions[data.transactions.findIndex(x => x.id === editing.id)] = t; else data.transactions.push(t);
+    save(); toast(editing ? 'Updated' : `${fType} saved · ${money(amount)}`);
+    if (!editing && confirm('Saved. Record another ' + fType.toLowerCase() + '?')) { openForm(null, fType); return; }
+    go(editing ? 'history' : 'home');
+  });
+  $('f-cancel').addEventListener('click', () => go(editing ? 'history' : 'home'));
+  $('f-del').addEventListener('click', () => {
+    if (!editing || !confirm('Delete this transaction?')) return;
+    data.transactions = data.transactions.filter(x => x.id !== editing.id); save(); toast('Deleted'); go('history');
+  });
+
+  // ------------------------------------------------------- excel & data
+  async function makeFile() {
+    const year = +($('x-year').value || today().slice(0, 4)), asAt = $('x-asat').value || today();
+    const wb = C.buildWorkbook(window.ExcelJS, data, { year, asAt });
+    const buf = await wb.xlsx.writeBuffer();
+    const name = (data.settings.business || 'Agrigessa').replace(/[^\w-]+/g, '_') + `_Accounts_${asAt}.xlsx`;
+    return new File([buf], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  function download(file) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+  async function exportExcel() {
+    if (!window.ExcelJS) { toast('Excel library not loaded – open the app online once'); return; }
+    toast('Building workbook…');
+    try { download(await makeFile()); toast('Excel downloaded'); } catch (err) { console.error(err); toast('Could not build Excel: ' + err.message); }
+  }
+  if (navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })] })) {
+    $('x-share').hidden = false;
+    $('x-share').addEventListener('click', async () => {
+      try { const f = await makeFile(); await navigator.share({ files: [f], title: f.name }); } catch (err) { if (err.name !== 'AbortError') toast('Share failed: ' + err.message); }
+    });
+  }
+  $('x-import').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const { data: d, problems } = await C.readWorkbook(window.ExcelJS, await f.arrayBuffer(), data);
+      if (!confirm(`Import ${d.transactions.length} transactions from "${f.name}"? This replaces the ${data.transactions.length} on this phone.` + (problems.length ? `\n\n${problems.length} rows will be skipped:\n` + problems.slice(0, 5).join('\n') : ''))) return;
+      data = C.migrate(d); save(); header(); render(); toast('Imported ' + d.transactions.length + ' transactions');
+    } catch (err) { console.error(err); toast('Import failed: ' + err.message); }
+  });
+  $('b-backup').addEventListener('click', () => download(new File([JSON.stringify(data, null, 1)], `agrigessa-backup-${today()}.json`, { type: 'application/json' })));
+  $('b-restore').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text()); if (!d.settings || !Array.isArray(d.transactions)) throw new Error('not an Agrigessa backup');
+      if (!confirm(`Restore ${d.transactions.length} transactions? This replaces everything on this phone.`)) return;
+      data = C.migrate(d); save(); header(); render(); toast('Backup restored');
+    } catch (err) { toast('Restore failed: ' + err.message); }
+  });
+  $('b-clear').addEventListener('click', () => {
+    if (!confirm('Delete ALL transactions and settings on this phone? Download a backup first.')) return;
+    if (prompt('Type DELETE to confirm') !== 'DELETE') return;
+    data = C.defaultData(); save(); header(); render(); toast('All data deleted');
+  });
+
+  // ------------------------------------------------------------- render
+  function header() { $('bizName').textContent = (data.settings.business || 'Agrigessa').toUpperCase(); }
+  function render() {
+    if (current === 'home') renderHome(); else if (current === 'history') renderHistory();
+    else if (current === 'reports') renderReports(); else if (current === 'settings') renderSettings();
+  }
+  $('h-q').addEventListener('input', renderHistory); $('h-m').addEventListener('change', renderHistory);
+  $('r-year').addEventListener('change', renderReports); $('r-period').addEventListener('change', renderReports);
+  window.addEventListener('storage', e => { if (e.key === KEY) { data = C.migrate(JSON.parse(e.newValue)); render(); } });
+  header(); render();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  window.__agri = { get data() { return data; } };
+})();
+</script>
+</body>
+</html>

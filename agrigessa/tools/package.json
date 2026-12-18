@@ -1,0 +1,9 @@
+{
+  "name": "agrigessa-tools",
+  "private": true,
+  "description": "Builds and verifies the Agrigessa Excel workbooks",
+  "scripts": {
+    "build": "node make-workbooks.js"
+  },
+  "dependencies": { "exceljs": "^4.4.0" }
+}

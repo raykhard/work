@@ -1,0 +1,54 @@
+# Agrigessa – Sales & Expense Tracker
+
+A mobile web app (installs to the phone's home screen, works offline) for recording
+fruit & vegetable sales, expenses and money movements. One tap exports a
+**formula-driven Excel workbook** with:
+
+| Sheet | What it shows |
+|---|---|
+| Transactions | Every entry, one row each (drop-downs for Type, Account, Method, Product) |
+| P&L | Income, direct costs, gross profit, operating expenses, net profit – by month |
+| Balance Sheet | Fixed assets, debtors, bank, cash, creditors, loans, owner's equity + a balance check |
+| Cash Book | Two-column (cash & bank) cash book with running balances |
+| Bank & Cash | Monthly opening / in / out / closing for cash and bank, plus bank & cash-count reconciliation |
+| Sales by Product | Value per product per month, yearly quantity and average price |
+| Products | Fruit & veg price list |
+| Chart of Accounts | Editable accounts (codes 1xxx assets … 6xxx expenses) + fixed system accounts |
+| Settings | Business name, currency, report year, balance sheet date, opening balances |
+
+Every report is a live formula reading the Transactions sheet, so rows added
+directly in Excel flow through. A workbook edited in Excel can be imported back
+into the app (Settings › Import from Excel).
+
+## Use it
+
+1. Host this folder on any static HTTPS host (GitHub Pages, Netlify, Cloudflare Pages, SharePoint/OneDrive won't work).
+2. Open the URL on the phone → browser menu → **Add to Home Screen**.
+3. Settings › Business & opening balances: set currency and opening balances.
+4. Record sales and expenses. Export to Excel weekly (or **Share** it straight to email/WhatsApp/OneDrive).
+
+`excel/Agrigessa_Accounts_Template.xlsx` is a blank workbook; `Agrigessa_Accounts_Demo.xlsx` has a year of sample data.
+
+## How entries post
+
+| Type | Cash/Bank | Other effect |
+|---|---|---|
+| Sale | + (or Debtors if Credit) | Income account |
+| Expense | − (or Creditors if Credit) | Expense account |
+| Debtor Receipt / Creditor Payment | + / − | Debtors / Creditors down |
+| Asset Purchase | − (or Creditors) | Fixed assets up (at cost, no depreciation) |
+| Capital In / Drawings | + / − | Owner's equity |
+| Loan Received / Loan Repayment | + / − | Loans (record interest as an Expense) |
+| Transfer to Bank / to Cash | moves between cash and bank | – |
+
+## Limits (by design, for now)
+
+- Data lives in the phone's browser storage – back up (Excel or JSON) regularly. No multi-user sync.
+- No VAT, depreciation, stock valuation or accruals beyond debtors/creditors – year-end adjustments are for the accountant.
+- New accounts added only inside Excel's Chart of Accounts sheet don't get their own P&L line until re-exported from the app; their amounts appear in "Other / uncategorised".
+
+## Developer notes
+
+- `core.js` – model, report maths and the Excel builder/reader (shared by app and Node).
+- `tools/verify.js` – recalculates the demo workbook (LibreOffice) and checks every key figure against the app's maths.
+- Rebuild workbooks: `cd tools && npm i && node make-workbooks.js`.
