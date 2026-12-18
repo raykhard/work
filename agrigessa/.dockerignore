@@ -1,0 +1,10 @@
+**/node_modules
+server/data
+server/.env
+excel
+backend
+tools
+*.zip
+*.png.tmp
+Agrigessa-App.html
+.git

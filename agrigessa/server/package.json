@@ -1,0 +1,14 @@
+{
+  "name": "agrigessa-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agrigessa sales & expenses – shared books server (email + SMS)",
+  "main": "server.js",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.7"
+  }
+}

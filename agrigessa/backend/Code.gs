@@ -297,70 +297,14 @@ function book_Data_() {
   return AgriCore.migrate({ version: 2, settings: readSettings_().settings || AgriCore.defaultData().settings, transactions: tx });
 }
 
-// ---- email builders
-const H = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function shell_(s, title, inner) {
-  return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:620px;margin:0 auto;color:#1C211D">
-  <div style="background:#1E3A24;color:#F6F2E7;padding:18px 22px;border-bottom:4px solid #D99A1E">
-    <div style="font-size:18px;font-weight:bold;letter-spacing:3px">${H(String(s.business || 'Agrigessa').toUpperCase())}</div>
-    <div style="font-size:13px;opacity:.85">${H(title)}</div></div>
-  <div style="padding:20px 22px;background:#FBF9F3">${inner}</div>
-  <div style="padding:12px 22px;font-size:12px;color:#4E5A51">${H(s.business || 'Agrigessa')}${s.email ? ' · ' + H(s.email) : ''}</div></div>`;
-}
-const TD = 'padding:8px 6px;border-bottom:1px solid #E4DDCB';
-function table_(head, rows, foot) {
-  return `<table style="width:100%;border-collapse:collapse;font-size:14px"><tr>${head.map((h, i) => `<th style="${TD};text-align:${i ? 'right' : 'left'};background:#F6F2E7">${H(h)}</th>`).join('')}</tr>` +
-    rows.map(r => `<tr>${r.map((c, i) => `<td style="${TD};text-align:${i ? 'right' : 'left'}">${H(c)}</td>`).join('')}</tr>`).join('') +
-    (foot ? `<tr>${foot.map((c, i) => `<td style="padding:10px 6px;font-weight:bold;border-top:2px solid #1E3A24;text-align:${i ? 'right' : 'left'}">${H(c)}</td>`).join('')}</tr>` : '') + '</table>';
-}
+// ---- email: content comes from Core.gs (AgriCore.emailContent); recipients from here
 function buildMail_(kind, p, to, data) {
-  const s = data.settings, c = s.currency ? s.currency + ' ' : '', N = AgriCore.fmtN, base = { name: s.business || 'Agrigessa', replyTo: s.email || '' };
-  if (kind === 'invoice') {
-    const v = AgriCore.invoiceInfo(data, p.ids || []);
-    const rows = v.lines.map(l => [l.item, l.qty !== '' && l.qty != null ? N(l.qty) + (l.unit ? ' ' + l.unit : '') : '', l.price !== '' && l.price != null ? N(l.price) : '', N(l.amount)]);
-    const inner = `<p style="margin:0 0 4px"><b>${H(v.kind)} ${H(v.number)}</b></p><p style="margin:0 0 16px;color:#4E5A51">Date ${H(AgriCore.dmy(v.date))}${v.party ? ' · To ' + H(v.party) : ''}</p>` +
-      table_(['Item', 'Qty', 'Price', 'Amount'], rows, ['Total', '', '', c + N(v.total)]) +
-      `<p style="margin:16px 0 0;font-size:15px"><b>${v.paid ? 'Paid – thank you.' : 'Amount due: ' + H(c + N(v.total))}</b></p>` +
-      (!v.paid || v.owed > 0 ? `<p style="margin:6px 0 0">Total balance owed to ${H(v.business)}: <b>${H(c + N(v.owed))}</b></p>` : '') +
-      (v.note ? `<p style="margin:16px 0 0;color:#4E5A51">${H(v.note)}</p>` : '');
-    return Object.assign(base, { to, subject: `${v.business} ${v.kind.toLowerCase()} ${v.number}`, html: shell_(s, v.kind, inner), text: AgriCore.invoiceText(data, p.ids || []) });
-  }
-  if (kind === 'order') {
-    const sup = (s.suppliers || []).find(x => x.name === p.supplier) || { name: p.supplier };
-    const rows = (p.items || []).filter(i => i.product).map(i => [i.product, N(i.qty) + (i.unit ? ' ' + i.unit : '')]);
-    if (!rows.length) return null;
-    const inner = `<p style="margin:0 0 12px">Dear ${H(sup.name)},</p><p style="margin:0 0 12px">Please supply the following${p.needBy ? ' by <b>' + H(AgriCore.dmy(p.needBy)) + '</b>' : ''}:</p>` +
-      table_(['Item', 'Quantity'], rows) + (p.note ? `<p style="margin:14px 0 0">${H(p.note)}</p>` : '') +
-      `<p style="margin:14px 0 0">Please confirm the price and delivery. Thank you.</p>`;
-    return Object.assign(base, { to, subject: `Order from ${s.business || 'Agrigessa'}${p.needBy ? ' – needed by ' + AgriCore.dmy(p.needBy) : ''}`, html: shell_(s, 'Purchase order', inner), text: AgriCore.orderText(s, sup.name, p.items || [], p.note, p.needBy) });
-  }
-  if (kind === 'alert') {
-    const rcpt = directors_(data).filter(e => e !== String(p.who || '').toLowerCase());
-    if (!rcpt.length) return null;
-    const byId = {}; data.transactions.forEach(t => { byId[t.id] = t; });
-    const lines = (p.ids || []).map(id => byId[id]).filter(Boolean);
-    if (!lines.length && !(p.deleted || []).length) return null;
-    const rows = lines.map(t => [AgriCore.dmy(t.date) + ' · ' + (t.type === 'Expense' && t.product ? 'Purchase' : t.type) + (t.party ? ' · ' + t.party : ''), (t.product ? t.product + (t.qty !== '' ? ' × ' + N(t.qty) : '') : t.category || ''), N(t.amount)]);
-    const inner = `<p style="margin:0 0 12px"><b>${H(p.who || 'Someone')}</b> recorded ${lines.length} ${lines.length === 1 ? 'entry' : 'entries'}${(p.deleted || []).length ? ' and deleted ' + p.deleted.length : ''}.</p>` +
-      (rows.length ? table_(['Entry', 'Item / account', 'Amount'], rows) : '') +
-      `<p style="margin:14px 0 0;color:#4E5A51">Cash now ${H(c + N(AgriCore.balances(data, '9999-12-31').cash))} · ${H(s.bankName || 'Bank')} ${H(c + N(AgriCore.balances(data, '9999-12-31').bank))}</p>`;
-    return Object.assign(base, { to: rcpt.join(','), subject: `${s.business || 'Agrigessa'}: ${lines.length} new ${lines.length === 1 ? 'entry' : 'entries'} by ${String(p.who || '').split('@')[0] || 'someone'}`, html: shell_(s, 'New entries', inner), text: rows.map(r => r.join(' – ')).join('\n') });
-  }
-  if (kind === 'weekly') {
-    const w = AgriCore.weeklyFigures(data, p.end || new Date().toISOString().slice(0, 10));
-    const rcpt = cleanList_(s.mail && s.mail.weeklyTo).length ? cleanList_(s.mail.weeklyTo) : directors_(data);
-    const kpi = (l, v) => `<td style="padding:10px;background:#fff;border:1px solid #E4DDCB;width:33%"><div style="font-size:11px;color:#4E5A51;text-transform:uppercase">${H(l)}</div><div style="font-size:17px;font-weight:bold;color:${v < 0 ? '#A3361F' : '#1E3A24'}">${H(c + N(v))}</div></td>`;
-    const inner = `<p style="margin:0 0 12px">Week ${H(AgriCore.dmy(w.from))} – ${H(AgriCore.dmy(w.to))} · ${w.entries} entries</p>
-      <table style="width:100%;border-collapse:separate;border-spacing:6px"><tr>${kpi('Sales', w.sales)}${kpi('Costs', w.costs)}${kpi('Profit', w.profit)}</tr><tr>${kpi('Cash', w.cash)}${kpi(w.bankName || 'Bank', w.bank)}${kpi('Owed to us', w.debtors.reduce((a, x) => a + x.amount, 0))}</tr></table>` +
-      (w.products.length ? '<h3 style="font-size:15px;margin:18px 0 6px">Sales by product</h3>' + table_(['Product', 'Qty', 'Amount'], w.products.map(x => [x.name, N(x.qty), N(x.amount)])) : '') +
-      (w.debtors.length ? '<h3 style="font-size:15px;margin:18px 0 6px">Customers who owe</h3>' + table_(['Customer', 'Owes'], w.debtors.map(x => [x.name, N(x.amount)])) : '') +
-      (w.creditors.length ? '<h3 style="font-size:15px;margin:18px 0 6px">We owe suppliers</h3>' + table_(['Supplier', 'Owed'], w.creditors.map(x => [x.name, N(x.amount)])) : '') +
-      (w.missingDocs ? `<p style="margin:16px 0 0;color:#A3361F">${w.missingDocs} of this week's entries have no supporting document.</p>` : '');
-    return Object.assign(base, { to: rcpt.join(','), subject: `${s.business || 'Agrigessa'} weekly summary ${AgriCore.dmy(w.from)} – ${AgriCore.dmy(w.to)}`, html: shell_(s, 'Weekly summary', inner),
-      text: `Sales ${N(w.sales)} · Costs ${N(w.costs)} · Profit ${N(w.profit)} · Cash ${N(w.cash)} · ${w.bankName || 'Bank'} ${N(w.bank)}` });
-  }
-  if (kind === 'test') return Object.assign(base, { to, subject: `${s.business || 'Agrigessa'} – test email`, html: shell_(s, 'Test email', '<p style="margin:0">Email from the Agrigessa app is working.</p>'), text: 'Email from the Agrigessa app is working.' });
-  return null;
+  let rcpt = to;
+  if (kind === 'alert') { const r = directors_(data).filter(e => e !== String(p.who || '').toLowerCase()); if (!r.length) return null; rcpt = r.join(','); }
+  if (kind === 'weekly') { const s = data.settings; rcpt = (cleanList_(s.mail && s.mail.weeklyTo).length ? cleanList_(s.mail.weeklyTo) : directors_(data)).join(','); }
+  const m = AgriCore.emailContent(kind, p, data);
+  if (!m) return null;
+  m.to = rcpt; return m;
 }
 
 function installTriggers_() {

@@ -261,6 +261,8 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     <button class="btn pri block" data-export>Download Excel</button>
     <label class="btn block" style="margin-top:10px">Import from Excel…<input type="file" id="x-import" accept=".xlsx" class="sr"></label>
     <p class="hint" style="margin-top:8px">Import replaces the entries, suppliers, products, chart of accounts and opening balances with the ones in the workbook. Supporting documents stay linked through the Entry ID column.</p>
+    <button class="btn pri block" id="x-install" hidden style="margin-bottom:10px">Install the app on this device</button>
+    <p class="hint" id="x-ios" hidden style="margin:0 0 10px">To install on iPhone or iPad: open this page in <b>Safari</b>, tap <b>Share</b> (the square with an arrow), then <b>Add to Home Screen</b>.</p>
     <button class="btn block" id="x-app" hidden>Download the app for offline use (.html)</button>
     <p class="hint" id="x-app-note" hidden style="margin-top:8px">The offline app keeps its own records on the device it is opened on. Move records between it and this shared version with Excel or a backup file.</p>
   </div></details>
@@ -293,13 +295,14 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     <p class="muted" style="margin-top:0" id="share-note"></p>
     <ul class="list" id="ppl-list"></ul>
     <button class="btn pri block" id="ppl-add" type="button">+ Add a person</button>
+    <div class="grid2" id="me-acts" hidden style="margin-top:10px"><button class="btn small" id="me-pw" type="button">Change my password</button><button class="btn small" id="me-out" type="button">Sign out</button></div>
   </div></details>
 
-  <details class="set" id="mail-sec"><summary>Email</summary><div class="in-s">
+  <details class="set" id="mail-sec"><summary id="mail-sum-h">Email</summary><div class="in-s">
     <p class="muted" style="margin-top:0" id="mail-note"></p>
     <table class="r" id="mail-sum"></table>
     <button class="btn block" id="mail-edit" type="button" style="margin-top:12px">Edit email settings</button>
-    <div class="grid2" id="mail-acts" style="margin-top:10px"><button class="btn small" id="mail-test" type="button">Send test email</button><button class="btn small" id="mail-week" type="button">Send weekly summary now</button></div>
+    <div class="grid2" id="mail-acts" style="margin-top:10px"><button class="btn small" id="mail-test" type="button">Send test email</button><button class="btn small" id="mail-week" type="button">Send weekly summary now</button><button class="btn small" id="sms-test" type="button" hidden>Send a text (SMS)</button></div>
     <div id="mail-box" style="margin-top:12px"></div>
   </div></details>
 
@@ -369,7 +372,7 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
         <div class="code" id="f-code"></div>
         <div class="grid2"><button type="button" class="btn small" id="f-copy">Copy code</button><a class="btn small" id="f-wa" target="_blank" rel="noopener">Send code on WhatsApp</a></div>
         <div id="f-inv" hidden style="margin-top:12px"><span class="lbl" id="f-inv-l">Invoice</span>
-          <div class="grid2"><a class="btn small" id="f-inv-wa" target="_blank" rel="noopener">WhatsApp to customer</a><button type="button" class="btn small" id="f-inv-mail">Email to customer</button></div></div>
+          <div class="grid2"><a class="btn small" id="f-inv-wa" target="_blank" rel="noopener">WhatsApp to customer</a><button type="button" class="btn small" id="f-inv-mail">Email to customer</button><button type="button" class="btn small" id="f-inv-sms" hidden>Text (SMS) to customer</button></div></div>
       </div>
     </div>
     <div class="sh-foot">
@@ -486,7 +489,7 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
       <label class="f"><span>Supplier's email (for email orders)</span><input class="i" id="ord-to" type="email" inputmode="email" autocomplete="off"></label>
       <span class="lbl">Message</span><div class="code" id="ord-prev"></div>
     </div>
-    <div class="sh-foot"><button class="btn" type="button" data-close>Close</button><a class="btn" id="ord-wa" target="_blank" rel="noopener">WhatsApp</a><button class="btn pri" type="submit">Email</button></div>
+    <div class="sh-foot"><button class="btn" type="button" data-close>Close</button><a class="btn" id="ord-wa" target="_blank" rel="noopener">WhatsApp</a><button class="btn" type="button" id="ord-sms" hidden>SMS</button><button class="btn pri" type="submit">Email</button></div>
   </form>
 </dialog>
 
@@ -536,7 +539,10 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
   // Two ways to share the books:
   //  • claude.ai page: settings in ledger/settings, one document per entry in ledger/main/tx.
   //  • Google Sheet backend (page served by Apps Script): google.script.run.api(...).
-  const GAS = !!(window.google && google.script && google.script.run);
+  //  • Agrigessa server (server/server.js): same actions over fetch('/api/call').
+  const SERVER = !!window.AGRI_SERVER;
+  const GAS = SERVER || !!(window.google && google.script && google.script.run);
+  let srv = { mail: false, sms: false, role: '', from: '' };
   let cloud = null, cloudKind = '', cloudReady = false, cloudRO = false, synced = { settings: null, tx: {} }, queue = Promise.resolve();
   const setSync = (t, warn) => { const el = $('sync'); el.textContent = t; el.classList.toggle('warn', !!warn); };
   function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
@@ -596,7 +602,13 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
   let gst; try { gst = JSON.parse(localStorage.getItem(SKEY)); } catch (e) { gst = null; }
   if (!gst || !gst.synced) gst = { since: 0, synced: { settings: null, tx: {} } };
   const saveG = () => { try { localStorage.setItem(SKEY, JSON.stringify(gst)); } catch (e) {} };
-  const gas = (action, p) => new Promise((res, rej) => google.script.run
+  const gas = (action, p) => SERVER ? fetch('api/call', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, payload: p || {} }) })
+    .then(r => r.json().catch(() => ({})).then(j => {
+      if (r.status === 401 || (r.status === 403 && j.mustChange)) { location.replace('login'); throw new Error('Please sign in'); }
+      if (!r.ok) throw new Error(j.error || 'Server error ' + r.status);
+      return j.result;
+    }))
+    : new Promise((res, rej) => google.script.run
     .withSuccessHandler(r => { try { res(JSON.parse(r)); } catch (e) { rej(e); } })
     .withFailureHandler(err => rej(err instanceof Error ? err : new Error(String(err && err.message || err))))
     .api(action, JSON.stringify(p || {})));
@@ -662,18 +674,19 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
       const changed = mergeRemote(r);
       if (!cloudReady) {
         cloudReady = true; cloudKind = 'gas'; setSync('Saved · shared');
-        $('store-note').innerHTML = 'Records are saved in the company\'s <b>Google Sheet</b>. Everyone the sheet is shared with sees and changes the same records. Entries made without internet are sent when the connection returns.';
+        $('store-note').innerHTML = SERVER ? 'Records are saved on the <b>Agrigessa server</b>. Everyone who signs in sees and changes the same records. Entries made without internet are sent when the connection returns.'
+          : 'Records are saved in the company\'s <b>Google Sheet</b>. Everyone the sheet is shared with sees and changes the same records. Entries made without internet are sent when the connection returns.';
       } else if (!gasBusy) setSync('Saved · shared');
       if (changed || r.tx.length || r.deleted.length) { header(); render(); }
       pushGas();
     } catch (err) {
       setSync(cloudReady ? 'Offline – showing saved copy' : 'Can\'t reach the books', true);
-      if (!cloudReady && /authoriz|permission|access/i.test(err.message)) toast('No access – ask the owner to share the Google Sheet with you');
+      if (!cloudReady && !SERVER && /authoriz|permission|access/i.test(err.message)) toast('No access – ask the owner to share the Google Sheet with you');
     } finally { gasPulling = false; }
   }
   if (GAS) {
     cloud = true; setSync('Loading…');
-    gas('whoami').then(w => { gasUser = w.email; if (current === 'settings') render(); }).catch(() => {});
+    gas('whoami').then(w => { gasUser = w.email; srv = w; if (current === 'settings') render(); }).catch(() => {});
     pullGas();
     setInterval(() => { if (document.visibilityState === 'visible') pullGas(); }, 20000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullGas(); });
@@ -781,7 +794,7 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     const d = $('ask');
     $('ask-msg').textContent = msg; $('ask-yes').textContent = opt.ok || 'OK'; $('ask-no').textContent = opt.cancel || 'Cancel';
     $('ask-yes').className = 'btn block ' + (opt.danger ? 'danger' : 'pri');
-    $('ask-in-wrap').hidden = !opt.input; $('ask-in').value = ''; $('ask-in-label').textContent = opt.input || '';
+    $('ask-in-wrap').hidden = !opt.input; $('ask-in').value = opt.value || ''; $('ask-in').type = opt.type || 'text'; $('ask-in-label').textContent = opt.input || '';
     if (!d.showModal) return false;
     d.showModal();
     return new Promise(res => d.addEventListener('close', () => {
@@ -926,7 +939,9 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     fillYear($('x-year')); if (!$('x-asat').value) $('x-asat').value = today();
     renderAccounts(); renderProducts(); renderSuppliers(); renderPeople(); renderMail();
     $('c-sys').innerHTML = C.SYSTEM_ACCOUNTS.map(a => `<li>${esc(a.code)} ${esc(a.name)}</li>`).join('');
-    $('share-note').textContent = GAS
+    $('share-note').textContent = SERVER
+      ? `Signed in as ${gasUser || '…'}${srv.role === 'owner' ? ' (owner)' : ''}. Everyone listed here can sign in and use the same books. Add a person to give them a password.`
+      : GAS
       ? `These books are the company Google Sheet${gasUser ? ' (signed in as ' + gasUser + ')' : ''}. To add a director, open the Google Sheet and use the Agrigessa menu › Give a director access, then send them this app's link.`
       : cloud ? 'These books are shared. To give a co-director access, the owner opens Share on this page and adds their email as Editor. Only Editors can see the records. Send them this page\'s link.'
       : STANDALONE ? 'This is the offline copy of the app. Its records stay on this device; use Excel or a backup file to move them to the shared books.'
@@ -999,19 +1014,44 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
   // ---- email (sent by the Google version from the business account)
   async function sendMail(payload) {
     if (!GAS) {
-      await ask('Email is sent from ' + (data.settings.email || 'the business account') + ' once the Google version is set up (see the set-up guide). Until then use WhatsApp.', { ok: 'OK', cancel: 'Close' });
+      await ask('Email is sent from ' + (data.settings.email || 'the business account') + ' once the Google version or the Agrigessa server is set up (see the set-up guide). Until then use WhatsApp.', { ok: 'OK', cancel: 'Close' });
       return false;
     }
     try {
       const r = await gas('queueMail', payload);
-      toast(r.sentNow ? 'Email sent' : 'Email queued – sent from ' + (r.from || 'the business account') + ' within 5 minutes');
+      if (SERVER && r.status === 'failed') { toast('Not sent: ' + r.error); return false; }
+      toast(r.sentNow ? 'Email sent' : SERVER ? (r.status === 'waiting' ? 'Saved – it goes out once email is switched on at the server' : 'Email queued – it goes out when the connection is back')
+        : 'Email queued – sent from ' + (r.from || 'the business account') + ' within 5 minutes');
       if (current === 'settings') renderMail();
       return true;
     } catch (e) { toast('Not sent: ' + e.message); return false; }
   }
+  // text messages (server version only): Ugandan mobile numbers, via the SMS provider set up on the server
+  const ugOk = v => /^2567\d{8}$/.test(C.waNumber(v));
+  async function sendSms(payload) {
+    try {
+      const r = await gas('sendSms', payload);
+      if (r.status === 'failed') { toast('Text not sent: ' + r.error); return false; }
+      toast(r.sentNow ? 'Text sent' + (r.parts > 1 ? ' (' + r.parts + ' SMS)' : '') : r.status === 'waiting' ? 'Saved – it goes out once SMS is switched on at the server' : 'Text queued – it goes out when the connection is back');
+      if (current === 'settings') renderMail();
+      return true;
+    } catch (e) { toast('Text not sent: ' + e.message); return false; }
+  }
+  async function askPhone(label, value) {
+    for (;;) {
+      const v = await ask(label, { ok: 'Send', input: 'Mobile number (Uganda)', value, type: 'tel' });
+      if (v === false) return '';
+      if (ugOk(v)) return v.trim();
+      toast('Enter a Ugandan mobile number, e.g. 0753 352 915'); value = v;
+    }
+  }
   async function renderMail() {
     const m = data.settings.mail || {};
-    $('mail-note').textContent = GAS ? 'Emails are sent from the business Gmail account (the owner of the Google Sheet) within 5 minutes.'
+    $('mail-sum-h').textContent = SERVER ? 'Email & text messages' : 'Email';
+    $('sms-test').hidden = !SERVER;
+    $('mail-note').textContent = SERVER ? (srv.mail ? 'Emails are sent from ' + (srv.from || data.settings.email) + ' straight away.' : 'Email is not switched on at the server yet (see DEPLOY.md). Emails you send now wait and go out once it is.')
+        + ' ' + (srv.sms ? 'Text messages go to Ugandan mobile numbers.' : 'Text messages (SMS) are not switched on at the server yet.')
+      : GAS ? 'Emails are sent from the business Gmail account (the owner of the Google Sheet) within 5 minutes.'
       : 'Email starts working when the Google version is set up; it sends from ' + (data.settings.email || 'the business Gmail') + '. Settings you choose now carry over.';
     $('mail-sum').innerHTML = [['Entry alerts', m.alerts ? 'On → ' + (m.alertTo || 'everyone with access') : 'Off'], ['Weekly summary', m.weekly ? 'Mondays → ' + (m.weeklyTo || 'everyone with access') : 'Off'], ['Invoice note', m.invoiceNote || '—']]
       .map(([k, v]) => `<tr><td>${esc(k)}</td><td style="white-space:normal">${esc(v)}</td></tr>`).join('');
@@ -1019,7 +1059,7 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     if (!GAS) { $('mail-box').innerHTML = ''; return; }
     try {
       const r = await gas('outbox');
-      $('mail-box').innerHTML = r.rows.length ? '<p class="lbl">Recent emails</p><table class="r">' + r.rows.slice(0, 8).map(x => `<tr><td>${esc(x.kind)} → ${esc(x.to || 'directors')}<small>${esc(new Date(x.created).toLocaleString())}${x.error ? ' · ' + esc(x.error) : ''}</small></td><td class="${x.status === 'failed' ? 'neg' : ''}">${esc(x.status)}</td></tr>`).join('') + '</table>' : '<p class="muted">No emails sent yet.</p>';
+      $('mail-box').innerHTML = r.rows.length ? '<p class="lbl">' + (SERVER ? 'Recent emails and texts' : 'Recent emails') + '</p><table class="r">' + r.rows.slice(0, 8).map(x => `<tr><td>${x.channel === 'sms' ? 'SMS ' : ''}${esc(x.kind)} → ${esc(x.to || 'directors')}<small>${esc(new Date(x.created).toLocaleString())}${x.error ? ' · ' + esc(x.error) : ''}</small></td><td class="${x.status === 'failed' ? 'neg' : ''}">${esc(x.status)}</td></tr>`).join('') + '</table>' : '<p class="muted">No emails sent yet.</p>';
     } catch (e) { $('mail-box').innerHTML = ''; }
   }
   $('mail-edit').addEventListener('click', () => {
@@ -1040,6 +1080,11 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     if (to) sendMail({ kind: 'test', to });
   });
   $('mail-week').addEventListener('click', () => sendMail({ kind: 'weekly' }));
+  $('sms-test').addEventListener('click', async () => {
+    const to = await askPhone('Send a text message to:', ''); if (!to) return;
+    const msg = await ask('Message (a text is 160 letters; longer ones cost more):', { ok: 'Send', input: 'Message', value: (data.settings.business || 'Agrigessa') + ': ' });
+    if (msg && msg.trim()) sendSms({ kind: 'message', to, message: msg.trim() });
+  });
 
   // invoices
   let invIds = [];
@@ -1054,14 +1099,23 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     const cust = (data.transactions.find(t => t.id === invIds[0]) || {}).party;
     const ph = cust && data.settings.contacts[cust] && data.settings.contacts[cust].phone;
     $('f-inv-wa').href = 'https://wa.me/' + (ph ? C.waNumber(ph) : '') + '?text=' + encodeURIComponent(C.invoiceText(data, invIds));
+    $('f-inv-sms').hidden = !SERVER;
   }
+  $('f-inv-sms').addEventListener('click', async () => {
+    const party = invParty(), c = data.settings.contacts[party] || {};
+    if (!data.transactions.some(t => t.id === invIds[0])) { toast('Save the sale first'); return; }
+    const to = await askPhone('Text the ' + C.invoiceInfo(data, invIds).kind.toLowerCase() + ' to ' + (party || 'the customer') + ':', c.phone || '');
+    if (!to) return;
+    if (party && c.phone !== to) { data.settings.contacts[party] = Object.assign({}, c, { phone: to }); save(); }
+    sendSms({ kind: 'invoice', ids: invIds, to });
+  });
   $('f-inv-mail').addEventListener('click', () => {
     const info = C.invoiceInfo(data, invIds), party = invParty(), c = data.settings.contacts[party] || {};
     $('inv-title').textContent = 'Email ' + info.kind.toLowerCase();
     $('inv-to-l').textContent = (party ? party + "'s" : "Customer's") + ' email';
     $('inv-to').value = c.email || ''; $('inv-remember').checked = true;
     $('inv-prev').textContent = C.invoiceText(data, invIds).replace(/\*/g, '');
-    $('inv-hint').textContent = GAS ? 'Sent from the business Gmail account. Replies come back to ' + (data.settings.email || 'it') + '.' : 'Email works once the Google version is set up. Use WhatsApp for now.';
+    $('inv-hint').textContent = SERVER ? 'Sent from ' + (srv.from || data.settings.email || 'the business Gmail') + '. Replies come back to ' + (data.settings.email || 'it') + '.' : GAS ? 'Sent from the business Gmail account. Replies come back to ' + (data.settings.email || 'it') + '.' : 'Email works once the Google version is set up. Use WhatsApp for now.';
     openDlg('invDlg'); setTimeout(() => $('inv-to').focus(), 50);
   });
   $('invForm').addEventListener('submit', async e => {
@@ -1096,6 +1150,7 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     ps.sort((a, b) => (used[b.name] || 0) - (used[a.name] || 0));
     $('ord-tiles').innerHTML = ps.map(p => `<button type="button" class="ptile" data-p="${esc(p.name)}" aria-pressed="false">${I.svg(I.keyFor(p), 40)}<span class="nm">${esc(p.name)}</span></button>`).join('');
     $('ord-title').textContent = 'Order from ' + name; $('ord-date').value = ''; $('ord-note').value = ''; $('ord-to').value = ordSup.email || '';
+    $('ord-sms').hidden = !SERVER;
     closeDlg('supDlg'); renderOrd(); openDlg('ordDlg');
   });
   $('ord-tiles').addEventListener('click', e => {
@@ -1107,6 +1162,12 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
   $('ord-items').addEventListener('input', e => { const inp = e.target.closest('[data-k]'); if (!inp) return; ordItems[+inp.closest('.item').dataset.i].qty = inp.value; ordPreview(); });
   $('ord-items').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { ordItems.splice(+b.dataset.rm, 1); renderOrd(); } });
   $('ord-note').addEventListener('input', ordPreview); $('ord-date').addEventListener('change', ordPreview);
+  $('ord-sms').addEventListener('click', async () => {
+    const items = ordItems.filter(i => parseFloat(i.qty) > 0).map(i => ({ product: i.product, qty: Number(i.qty), unit: i.unit }));
+    if (!items.length) { toast('Add at least one item'); return; }
+    const to = await askPhone('Text this order to ' + ordSup.name + ':', ordSup.phone || ordSup.momo || '');
+    if (to && await sendSms({ kind: 'order', supplier: ordSup.name, to, items, note: $('ord-note').value.trim(), needBy: $('ord-date').value })) closeDlg('ordDlg');
+  });
   $('ord-wa').addEventListener('click', e => { if (!ordItems.some(i => parseFloat(i.qty) > 0)) { e.preventDefault(); toast('Add at least one item'); } });
   $('ordForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1122,16 +1183,65 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
   async function renderPeople() {
     const ul = $('ppl-list'); ul.innerHTML = '';
     if (!GAS) return;
+    $('me-acts').hidden = !SERVER;
+    if (SERVER) {
+      try {
+        const r = await gas('people');
+        ul.innerHTML = r.users.map(u => `<li style="padding:10px 2px;border-bottom:1px solid var(--line)"><b>${esc(u.name || u.email)}</b>${u.role === 'owner' ? ' <span class="muted">· owner</span>' : ''}${u.you ? ' <span class="muted">· you</span>' : ''}${u.pending ? ' <span class="muted">· not signed in yet</span>' : ''}
+          <small style="display:block" class="muted">${esc(u.name ? u.email : '')}${u.phone ? ' · ' + esc(u.phone) : ''}</small>
+          ${r.canManage && !u.you ? `<span style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn small" data-preset="${esc(u.email)}">New password</button><button type="button" class="btn small danger" data-prm="${esc(u.email)}">Remove</button></span>` : ''}</li>`).join('');
+      } catch (e) { ul.innerHTML = '<li class="muted">Couldn\'t load the list – check the connection.</li>'; }
+      return;
+    }
     try {
       const r = await gas('people');
       const all = [...new Set([r.owner].concat(r.editors).filter(Boolean))];
       ul.innerHTML = all.map(e => `<li style="padding:10px 2px;border-bottom:1px solid var(--line)"><b>${esc(e)}</b>${e === r.owner ? ' <span class="muted">· owner</span>' : ''}${e === gasUser ? ' <span class="muted">· you</span>' : ''}</li>`).join('');
     } catch (e) { ul.innerHTML = '<li class="muted">Couldn\'t load the list – check the connection.</li>'; }
   }
+  // Shows a new person's sign-in details once, with a WhatsApp message to send them.
+  function showLogin(r, name, phone, intro) {
+    const msg = `Agrigessa books – sign in here: ${r.url}\nEmail: ${r.email}\nTemporary password: ${r.tempPassword}\nYou will choose your own password the first time. On your phone, use "Add to Home screen" to install the app.`;
+    $('ppl-title').textContent = 'Sign-in details';
+    $('ppl-body').innerHTML = `<p style="margin-top:0">${intro}</p><div class="code" style="white-space:pre-wrap">${esc(msg)}</div>
+      <p class="hint">This password is shown only now. Send it privately – anyone with it can open the books until it is changed.</p>`;
+    $('ppl-foot').innerHTML = `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${ugOk(phone) ? C.waNumber(phone) : ''}?text=${encodeURIComponent(msg)}">Send on WhatsApp</a><button class="btn pri" type="button" data-close>Done</button>`;
+  }
+  $('ppl-list').addEventListener('click', async e => {
+    const rs = e.target.closest('[data-preset]'), rm = e.target.closest('[data-prm]');
+    if (rs) {
+      const email = rs.dataset.preset;
+      if (!(await ask(`Give ${email} a new temporary password? Their current one stops working and they are signed out.`, { ok: 'New password' }))) return;
+      try { const r = await gas('resetPassword', { email }); openDlg('pplDlg'); showLogin(r, '', '', `New password for <b>${esc(email)}</b>:`); }
+      catch (err) { toast(err.message); }
+    }
+    if (rm) {
+      const email = rm.dataset.prm;
+      if (!(await ask(`Remove ${email}? They are signed out at once and can't open the books. Their past entries stay.`, { ok: 'Remove', danger: true }))) return;
+      try { await gas('removeUser', { email }); toast('Removed'); renderPeople(); } catch (err) { toast(err.message); }
+    }
+  });
+  $('me-out').addEventListener('click', async () => {
+    if (!(await ask('Sign out on this device? Entries not yet sent stay on this device and are sent when you sign in again.', { ok: 'Sign out' }))) return;
+    await fetch('auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+    location.replace('login');
+  });
+  $('me-pw').addEventListener('click', async () => {
+    const old = await ask('Your current password:', { ok: 'Next', input: 'Current password', type: 'password' }); if (!old) return;
+    const pw = await ask('New password (8 or more characters):', { ok: 'Save', input: 'New password', type: 'password' }); if (!pw) return;
+    try { await gas('changePassword', { old, password: pw }); toast('Password changed – other devices are signed out'); } catch (err) { toast(err.message); }
+  });
   $('ppl-add').addEventListener('click', () => {
     const body = $('ppl-body'), foot = $('ppl-foot');
+    $('ppl-title').textContent = 'Add a person';
     foot.innerHTML = '<button class="btn" type="button" data-close>Close</button>';
-    if (GAS) {
+    if (SERVER) {
+      body.innerHTML = `<p style="margin-top:0">They will sign in with their email and a password, see and change the same books, and add receipts.</p>
+        <label class="f"><span>Name</span><input class="i" id="ppl-name" autocomplete="off" placeholder="e.g. Ahmed"></label>
+        <label class="f"><span>Email address</span><input class="i" id="ppl-email" type="email" inputmode="email" autocomplete="off" required></label>
+        <label class="f"><span>WhatsApp / phone (to send the details)</span><input class="i" id="ppl-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="07…"></label>`;
+      foot.innerHTML = '<button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit" id="ppl-go">Add and get password</button>';
+    } else if (GAS) {
       body.innerHTML = `<p style="margin-top:0">They need a Google (Gmail) account. They will see and change the same books, and can add receipts.</p>
         <label class="f"><span>Their Gmail address</span><input class="i" id="ppl-email" type="email" inputmode="email" autocomplete="off" placeholder="name@gmail.com" required></label>
         <p class="hint">After adding them, send them this app's link. The first time they open it, Google asks them to allow the app; they choose their account and tap Allow.</p>`;
@@ -1151,6 +1261,13 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
     const email = ($('ppl-email').value || '').trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Enter a valid email address'); return; }
     const f = $('pplForm'); f.classList.add('busy');
+    if (SERVER) {
+      const name = $('ppl-name').value.trim(), phone = $('ppl-phone').value.trim();
+      try { const r = await gas('share', { email, name, phone }); showLogin(r, name, phone, `<b>${esc(name || r.email)}</b> can now sign in. Send them:`); renderPeople(); }
+      catch (err) { toast('Could not add: ' + err.message); }
+      finally { f.classList.remove('busy'); }
+      return;
+    }
     try {
       const r = await gas('share', { email });
       $('ppl-body').innerHTML = `<p style="margin-top:0"><b>${esc(r.email)}</b> now has access.</p><p>Send them this link:</p><div class="code" id="ppl-link">${esc(r.url || '')}</div>`;
@@ -1585,8 +1702,14 @@ input.ro{background:var(--cream)!important;color:var(--dark)}
   $('r-year').addEventListener('change', renderReports); $('r-period').addEventListener('change', renderReports);
   window.addEventListener('storage', e => { if (e.key === KEY && !cloud) { try { data = C.migrate(JSON.parse(e.newValue)); render(); } catch (err) {} } });
   header(); render();
+  // install as an app (Android/desktop: browser prompt; iPhone: Safari › Share › Add to Home Screen)
+  let installEv = null;
+  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; $('x-install').hidden = false; });
+  $('x-install').addEventListener('click', async () => { if (!installEv) return; installEv.prompt(); await installEv.userChoice.catch(() => {}); installEv = null; $('x-install').hidden = true; });
+  $('x-ios').hidden = !(SERVER && !installed && /iP(hone|ad|od)/.test(navigator.userAgent));
   if ('serviceWorker' in navigator && !STANDALONE && location.protocol === 'https:' && !/(^|\.)claude\.(ai|site|com)$|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
-  window.__agri = { get data() { return data; } };
+  window.__agri = { get data() { return data; }, call: (a, p) => gas(a, p) };
 }
 </script>
 </body>

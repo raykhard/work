@@ -1,0 +1,28 @@
+# Render.com blueprint: New › Blueprint › pick this repository.
+# Needs a paid instance (Starter) because the books live on a persistent disk.
+services:
+  - type: web
+    name: agrigessa
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    healthCheckPath: /healthz
+    disk:
+      name: agrigessa-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: ADMIN_EMAIL
+        value: agrigessa@gmail.com
+      - key: SMTP_USER
+        value: agrigessa@gmail.com
+      - key: SMTP_PASS
+        sync: false
+      - key: AT_USERNAME
+        sync: false
+      - key: AT_API_KEY
+        sync: false
+      - key: AT_SENDER_ID
+        sync: false
+      - key: PUBLIC_URL
+        sync: false

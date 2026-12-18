@@ -1,0 +1,30 @@
+# Fly.io: fly launch --no-deploy --copy-config ; fly volumes create agrigessa_data --size 1 --region jnb ; fly deploy
+app = "agrigessa"
+primary_region = "jnb"
+
+[env]
+  DATA_DIR = "/data"
+  ADMIN_EMAIL = "agrigessa@gmail.com"
+  SMTP_USER = "agrigessa@gmail.com"
+
+[[mounts]]
+  source = "agrigessa_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"   # stay on: emails, texts and the Monday summary run from timers
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "15s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

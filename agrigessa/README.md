@@ -49,6 +49,20 @@ into the app (Settings › Import from Excel).
   (built by `node tools/build-standalone.js`). It keeps its own records on that device; move
   them with Excel or a backup file.
 
+## Run it online 24/7 (Agrigessa server) – recommended
+
+`server/` is a small Node.js server (Node 22, built-in SQLite, one dependency). With it:
+
+- **Sign-in.** Each director signs in with their own email and password; the owner adds or removes people in the app.
+- **Shared books.** All entries, settings and supporting documents are kept on the server, with nightly backups.
+- **Email and SMS.** Email goes out from agrigessa@gmail.com (Gmail App Password). Text messages go to Ugandan mobile numbers (Africa's Talking).
+- **Scheduled.** A weekly summary goes out every Monday at 07:00 Kampala time.
+- **Installable.** It installs on Android, iPhone and computers from the browser.
+
+Follow **`DEPLOY.md`** (Render, about US$7 a month; Fly.io and Docker alternatives included).
+
+Locally: `cd server && npm install && npm start`, then open http://localhost:8080.
+
 ## Run it without Claude (Google Sheet)
 
 `backend/` holds a Google Apps Script version: the books live in a Google Sheet owned by
@@ -76,6 +90,7 @@ Google. Follow `backend/SETUP-GOOGLE.md`. `node tools/build-standalone.js` rebui
 
 ## Developer notes
 
+- `server/server.js` – the 24/7 server: `/api/call` mirrors the Google version's actions (load/save/upload/file/share/people/queueMail/outbox) plus sendSms and user management; the page gets `window.AGRI_SERVER` and uses the same sync code.
 - `core.js` – model, report maths and the Excel builder/reader (shared by app and Node).
 - `tools/verify.js` – recalculates the demo workbook (LibreOffice) and checks every key figure against the app's maths.
 - Rebuild workbooks: `cd tools && npm i && node make-workbooks.js`.
